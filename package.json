@@ -13,7 +13,8 @@
     "build:spa": "vite build --config vite.config.spa.ts",
     "phone:sync": "npm run build:spa && cap sync android",
     "phone:open": "cap open android",
-    "phone:run": "npm run phone:sync && cap run android"
+    "phone:run": "npm run phone:sync && cap run android",
+    "phone:apk": "npm run phone:sync && node scripts/phone/build-apk.mjs"
   },
   "dependencies": {
     "@capacitor/android": "8.6.0",

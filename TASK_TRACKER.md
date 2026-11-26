@@ -28,19 +28,21 @@
 | 9 | Capacitor set up: Android project, one-command sync, icon, guide (`PHONE_APP.md`) | ✅ done |
 | 10 | 18+ dice replaced by a pixel slot machine | ✅ done |
 | 11 | Slot machine: tap what was chosen for a "Wild" | ✅ done |
+| 12 | The APK: `BLUBLUB-1.0.apk` built, checked and handed over (key kept out of git) | ✅ done |
 
 ## Current task
 
-None in progress. The owner's requests of 2026-11-10 (games, pixel look, theme audit, and
-daily-question answers that never expire) are done and merged into `main`.
+None. The owner considers the project done (2026-11-26): everything is merged into `main`
+and `BLUBLUB-1.0.apk` was handed over with its signing key.
 
-## Recommended next milestones (in this order)
+## If work resumes — recommended order
 
-1. **Owner tries it on a real phone** (checklist in TESTING_GUIDE §6) and reports what feels
-   off — especially the steering in Hop Up and the tap strength in Wing It.
-2. **Build the APK and try it on a phone** — follow `PHONE_APP.md`; see "Blocked" below.
-3. **Tune the arcade games** from that feedback (constants at the top of each `logic.ts`).
-4. Optional ideas from the list below.
+1. **Owner installs the APK on both phones** and reports anything off (PHONE_APP.md has the
+   steps; TESTING_GUIDE §6 lists what only a real phone can confirm).
+2. Tune the arcade games from real-phone feel (constants at the top of each `logic.ts`).
+3. A new APK: raise `versionCode`, get `blublub.keystore` from the owner, `npm run phone:apk`,
+   `scripts/phone/check-apk.sh` (PHONE_APP.md, "In a cloud session").
+4. Optional ideas below.
 
 ## Pending ideas (not started, need owner's OK where marked)
 
@@ -58,11 +60,9 @@ daily-question answers that never expire) are done and merged into `main`.
 
 ## Blocked / needs the owner
 
-- **First real APK build.** The Android project could not be compiled in the agent's workspace
-  (Google's download servers are blocked there). The owner builds it following `PHONE_APP.md`
-  and reports any error from Android Studio.
-- Real-device checks listed in TESTING_GUIDE §6 (real accounts, touch feel, sound, and in the
-  phone app: Our Room pictures, permission prompts, back button).
+- Real-phone checks of the APK and of the games (TESTING_GUIDE §6). The agent's workspace has
+  no Android emulator (no hardware virtualisation).
+- Keeping `blublub.keystore` safe — only the owner has it (it is not in the public repository).
 
 ## Completed
 
@@ -83,3 +83,4 @@ daily-question answers that never expire) are done and merged into `main`.
 - 2026-11-11 — Milestone 9 (Claude): Capacitor set up (Android project, commands, icon, guide).
 - 2026-11-11 — Milestone 10 (Claude): 18+ dice replaced by a pixel slot machine; merged to `main`.
 - 2026-11-11 — Milestone 11 (Claude): wild picker on the slot machine; merged to `main`.
+- 2026-11-26 — Milestone 12 (Claude): APK built, checked and handed over; merged to `main`.

@@ -1,68 +1,98 @@
-# PHONE_APP — making the Android app (APK)
+# PHONE_APP — the Android app (APK)
 
 > How BLUBLUB becomes an installable Android app. Written for someone who is not a programmer.
 
-## The three steps, and what each one makes
+## Installing the app on a phone
 
-| Step | What it does | What you get |
-| --- | --- | --- |
-| 1. Phone build | Packs the app into plain web files that need no server | the `dist/` folder |
-| 2. Capacitor | Copies those files into an Android app shell (a full-screen browser window) | the `android/` project, updated |
-| 3. Android Studio | Compiles that project | the `.apk` file you install |
+The first version, **`BLUBLUB-1.0.apk`**, was built on 26 Nov 2026 and sent in the chat.
 
-Steps 1 and 2 are one command. Step 3 needs Android Studio, because it contains Android's
-build tools.
+1. Get the file `BLUBLUB-1.0.apk` onto the phone (download it from the chat, Google Drive,
+   email to yourself, a cable…).
+2. Tap it. Android asks to allow installing apps from that source (your browser, Files or
+   Drive): allow it, go back, tap **Install**.
+3. Google Play Protect may say it doesn't recognise the app (it isn't from the Play Store).
+   Choose **More details → Install anyway**.
+4. Open BLUBLUB and sign in with the same email and password as on the website. Everything
+   you share is the same as in the web app.
 
-## Set up once (on your own computer)
+Do the same on your partner's phone with the same file.
 
-1. Install **Node.js 22 or newer** (nodejs.org) and **Android Studio** (developer.android.com/studio,
-   latest version). Open Android Studio once and let it finish its first-run downloads.
+## Keep the key file: `blublub.keystore`
+
+Android only installs a new version over the old app if both were **signed with the same
+key**. The key that signed `BLUBLUB-1.0.apk` is a small file called **`blublub.keystore`**
+(it was sent in the chat together with the APK).
+
+- **Keep it somewhere safe and private** (e.g. your own Google Drive). Don't post it publicly:
+  whoever has it can make files that install as updates of your app.
+- **When you want a new version**, give that file to whoever builds it (for an AI agent: attach
+  it in the chat). It goes in the project at `android/app/blublub.keystore`; it is never put on
+  GitHub (the repository is public, and the file is git-ignored).
+- **If it's lost**, nothing breaks: uninstall the old app first, then install the new one. That
+  only signs you out on that phone and resets what is kept on the phone itself (arcade best
+  scores, the food roulette's own list). Everything you share stays.
+
+## Making a new APK
+
+### On your own computer (once: install the tools)
+
+1. Install **Node.js 22 or newer** (nodejs.org) and **Android Studio** (developer.android.com/studio).
+   Open Android Studio once and let it finish its first-run downloads.
 2. Download the project from GitHub and open a terminal in its folder.
-3. Install the project's packages:
+3. Put `blublub.keystore` in `android/app/` (see above).
+4. Install the project's packages:
 
 ```bash
 npm install
 ```
 
-## Every time you want a new APK
+### Every time
+
+Before a new version, raise the version number in `android/app/build.gradle`: `versionCode`
+goes up by one (2, 3, …) and `versionName` is what people see ("1.1"). Android won't install
+a lower `versionCode` over a higher one.
 
 ```bash
-npm run phone:sync
+npm run phone:apk
 ```
 
-That rebuilds the app and copies it into the Android project. Then:
+That rebuilds the app and makes the APK in one go: it ends with `Done: apk/BLUBLUB-<version>.apk`
+and says whether it was signed with your key. It finds Android Studio's tools by itself.
 
-```bash
-npm run phone:open
-```
+**Or with Android Studio's menus:** `npm run phone:sync`, then `npm run phone:open`, wait until
+the loading bar at the bottom is finished, then **Build → Generate App Bundles or APKs →
+Generate APKs**. The file is `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-Android Studio opens the project. Wait until the loading bar at the bottom is finished, then
-use the menu **Build → Generate App Bundles or APKs → Generate APKs** (on older versions:
-**Build → Build APK(s)**). When it says "APK(s) generated", click **locate**. The file is:
-
-```
-android/app/build/outputs/apk/debug/app-debug.apk
-```
-
-Send that file to the phone (cable, Drive, chat to yourself…), tap it, and allow "install
-unknown apps" when Android asks.
-
-**Shortcut with the phone plugged in** (USB debugging switched on in the phone's Developer
-options) — builds, installs and starts the app in one go:
+**With the phone plugged in** (USB debugging on in the phone's Developer options), this builds,
+installs and starts it in one go:
 
 ```bash
 npm run phone:run
 ```
 
+### In a cloud session (AI agents)
+
+The `blublub` cloud environment allows `dl.google.com` (Google's Android downloads) and has a
+setup script that installs the project's packages (added 26 Nov 2026; it runs when a fresh
+session starts). Then:
+
+```bash
+bash scripts/phone/install-android-sdk.sh          # Android SDK into ~/android-sdk (2 minutes)
+ANDROID_HOME=~/android-sdk npm run phone:apk -- --max-workers=1
+ANDROID_HOME=~/android-sdk bash scripts/phone/check-apk.sh apk/BLUBLUB-<version>.apk
+```
+
+`--max-workers=1` makes Gradle download one file at a time: Maven Central answers "429 Too Many
+Requests" to many parallel downloads from cloud machines. If it still says 429 for a file, run
+the same command again: everything already downloaded is kept. Ask the owner for
+`blublub.keystore` first (put it in `android/app/`), or the APK won't install over theirs.
+`check-apk.sh` must end with `APK CHECK PASSED` before the APK is handed out.
+
 ## Good to know
 
-- **Always build on the same computer.** Each computer signs the APK with its own key. An APK
-  from a different computer will refuse to install over the old one ("App not installed") until
-  the old one is uninstalled — which also wipes what is saved on the phone (the login and the
-  arcade best scores).
-- **The app's identity is `com.blublub.app`** (in `capacitor.config.ts`). Never change it once
-  the app is installed on your phones: Android would treat it as a different app. If you
-  already have a BLUBLUB app made some other way, this one installs next to it as a second app.
+- **The app's identity is `com.blublub.app`** (in `capacitor.config.ts`). Never change it:
+  Android would treat it as a different app. If you already have a BLUBLUB app made some other
+  way, this one installs next to it as a second app.
 - **It needs the internet**, like the web app: your data lives in the same place.
 - **Our Room pictures come from the live web app.** Furniture, backgrounds and some feeling
   icons are stored by Lovable, so the phone app fetches them from
@@ -78,15 +108,15 @@ npm run phone:run
 - **System notifications do not appear.** Android's in-app browser has no web notifications,
   so reminders and "new message" banners only show while the app is open. Fixing that needs a
   native notifications plugin — not done.
-- This is a **debug** APK: fine for the two of you. Publishing on Google Play needs a signed
-  release build and a developer account — not set up.
+- It is a **debug** build: fine for the two of you. Publishing on Google Play needs a release
+  build and a developer account — not set up.
 
 ## Changing the icon
 
 The icon and the start-up screen are drawn from the app's own pixel cat by
 `scripts/phone/make-android-art.py` (the command to run is at the top of that file; it needs
 Python with Pillow). To use another mascot or colour, edit the command or the two colours at
-the top of the script and run it again, then `npm run phone:sync`.
+the top of the script and run it again, then make a new APK.
 
 ## For developers and AI agents
 
@@ -95,10 +125,15 @@ the top of the script and run it again, then `npm run phone:sync`.
 | Capacitor settings (app id, name, web folder) | `capacitor.config.ts` |
 | Android project (commit it; build outputs and the copied web files are git-ignored) | `android/` |
 | Permissions | `android/app/src/main/AndroidManifest.xml` |
+| Version number, signing with the owner's key (only if the key file is present) | `android/app/build.gradle` |
 | Phone build config: server stand-ins, hosted-picture addresses | `vite.config.spa.ts`, `src/spa/` |
 | Phone entry point | `src/main.spa.tsx`, `spa/index.html` |
-| Commands | `phone:sync`, `phone:open`, `phone:run` in `package.json` |
+| Commands | `phone:sync`, `phone:open`, `phone:run`, `phone:apk` in `package.json` |
+| APK build (finds the SDK and Java, runs Gradle, copies the APK to `apk/`) | `scripts/phone/build-apk.mjs` |
+| Android SDK without Android Studio | `scripts/phone/install-android-sdk.sh` |
+| Check an APK before handing it out | `scripts/phone/check-apk.sh` |
 | Check that the built app runs | `scripts/visual/spa-smoke.mjs` (see TESTING_GUIDE) |
 
 Capacitor 8 needs Node 22+, JDK 21 and Android SDK 36 (Android Studio provides the last two).
-The three `@capacitor/*` packages must always be the same version.
+The three `@capacitor/*` packages must always be the same version. Never commit
+`*.keystore` / `*.jks` files (they are git-ignored in `android/.gitignore`).

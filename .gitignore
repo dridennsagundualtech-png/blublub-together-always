@@ -30,3 +30,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Android app files made by `npm run phone:apk`
+/apk/

@@ -22,6 +22,26 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
+
+    // Signing. Android only installs a new APK over the old app when both were signed with the
+    // same key. The owner's key file, blublub.keystore next to this file, is kept OUT of git
+    // because the repository is public (whoever has the file can sign updates). When the file
+    // is present, every build is signed with it, so new versions install as updates. Without
+    // it, the usual per-computer debug key is used. See PHONE_APP.md.
+    def ownerKey = file('blublub.keystore')
+    if (ownerKey.exists()) {
+        signingConfigs {
+            owner {
+                storeFile ownerKey
+                // The file itself is what must stay private; these are not secrets.
+                storePassword 'android'
+                keyAlias 'blublub'
+                keyPassword 'android'
+            }
+        }
+        buildTypes.debug.signingConfig signingConfigs.owner
+        buildTypes.release.signingConfig signingConfigs.owner
+    }
 }
 
 repositories {

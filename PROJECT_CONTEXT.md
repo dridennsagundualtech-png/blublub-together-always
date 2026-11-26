@@ -149,6 +149,12 @@ The app talks to the arcade through exactly two things: the registry (for menus)
 
 ## Known quirks
 
+- **The repository is public.** Never commit secrets — in particular the APK signing key
+  `android/app/blublub.keystore`, which the owner keeps (git-ignored). See PHONE_APP.md.
+- **Building the APK in a cloud session**: the `blublub` environment allows `dl.google.com`;
+  Maven Central rate-limits parallel downloads (429), so use
+  `npm run phone:apk -- --max-workers=1` and re-run if a file still fails.
+
 - **The phone build has no server.** `vite.config.spa.ts` swaps the two server-only modules
   for client-safe stand-ins in `src/spa/` (the owner's "Member access" page says it is
   web-only there), and `src/main.spa.tsx` mounts the app on the whole document because

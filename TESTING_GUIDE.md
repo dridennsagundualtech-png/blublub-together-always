@@ -38,6 +38,7 @@ The solo arcade games work signed out.
 | Lint (changed files only) | `npx eslint <files you touched>` | no errors |
 | Phone build | `npm run build:spa` | ends with "built in …", creates `dist/` |
 | Phone build runs | see "Phone build smoke test" below | `ALL PASSED` |
+| APK (only when making one) | `npm run phone:apk`, then `bash scripts/phone/check-apk.sh apk/BLUBLUB-<version>.apk` | `APK CHECK PASSED` |
 
 A build that succeeds is not enough for the phone app: it once built fine and then froze on
 start. Always run the smoke test after touching `vite.config.spa.ts`, `src/main.spa.tsx`,
@@ -194,8 +195,10 @@ These cannot be verified in the sandbox; the owner (or an agent with access) sho
 - Real sign-in and two real accounts playing a two-player game with live realtime updates.
 - Our Room with real furniture art next to the new game art (style match).
 - Touch feel, sound and frame rate of the arcade games on an actual phone.
-- The phone build wrapped with Capacitor on a real Android phone — in particular whether the
-  Our Room pictures load there (see DEVELOPMENT_LOG milestone 8).
+- The APK on a real Android phone (no emulator in the agent's workspace): it installs, opens
+  on the pixel-cat splash, signing in works, Our Room pictures load, the microphone prompt
+  appears for a voice note and the location prompt for sharing, the back button behaves, and a
+  newer APK signed with `blublub.keystore` installs over it without losing the sign-in.
 
 ## 7. Deployment
 

@@ -5,6 +5,69 @@
 
 ---
 
+## 2026-11-26 — Milestone 12: the APK (Claude)
+
+**Owner's request**: "make this as an apk file, I think this project is now done".
+
+**Result**: `BLUBLUB-1.0.apk` (7.6 MB, debug build, versionCode 1 / versionName 1.0,
+SHA-256 `b5ffaa5c11b7fce99904c60746aaeb977408f6fcb8b49794f239a8fc9b691a35`), sent to the owner
+in the chat together with its signing key file. Neither file is in git.
+
+**What was needed**
+
+- **Network**: Google's Android download server `dl.google.com` was blocked by this cloud
+  environment (proxy answered 403). With the owner's approval it was added to the allowed hosts
+  of the personal `blublub` environment. (`maven.google.com` was reachable but only redirects
+  there.) The same approval added a setup script that installs the project's packages with the
+  lockfile workaround from TESTING_GUIDE §1 — tested from the parent folder with a bare
+  environment here, but it only runs when a fresh session starts, so it is unproven until then.
+- **Android SDK without Android Studio**: `scripts/phone/install-android-sdk.sh` downloads
+  Google's command-line tools 23.0 (SHA-1 checked), accepts the SDK licences and installs
+  `platforms;android-36` and `build-tools;36.0.0` into `~/android-sdk` (about 470 MB, 30 s).
+- **One-command build**: `npm run phone:apk` = phone build + copy into the Android project
+  (`phone:sync`) + `scripts/phone/build-apk.mjs`, which finds the SDK (env, `local.properties`,
+  the usual Android Studio folders, `~/android-sdk`) and Java 21 (JAVA_HOME, else Android
+  Studio's own, else `java`), runs the Gradle wrapper and copies the result to
+  `apk/BLUBLUB-<versionName>.apk` (git-ignored). Options after `--` go to Gradle.
+- **Maven Central rate limit**: the first two attempts failed with "429 Too Many Requests"
+  from `repo.maven.apache.org` (not from the workspace proxy) because Gradle downloads in
+  parallel. `-- --max-workers=1` plus a plain re-run fixed it; downloaded files are kept between
+  runs.
+
+**Signing — why the key is not in the repository**
+
+The GitHub repository is **public**. An APK only installs as an update over an older one if
+both are signed with the same key, and whoever holds that key can sign such updates. So:
+
+- A new key was made for the owner (`blublub.keystore`: PKCS12, RSA 2048, alias `blublub`,
+  CN=BLUBLUB, valid ~27 years, SHA-256 of the certificate
+  `ce66422d0834f2d5260d97008fe09d29db481c360950ae96d4d929f294ed8aff`). It was sent to the owner
+  with the APK, with instructions to keep it private and hand it to whoever builds the next
+  version.
+- `android/app/build.gradle` signs every build with it **only if the file is present** at
+  `android/app/blublub.keystore`; otherwise the usual per-computer debug key is used (and
+  `build-apk.mjs` warns that such an APK won't install over the owner's).
+- `*.keystore` / `*.jks` are now git-ignored in `android/.gitignore`. The passwords in
+  `build.gradle` are not secrets; the file is.
+
+**Verified (actually run)**
+
+| Check | Result |
+| --- | --- |
+| `npm run phone:apk` | BUILD SUCCESSFUL, `apk/BLUBLUB-1.0.apk` |
+| `scripts/phone/check-apk.sh` (new) | APK CHECK PASSED: package `com.blublub.app`, version 1 / 1.0, min SDK 24, target 36, label BLUBLUB, launcher activity present, permissions = internet, location, microphone, vibration (+ AndroidX's own receiver permission); signature verifies (v2) and is the owner's key; the 139 app files inside are byte-identical to `dist/`; no relative picture addresses; no server-only code |
+| `zipalign -c -P 16 4` | aligned |
+| Phone-build smoke test on exactly those files | 15 / 15 |
+| Build without the key file | succeeds, signed "CN=Android Debug", prints the warning; key put back afterwards and the APK rebuilt with it |
+| `tsc`, `bun test`, web build | pass |
+
+**Not verified**: the APK has **not been installed on a phone or an emulator** — this machine
+has no hardware virtualisation (`/dev/kvm`), so an Android emulator can't run here. First real
+test is the owner's phones: install, sign in, Our Room pictures, voice note permission prompt,
+location prompt, back button, icon and splash.
+
+---
+
 ## 2026-11-11 — Milestone 11: choosing for a "Wild" on the slot machine (Claude)
 
 **Owner's request**: "whenever the wild pick appears, make a button where I can tap one of the

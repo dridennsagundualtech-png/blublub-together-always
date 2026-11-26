@@ -97,6 +97,10 @@ No Supabase. No login needed to play.
 | Android project, permissions, icon | `android/` |
 | Phone build + server stand-ins + hosted-picture addresses | `vite.config.spa.ts`, `src/spa/`, `src/main.spa.tsx`, `spa/index.html` |
 | Icon / splash generator | `scripts/phone/make-android-art.py` |
+| One-command APK (`npm run phone:apk` → `apk/BLUBLUB-<version>.apk`) | `scripts/phone/build-apk.mjs` |
+| Android SDK without Android Studio | `scripts/phone/install-android-sdk.sh` |
+| APK check before handing it out | `scripts/phone/check-apk.sh` |
+| Signing: owner's key `android/app/blublub.keystore` — kept by the owner, **never in git** (public repo) | `android/app/build.gradle` |
 
 ## Things many screens share (change with care)
 
