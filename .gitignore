@@ -33,3 +33,6 @@ dist-ssr
 
 # Android app files made by `npm run phone:apk`
 /apk/
+
+# Pictures downloaded for the phone app by scripts/phone/fetch-hosted-pictures.mjs
+/.phone-cache/

@@ -7,12 +7,13 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, type LinkHTMLAttributes, type ReactNode } from "react";
 import { Toaster } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { PHONE_APP } from "@/lib/platform";
 
 function applySavedTheme() {
   try {
@@ -146,6 +147,16 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   );
 }
 
+/** The app's fonts, from Google Fonts (web app only; scripts/phone/fetch-fonts.mjs reads this). */
+const GOOGLE_FONTS: LinkHTMLAttributes<HTMLLinkElement>[] = [
+  { rel: "preconnect", href: "https://fonts.googleapis.com" },
+  { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+  {
+    rel: "stylesheet",
+    href: "https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Pixelify+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600;700&family=Caveat:wght@600;700&family=Orbitron:wght@600;700&family=Rajdhani:wght@500;600;700&family=Cinzel:wght@600;700&family=Lora:wght@400;600&family=Fraunces:opsz,wght@9..144,600&display=swap",
+  },
+];
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
@@ -162,12 +173,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Pixelify+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600;700&family=Caveat:wght@600;700&family=Orbitron:wght@600;700&family=Rajdhani:wght@500;600;700&family=Cinzel:wght@600;700&family=Lora:wght@400;600&family=Fraunces:opsz,wght@9..144,600&display=swap",
-      },
+      // The phone app carries these fonts itself (src/spa/fonts.css), so it never asks Google.
+      ...(PHONE_APP ? [] : GOOGLE_FONTS),
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
   }),

@@ -6,6 +6,9 @@ import { RouterProvider } from "@tanstack/react-router";
 
 import { getRouter } from "./router";
 import "./styles.css";
+// The app's fonts, carried inside the phone app so they work offline (the web app gets them
+// from Google Fonts instead).
+import "./spa/fonts.css";
 
 const router = getRouter();
 

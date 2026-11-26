@@ -169,7 +169,15 @@ export async function mockSupabase(context, db, who) {
 
 export async function openPhone(
   browser,
-  { signedIn = false, who = ME, db = makeDb(), skin = null, theme = null, scale = 1 } = {},
+  {
+    signedIn = false,
+    who = ME,
+    db = makeDb(),
+    skin = null,
+    theme = null,
+    scale = 1,
+    offline = false,
+  } = {},
 ) {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -177,9 +185,23 @@ export async function openPhone(
     hasTouch: true,
     isMobile: true,
   });
+  // offline: true behaves like a phone with no internet, except for the (pretend) database:
+  // every request that isn't for the app's own files or the database is refused and listed in
+  // `outside`. Registered first, so the database stand-in below answers before it.
+  const outside = [];
+  if (offline) {
+    const own = new URL(BASE).host;
+    await context.route("**/*", (route) => {
+      const url = new URL(route.request().url());
+      if (url.host === own) return route.continue();
+      outside.push(url.href);
+      return route.abort("internetdisconnected");
+    });
+  }
   await mockSupabase(context, db, who);
   // Lovable-hosted art is not reachable locally; answer quickly so pages settle.
-  await context.route("**/__l5e/**", (r) => r.fulfill({ status: 404, body: "" }));
+  // (The phone build carries its own copies, so offline mode lets those through.)
+  if (!offline) await context.route("**/__l5e/**", (r) => r.fulfill({ status: 404, body: "" }));
   const session = {
     access_token: jwt(who),
     refresh_token: "r",
@@ -218,7 +240,7 @@ export async function openPhone(
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(`console: ${m.text().slice(0, 200)}`);
   });
-  return { context, page, errors };
+  return { context, page, errors, outside };
 }
 
 export async function launch() {

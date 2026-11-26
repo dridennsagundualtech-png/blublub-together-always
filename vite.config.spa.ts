@@ -5,30 +5,37 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import tsConfigPaths from "vite-tsconfig-paths";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
+import { cpSync, existsSync } from "node:fs";
 import path from "node:path";
 
 /**
- * The address of the published web app.
- *
- * Our Room's furniture and backgrounds, and part of the feelings pack, are stored by Lovable
- * and addressed as "/__l5e/assets-v1/…" — relative to whichever site serves the app. On the
- * web that is this site. A phone app is not served from it, so there the same addresses would
- * point at nothing. The phone build therefore turns them into full addresses on this site.
- * If the app ever moves to another address, change it here.
+ * Files the phone app carries besides the app's own code, copied into the build as they are:
+ *  - .phone-cache/hosted/ — the pictures that live on Lovable's servers (Our Room furniture and
+ *    backgrounds, seeds, food roulette, part of the feelings pack), downloaded by
+ *    scripts/phone/fetch-hosted-pictures.mjs. They keep their "/__l5e/assets-v1/…" paths, so
+ *    the addresses in the code point at the copy inside the app and work offline.
+ *  - spa/static/ — other offline copies, e.g. the mini map's Leaflet library.
  */
-const WEB_APP_ORIGIN = "https://blublub-together-always.lovable.app";
-
-function hostedPicturesFromWebApp(): Plugin {
-  const relative = '"/__l5e/assets-v1/';
+function carryOfflineFiles(): Plugin {
+  const root = process.cwd();
+  const sources = [path.join(root, ".phone-cache/hosted"), path.join(root, "spa/static")];
+  let outDir = "";
   return {
-    name: "blublub:hosted-pictures-from-web-app",
-    enforce: "pre",
-    transform(code, id) {
-      if (id.includes("node_modules") || !code.includes(relative)) return null;
-      return {
-        code: code.replaceAll(relative, `"${WEB_APP_ORIGIN}/__l5e/assets-v1/`),
-        map: null,
-      };
+    name: "blublub:carry-offline-files",
+    apply: "build",
+    configResolved(config) {
+      outDir = config.build.outDir;
+    },
+    writeBundle() {
+      for (const source of sources) {
+        if (existsSync(source)) cpSync(source, outDir, { recursive: true });
+      }
+      if (!existsSync(sources[0]!)) {
+        this.warn(
+          "No downloaded pictures (.phone-cache/hosted): Our Room pictures will be missing. " +
+            "Run `npm run phone:sync`, which downloads them first.",
+        );
+      }
     },
   };
 }
@@ -38,7 +45,7 @@ export default defineConfig({
   root: path.resolve(process.cwd(), "spa"),
   publicDir: path.resolve(process.cwd(), "public"),
   plugins: [
-    hostedPicturesFromWebApp(),
+    carryOfflineFiles(),
     tsConfigPaths({ root: process.cwd() }),
     tanstackRouter({
       target: "react",
@@ -50,7 +57,7 @@ export default defineConfig({
     tailwindcss(),
   ],
   resolve: {
-    // Order matters: the two exact swaps must come before the general "@" shortcut.
+    // Order matters: the exact swaps must come before the general "@" shortcut.
     alias: [
       // A phone app has no server. The web app's server-only pieces are swapped for small
       // client-safe stand-ins (see the notes at the top of each file in src/spa/).
@@ -61,6 +68,10 @@ export default defineConfig({
       {
         find: /^@tanstack\/react-start$/,
         replacement: path.resolve(process.cwd(), "src/spa/react-start.ts"),
+      },
+      {
+        find: /^@\/lib\/platform$/,
+        replacement: path.resolve(process.cwd(), "src/spa/platform.ts"),
       },
       { find: "@", replacement: path.resolve(process.cwd(), "src") },
     ],

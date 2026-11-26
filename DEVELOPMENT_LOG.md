@@ -5,6 +5,36 @@
 
 ---
 
+## 2026-11-26 — Milestone 13: the phone app works offline (Claude)
+
+**Owner's request**: "I want everything to work offline normally, and the only thing used online
+is the data that will be sent to Supabase or anything that needs syncing to my partner."
+
+**What was online before, and what changed (phone build only; the web app is unchanged)**
+
+| Fetched from the internet | Now |
+| --- | --- |
+| 579 pictures stored by Lovable (451 furniture, 46 backgrounds, seeds, food roulette, 19 feelings, room cover, layer icons), 43 MB | Downloaded by `scripts/phone/fetch-hosted-pictures.mjs` into `.phone-cache/hosted/` (git-ignored — public repo, owner's art packs) and copied into the phone build at their original `/__l5e/assets-v1/…` paths, so the addresses in the code point at the copy inside the app. `phone:sync` runs it first and stops if any picture can't be downloaded. The earlier rewrite to the live site was removed. |
+| The 10 fonts, from Google Fonts | Copied into `src/spa/fonts/` (latin + latin-ext, 23 files, 0.5 MB, with each family's OFL licence) by `scripts/phone/fetch-fonts.mjs`; `src/spa/fonts.css` is imported by the phone entry. `__root.tsx` leaves out the Google Fonts links when `PHONE_APP`. |
+| The mini map's Leaflet library, from unpkg.com | Leaflet 1.9.4 (same version, from the npm registry, integrity-checked, BSD-2 licence) in `spa/static/vendor/leaflet-1.9.4/`, copied into the phone build; `MiniMap.tsx` loads it from there when `PHONE_APP`. |
+| Map imagery (streets, satellite) | **Still online** — the world map can't be carried in an app, and the map only shows the partners' live locations, which need the internet anyway. |
+| Shared data (Supabase: data, photos, chat, realtime) | Online, as requested. |
+
+New: `src/lib/platform.ts` (`PHONE_APP = false`), swapped for `src/spa/platform.ts` (`true`) by
+the phone build, like the other stand-ins. The phone build grows to 53 MB (pictures 43 MB).
+
+**Verified**: `scripts/visual/offline-check.mjs` opens the phone build with every request
+refused except the app's own files and the (pretend) database: 12 screens with no broken
+pictures and nothing fetched; all 579 pictures open from inside the app; all 10 fonts load from
+inside the app; nothing asked from Google Fonts or code servers; no page errors (19 checks).
+The web app still links Google Fonts and loads Leaflet from unpkg (checked in the dev server's
+page and the web build). `tsc`, `bun test`, web build pass.
+
+**Needs the live site at build time**: the `blublub` environment now also allows
+`blublub-together-always.lovable.app` (approved by the owner on 2026-11-26).
+
+---
+
 ## 2026-11-26 — Milestone 12: the APK (Claude)
 
 **Owner's request**: "make this as an apk file, I think this project is now done".

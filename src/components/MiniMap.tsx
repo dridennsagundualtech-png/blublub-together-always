@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { PHONE_APP } from "@/lib/platform";
 
 export type MapPoint = {
   id: string;
@@ -29,10 +30,7 @@ type LeafletLayerGroup = {
   addTo: (map: LeafletMap) => LeafletLayerGroup;
 };
 type LeafletNS = {
-  map: (
-    el: HTMLElement,
-    opts?: Record<string, unknown>,
-  ) => LeafletMap;
+  map: (el: HTMLElement, opts?: Record<string, unknown>) => LeafletMap;
   tileLayer: (url: string, opts?: Record<string, unknown>) => { addTo: (m: LeafletMap) => unknown };
   layerGroup: () => LeafletLayerGroup;
   latLngBounds: (latlngs?: [number, number][]) => {
@@ -43,6 +41,12 @@ type LeafletNS = {
   divIcon: (opts: Record<string, unknown>) => unknown;
   marker: (latlng: [number, number], opts?: Record<string, unknown>) => unknown;
 };
+
+/**
+ * Where Leaflet (the map library) is loaded from: a public code server on the web, the copy
+ * inside the app on the phone (spa/static/vendor/), so the phone app never fetches code.
+ */
+const LEAFLET = PHONE_APP ? "/vendor/leaflet-1.9.4" : "https://unpkg.com/leaflet@1.9.4/dist";
 
 let leafletPromise: Promise<LeafletNS> | null = null;
 
@@ -57,7 +61,7 @@ function loadLeaflet(): Promise<LeafletNS> {
       const link = document.createElement("link");
       link.id = "leaflet-css";
       link.rel = "stylesheet";
-      link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+      link.href = `${LEAFLET}/leaflet.css`;
       document.head.appendChild(link);
     }
 
@@ -98,7 +102,7 @@ function loadLeaflet(): Promise<LeafletNS> {
 
     const script = document.createElement("script");
     script.id = "leaflet-js";
-    script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+    script.src = `${LEAFLET}/leaflet.js`;
     script.async = true;
     script.onload = () => resolve((window as unknown as { L: LeafletNS }).L);
     script.onerror = () => reject(new Error("Failed to load Leaflet"));
@@ -110,7 +114,7 @@ function loadLeaflet(): Promise<LeafletNS> {
 
 /**
  * Interactive Leaflet map — pan, pinch-zoom, partner pins.
- * Leaflet loads from CDN (no npm install).
+ * Leaflet loads at runtime (no npm install): from a CDN on the web, bundled in the phone app.
  */
 export function MiniMap({
   points,
@@ -155,8 +159,7 @@ export function MiniMap({
 
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
-        attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       }).addTo(map);
 
       // Force interaction on (some mobile browsers need this after mount)
@@ -228,10 +231,7 @@ export function MiniMap({
       className="blublub-map-wrap relative overflow-hidden rounded-3xl border border-border shadow-soft"
       style={{ height, width: "100%", touchAction: "none" }}
     >
-      <div
-        ref={containerRef}
-        style={{ height: "100%", width: "100%", touchAction: "none" }}
-      />
+      <div ref={containerRef} style={{ height: "100%", width: "100%", touchAction: "none" }} />
     </div>
   );
 }
