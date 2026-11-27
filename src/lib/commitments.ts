@@ -4,6 +4,10 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { useAuthUser, useCoupleId, usePartner, useProfile } from "@/lib/session";
 import { todayISO } from "@/lib/badges";
+import { isNotifyAllowed, notifyNow } from "@/lib/notify";
+import { loadNotifySettings } from "@/lib/notify-settings";
+import type { NotifyKind } from "@/lib/notify-types";
+import { PHONE_APP } from "@/lib/platform";
 
 export type Commitment = Tables<"commitments">;
 export type CommitmentLog = Tables<"commitment_logs">;
@@ -143,16 +147,8 @@ export function useCommitmentLogs() {
   });
 }
 
-function canNotify() {
-  return (
-    typeof window !== "undefined" &&
-    "Notification" in window &&
-    Notification.permission === "granted"
-  );
-}
-
-function notifyOncePerDay(key: string, title: string, body: string) {
-  if (!canNotify()) return;
+function notifyOncePerDay(key: string, title: string, body: string, kind: NotifyKind) {
+  if (!isNotifyAllowed() || !loadNotifySettings().commitments) return;
   const stamp = `${todayISO()}:${key}`;
   try {
     if (window.localStorage.getItem(`blublub:commit-notif:${key}`) === stamp) return;
@@ -160,7 +156,7 @@ function notifyOncePerDay(key: string, title: string, body: string) {
   } catch {
     /* storage unavailable — may repeat, acceptable */
   }
-  new Notification(title, { body, icon: "/favicon.ico" });
+  notifyNow({ title, body, kind, route: "/commitments" });
 }
 
 function pastReminder(c: Commitment) {
@@ -172,6 +168,8 @@ function pastReminder(c: Commitment) {
 /**
  * Local reminders for your own commitments plus light, real-time partner
  * encouragement for the ones they chose to share. No history is surfaced.
+ * The phone app plans your own reminders ahead instead (src/spa/phone.ts), so they ring even
+ * when the app is closed; here it only adds the partner nudges.
  */
 export function useCommitmentReminders() {
   const { data: user } = useAuthUser();
@@ -192,12 +190,20 @@ export function useCommitmentReminders() {
         const done = doneDates(logs, c.id).has(today);
         if (done || !pastReminder(c)) continue;
         if (c.user_id === user.id) {
-          notifyOncePerDay(`mine:${c.id}`, "Gentle reminder 🩷", `Time for “${c.title}”.`);
+          if (!PHONE_APP) {
+            notifyOncePerDay(
+              `mine:${c.id}`,
+              "Gentle reminder 🩷",
+              `Time for “${c.title}”.`,
+              "reminder",
+            );
+          }
         } else if (c.shared) {
           notifyOncePerDay(
             `partner:${c.id}`,
             "A little nudge 💛",
             `${partner?.display_name ?? "Your partner"} hasn't checked off “${c.title}” yet — send some encouragement?`,
+            "cheer",
           );
         }
       }
@@ -220,10 +226,12 @@ export function useCommitmentReminders() {
           void qc.invalidateQueries({ queryKey: ["commitment-logs"] });
           if (row.user_id === user.id) return;
           const c = commitments?.find((x) => x.id === row.commitment_id);
-          if (!c?.shared || !canNotify()) return;
-          new Notification("Way to go! 🎉", {
+          if (!c?.shared || !loadNotifySettings().commitments) return;
+          notifyNow({
+            title: "Way to go! 🎉",
             body: `${partner?.display_name ?? "Your partner"} completed their “${c.title}” commitment!`,
-            icon: "/favicon.ico",
+            kind: "cheer",
+            route: "/commitments",
           });
         },
       )

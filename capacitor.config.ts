@@ -14,6 +14,16 @@ const config: CapacitorConfig = {
   appName: "BLUBLUB",
   // Where `npm run build:spa` puts the phone build.
   webDir: "dist",
+  plugins: {
+    // Phone notifications (src/spa/notify.ts). The pictures and the chirp live in
+    // android/app/src/main/res (made by scripts/phone/make-notification-art.py). The chirp is set
+    // on the Messages channel there, not here: a sound here would go on the plugin's own
+    // "Default" channel, which plays at alarm volume.
+    LocalNotifications: {
+      smallIcon: "ic_stat_blublub",
+      iconColor: "#E8708F",
+    },
+  },
 };
 
 export default config;

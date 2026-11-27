@@ -7,6 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { ChatThread } from "@/components/ChatThread";
 import { playChirp } from "@/hooks/use-sound";
 import { useBadges } from "@/lib/badges";
+import { notifyNow } from "@/lib/notify";
+import { loadNotifySettings } from "@/lib/notify-settings";
 import { useAuthUser, useCoupleId, useMemberAvatars, usePartner } from "@/lib/session";
 
 const SIZE = 56;
@@ -65,6 +67,8 @@ export function ChatHead() {
   const quiet = useRef(false); // chat already on screen: no preview pop
   const onChatPage = pathname === "/chat";
   quiet.current = open || onChatPage;
+  const partnerName = useRef("Your partner");
+  partnerName.current = partner?.display_name || "Your partner";
 
   // New messages, wherever you are in the app.
   useEffect(() => {
@@ -86,7 +90,7 @@ export function ChatHead() {
           if (row.created_by === user?.id) return;
           const text = row.body?.trim() || "🎤 Voice note";
           playChirp("pop");
-          notify(text);
+          notifyAway(partnerName.current, text);
           if (!quiet.current) setPreview(text);
         },
       )
@@ -285,10 +289,9 @@ export function ChatHead() {
   );
 }
 
-function notify(body: string) {
-  if (typeof window === "undefined" || !("Notification" in window)) return;
-  if (document.visibilityState === "visible") return;
-  if (Notification.permission === "granted") {
-    new Notification("BLUBLUB", { body, icon: "/favicon.ico" });
-  }
+/** A notification for a new message, only while you're away from the app (it's on screen otherwise). */
+function notifyAway(from: string, body: string) {
+  if (typeof document === "undefined" || document.visibilityState === "visible") return;
+  if (!loadNotifySettings().messages) return;
+  notifyNow({ title: `💬 ${from}`, body, kind: "message", route: "/chat" });
 }

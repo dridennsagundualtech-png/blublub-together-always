@@ -7,6 +7,7 @@ import { MAIN_TAB_ROUTES, useSwipeTabs } from "@/hooks/useSwipeTabs";
 import { useBadges } from "@/lib/badges";
 import { useCommitmentReminders } from "@/lib/commitments";
 import { useLocationPublisher } from "@/lib/location";
+import { PhoneSync } from "@/lib/phone";
 import { SideMenuContext } from "@/lib/side-menu";
 
 /**
@@ -28,6 +29,8 @@ function SignedInLayout() {
       <Shell />
       <ChatHead />
       <SideMenu open={menuOpen} onClose={closeMenu} />
+      {/* Phone app only: planned reminders, home-screen widgets, opening tapped notifications. */}
+      <PhoneSync />
     </SideMenuContext.Provider>
   );
 }

@@ -73,6 +73,15 @@ export default defineConfig({
         find: /^@\/lib\/platform$/,
         replacement: path.resolve(process.cwd(), "src/spa/platform.ts"),
       },
+      // Real Android notifications, and the reminders/widgets upkeep (src/spa/notify.ts, phone.ts).
+      {
+        find: /^@\/lib\/notify$/,
+        replacement: path.resolve(process.cwd(), "src/spa/notify.ts"),
+      },
+      {
+        find: /^@\/lib\/phone$/,
+        replacement: path.resolve(process.cwd(), "src/spa/phone.ts"),
+      },
       { find: "@", replacement: path.resolve(process.cwd(), "src") },
     ],
   },

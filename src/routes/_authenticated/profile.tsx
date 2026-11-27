@@ -12,7 +12,9 @@ import { compressImage } from "@/lib/image";
 import { useIsAdmin } from "@/lib/admin";
 import { clearMyLocation } from "@/lib/location";
 import { useMapSettings, type MapKind } from "@/lib/map-settings";
-import { askNotificationPermission, canNotify } from "@/lib/reminders";
+import { NotificationSettings } from "@/components/NotificationSettings";
+import { PHONE_APP } from "@/lib/platform";
+import { useNotificationPermission } from "@/lib/use-notify-permission";
 import { forgetAllSignedUrls, forgetSignedUrl, signedUrl } from "@/lib/signed-urls";
 import { useAuthUser, useCouple, usePartner, useProfile, useRefreshSession } from "@/lib/session";
 
@@ -255,32 +257,7 @@ function ProfilePage() {
         </div>
       </Card>
 
-      <Card className="mt-3">
-        <div className="flex items-center gap-3">
-          <Bell className="size-5 shrink-0 text-primary" />
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold">Anniversary reminders</p>
-            <p className="text-xs text-muted-foreground">
-              Get a nudge 30, 7, 3 and 1 days before — and on the day itself.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              void askNotificationPermission().then((r) =>
-                toast[r === "granted" ? "success" : "message"](
-                  r === "granted" ? "Reminders on 🩷" : "Notifications are blocked in your browser",
-                ),
-              );
-            }}
-            className="press shrink-0 rounded-full bg-accent px-3 py-2 text-xs font-bold text-accent-foreground"
-          >
-            {canNotify() && typeof Notification !== "undefined" && Notification.permission === "granted"
-              ? "Enabled"
-              : "Enable"}
-          </button>
-        </div>
-      </Card>
+      {PHONE_APP ? <NotificationSettings /> : <AnniversaryReminderCard />}
 
       <SectionTitle>Your couple space</SectionTitle>
       <Card>
@@ -408,5 +385,36 @@ function MapSettingsCard() {
         ) : null}
       </Card>
     </>
+  );
+}
+
+/** Web: the browser's notifications, for the anniversary countdown while the site is open. */
+function AnniversaryReminderCard() {
+  const { permission, ask } = useNotificationPermission();
+  return (
+    <Card className="mt-3">
+      <div className="flex items-center gap-3">
+        <Bell className="size-5 shrink-0 text-primary" />
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold">Anniversary reminders</p>
+          <p className="text-xs text-muted-foreground">
+            Get a nudge 30, 7, 3 and 1 days before — and on the day itself.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            void ask().then((r) =>
+              toast[r === "granted" ? "success" : "message"](
+                r === "granted" ? "Reminders on 🩷" : "Notifications are blocked in your browser",
+              ),
+            );
+          }}
+          className="press shrink-0 rounded-full bg-accent px-3 py-2 text-xs font-bold text-accent-foreground"
+        >
+          {permission === "granted" ? "Enabled" : "Enable"}
+        </button>
+      </div>
+    </Card>
   );
 }

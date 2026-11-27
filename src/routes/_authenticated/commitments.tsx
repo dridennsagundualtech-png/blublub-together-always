@@ -17,7 +17,7 @@ import {
   StreakChip,
   TextInput,
 } from "@/components/ui-kit";
-import { askNotificationPermission, canNotify } from "@/lib/reminders";
+import { useNotificationPermission } from "@/lib/use-notify-permission";
 import { useAuthUser, useCoupleId, usePartner } from "@/lib/session";
 import { todayISO } from "@/lib/badges";
 import {
@@ -62,6 +62,7 @@ function CommitmentsPage() {
   const premium = usePremiumAccess();
   const { data: commitments } = useCommitments();
   const { data: logs } = useCommitmentLogs();
+  const { permission: notifyPermission, ask: askNotify } = useNotificationPermission();
 
   const [title, setTitle] = useState("");
   const [scheduleType, setScheduleType] = useState("daily");
@@ -234,7 +235,7 @@ function CommitmentsPage() {
         </div>
       </Card>
 
-      {canNotify() && typeof Notification !== "undefined" && Notification.permission !== "granted" ? (
+      {notifyPermission === "prompt" || notifyPermission === "denied" ? (
         <Card className="mt-3 flex items-center justify-between gap-3">
           <p className="text-xs text-muted-foreground">
             Turn on notifications to get your reminder times.
@@ -242,7 +243,7 @@ function CommitmentsPage() {
           <button
             className="press shrink-0 text-xs font-bold text-primary"
             onClick={() =>
-              void askNotificationPermission().then((r) =>
+              void askNotify().then((r) =>
                 toast(r === "granted" ? "Reminders on 🩷" : "Notifications are blocked"),
               )
             }

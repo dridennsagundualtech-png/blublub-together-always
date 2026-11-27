@@ -10,6 +10,7 @@ import { ProgressBar, ProgressRing } from "@/components/ui-kit";
 import { FEELING_BY_KEY, decodeFeeling } from "@/lib/feelings";
 import { timeAgo } from "@/lib/location";
 import { NotificationBell } from "@/components/NotificationBell";
+import { NotificationPrompt } from "@/components/NotificationPrompt";
 import { useBadges, todayISO } from "@/lib/badges";
 import { daysUntilAnniversary, useAnniversaryReminder } from "@/lib/reminders";
 import { signedUrl } from "@/lib/signed-urls";
@@ -191,6 +192,9 @@ function HomePage() {
         </div>
         <NotificationBell className="shrink-0" />
       </div>
+
+      {/* Phone app: a friendly ask to turn notifications on */}
+      <NotificationPrompt />
 
       {/* Hero: the one thing to do today */}
       <Link

@@ -113,6 +113,9 @@ export function useBadges() {
         unreadChat: (msgs.count ?? 0) > 0,
         unreadCount: msgs.count ?? 0,
         question: (partnerAnswered && !iAnswered) || (partnerAnswered && !seenToday),
+        /** Who has answered today's question (used by the phone app's reminders and widget). */
+        iAnswered,
+        partnerAnswered,
         diary: isNew(diaryAt, readSeenAt(myId, "diary")),
         calendar: isNew(eventAt, readSeenAt(myId, "calendar")),
         budget: isNew(expenseAt, readSeenAt(myId, "budget")),

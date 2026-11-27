@@ -1,21 +1,10 @@
 import { useEffect } from "react";
+import { isNotifyAllowed, notifyNow } from "@/lib/notify";
+import { loadNotifySettings } from "@/lib/notify-settings";
+import { PHONE_APP } from "@/lib/platform";
 import { daysTogether, useMembers, useProfile } from "@/lib/session";
 
 const KEY = "blublub:anniversary-notified";
-
-export function canNotify() {
-  return typeof window !== "undefined" && "Notification" in window;
-}
-
-export async function askNotificationPermission() {
-  if (!canNotify()) return "unsupported" as const;
-  return Notification.requestPermission();
-}
-
-function fire(title: string, body: string) {
-  if (!canNotify() || Notification.permission !== "granted") return;
-  new Notification(title, { body, icon: "/favicon.ico" });
-}
 
 /** Days until the next yearly recurrence of the anniversary. */
 export function daysUntilAnniversary(anniversary: string | null | undefined): number | null {
@@ -31,7 +20,8 @@ export function daysUntilAnniversary(anniversary: string | null | undefined): nu
 
 /**
  * Nudges the couple as the anniversary approaches. Fires at most once per day
- * per milestone while the app is open (no background push yet).
+ * per milestone while the app is open. (The phone app plans these ahead instead, so they ring
+ * even when it's closed — see src/lib/reminder-plan.ts.)
  */
 export function useAnniversaryReminder() {
   const { data: profile } = useProfile();
@@ -43,7 +33,8 @@ export function useAnniversaryReminder() {
     null;
 
   useEffect(() => {
-    if (!anniversary || !canNotify() || Notification.permission !== "granted") return;
+    if (PHONE_APP || !anniversary || !isNotifyAllowed()) return;
+    if (!loadNotifySettings().specialDays) return;
     const left = daysUntilAnniversary(anniversary);
     if (left === null) return;
     const milestone = [0, 1, 3, 7, 30].find((d) => d === left);
@@ -51,11 +42,14 @@ export function useAnniversaryReminder() {
     const stamp = `${new Date().toDateString()}:${milestone}`;
     if (window.localStorage.getItem(KEY) === stamp) return;
     window.localStorage.setItem(KEY, stamp);
-    fire(
-      milestone === 0 ? "Happy anniversary! 🩷" : "Anniversary coming up",
-      milestone === 0
-        ? `${daysTogether(anniversary) ?? 0} days together today.`
-        : `Only ${milestone} day${milestone === 1 ? "" : "s"} to go — plan something sweet.`,
-    );
+    notifyNow({
+      kind: "special",
+      route: "/",
+      title: milestone === 0 ? "Happy anniversary! 🩷" : "Anniversary coming up",
+      body:
+        milestone === 0
+          ? `${daysTogether(anniversary) ?? 0} days together today.`
+          : `Only ${milestone} day${milestone === 1 ? "" : "s"} to go — plan something sweet.`,
+    });
   }, [anniversary]);
 }
