@@ -4,4 +4,13 @@
     <string name="title_activity_main">BLUBLUB</string>
     <string name="package_name">com.blublub.app</string>
     <string name="custom_url_scheme">com.blublub.app</string>
+    <!-- Home-screen widgets -->
+    <string name="widget_together_name">Days together</string>
+    <string name="widget_together_description">How long you\'ve been together, counted every day</string>
+    <string name="widget_countdown_name">Countdown</string>
+    <string name="widget_countdown_description">Days until your next anniversary, birthday or plan</string>
+    <string name="widget_question_name">Today\'s question</string>
+    <string name="widget_question_description">Today\'s question, with Answer and Chat buttons</string>
+    <string name="widget_answer">Answer today\'s question</string>
+    <string name="widget_chat">Open the chat</string>
 </resources>

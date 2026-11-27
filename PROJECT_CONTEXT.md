@@ -12,7 +12,8 @@ cycle tracking, commitments, map), a decorated shared room ("Our Room") and a ga
 
 - Live app: https://blublub-together-always.lovable.app
 - Built and hosted with **Lovable**; this GitHub repo syncs both ways with the Lovable editor.
-- Also wrapped as a phone app (Capacitor) from a static build.
+- Also wrapped as an Android app (Capacitor) from a static build: works offline (pictures and
+  fonts inside), has notifications and three home-screen widgets that follow the app style.
 
 ## Technology
 
@@ -25,7 +26,7 @@ cycle tracking, commitments, map), a decorated shared room ("Our Room") and a ga
 | Backend | Supabase (auth, Postgres with row-level security, storage, realtime) |
 | Build | Vite 8 through `@lovable.dev/vite-tanstack-config` (server build, Cloudflare target) |
 | Phone build | `vite.config.spa.ts` → static `dist/` (`npm run build:spa`) |
-| Phone app | Capacitor 8 wraps `dist/` into the Android project in `android/` (`npm run phone:sync`). See `PHONE_APP.md`. |
+| Phone app | Capacitor 8 wraps `dist/` into the Android project in `android/` (`npm run phone:sync`), with `@capacitor/local-notifications` and the app's own Java (widgets, `BlublubNativePlugin`). See `PHONE_APP.md`. |
 | Package manager | **bun** (`bun.lock`) |
 | Tests | No test framework is installed. Game logic tests run with bun's built-in runner (`bun test`). |
 
@@ -140,7 +141,8 @@ The app talks to the arcade through exactly two things: the registry (for menus)
 3. **Do not edit generated files**: `src/integrations/supabase/*`, `src/routeTree.gen.ts`,
    `src/components/ui/*`.
 4. **No new dependencies without the owner's approval.** (Capacitor was approved on
-   2026-11-11.) `bun.lock` points some packages at
+   2026-11-11; `@capacitor/local-notifications` came with the owner's request for phone
+   notifications on 2026-11-26.) `bun.lock` points some packages at
    Lovable's private mirror; changing it carelessly can break Lovable's build.
 5. **Mobile first.** Touch-friendly, no hover-only controls, safe-area padding. Anything that
    takes drags/taps over a large area needs `data-no-page-swipe` (pages change on swipe).
@@ -151,9 +153,13 @@ The app talks to the arcade through exactly two things: the registry (for menus)
 
 - **The repository is public.** Never commit secrets — in particular the APK signing key
   `android/app/blublub.keystore`, which the owner keeps (git-ignored). See PHONE_APP.md.
-- **Building the APK in a cloud session**: the `blublub` environment allows `dl.google.com`;
-  Maven Central rate-limits parallel downloads (429), so use
-  `npm run phone:apk -- --max-workers=1` and re-run if a file still fails.
+- **Building the APK in a cloud session**: the `blublub` environment allows `dl.google.com`
+  and the live site (pictures); Maven Central rate-limits cloud machines (429), so use
+  `npm run phone:apk -- --max-workers=1`, and if a file still fails add Google's mirror with an
+  `--init-script` (PHONE_APP.md, "In a cloud session").
+- **Phone-only modules**: besides the server stand-ins, the phone build swaps
+  `@/lib/platform`, `@/lib/notify` and `@/lib/phone` for their `src/spa/` versions. Both versions
+  must export the same names (the web ones are no-ops or browser equivalents).
 
 - **The phone build has no server.** `vite.config.spa.ts` swaps the two server-only modules
   for client-safe stand-ins in `src/spa/` (the owner's "Member access" page says it is
@@ -169,3 +175,6 @@ The app talks to the arcade through exactly two things: the registry (for menus)
   old files (it would bury real changes in the history).
 - Our Room furniture/background images are served from Lovable's asset store
   (`/__l5e/assets-v1/...`), so they only load on Lovable hosting, not on a local dev server.
+  The phone build carries copies at the same paths (downloaded by `npm run phone:sync`).
+- `todayISO()` (badges, questions) counts days in UTC, so "today's question" changes at UTC
+  midnight (8 am in the Philippines). The phone widgets and reminders follow the app's rule.

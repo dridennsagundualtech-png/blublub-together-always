@@ -5,8 +5,8 @@
  * things happening now, and planned ahead for reminders, which then ring even when the app is
  * closed. Three channels, which people can tune in Android's settings: Messages (with the BLUBLUB
  * chirp), Special days and Reminders. Art in android/app/src/main/res: ic_stat_blublub (status bar),
- * notif_* (the mascot inside each notification), raw/blublub_chirp.wav — made by
- * scripts/phone/make-notification-art.py.
+ * notif_<style>_<kind> (the mascot inside each notification, one set per app style),
+ * raw/blublub_chirp.wav — made by scripts/phone/make-notification-art.py.
  */
 import { LocalNotifications, type LocalNotificationSchema } from "@capacitor/local-notifications";
 import type {
@@ -17,6 +17,31 @@ import type {
 } from "@/lib/notify-types";
 import { BlublubNative } from "@/spa/native";
 
+/** App styles with their own notification pictures (scripts/phone/make-notification-art.py). */
+const STYLES = new Set([
+  "classic",
+  "pixel",
+  "jelly",
+  "glass",
+  "scrapbook",
+  "cyberpunk",
+  "steampunk",
+  "nature",
+]);
+let look = { accent: "#E8708F", skin: "classic" };
+
+/**
+ * Notifications follow the app style in use: the accent colour (Android tints the small icon and
+ * app name with it, darkening it if needed to stay readable) and the mascot picture set.
+ */
+export function setNotificationLook(next: { accent: string; skin: string }): void {
+  const hex = /^#([0-9a-f]{2})?([0-9a-f]{6})$/i.exec(next.accent.trim());
+  look = {
+    accent: hex ? `#${hex[2]!.toUpperCase()}` : look.accent,
+    skin: STYLES.has(next.skin) ? next.skin : "classic",
+  };
+}
+
 const CHANNEL: Record<NotifyKind, string> = {
   message: "messages",
   cheer: "messages",
@@ -24,14 +49,6 @@ const CHANNEL: Record<NotifyKind, string> = {
   reminder: "reminders",
   special: "special",
 };
-const PICTURE: Record<NotifyKind, string> = {
-  message: "notif_message",
-  cheer: "notif_cheer",
-  question: "notif_question",
-  reminder: "notif_reminder",
-  special: "notif_special",
-};
-const ACCENT = "#E8708F";
 /** A week of reminders is plenty: the plan is renewed every time the app opens. */
 const MAX_PLANNED = 60;
 const PLANNED = "blublub:planned-notifications";
@@ -109,8 +126,8 @@ function toNative(id: number, message: NotifyMessage, at?: Date): LocalNotificat
     largeBody: message.body,
     channelId: CHANNEL[message.kind],
     smallIcon: "ic_stat_blublub",
-    largeIcon: PICTURE[message.kind],
-    iconColor: ACCENT,
+    largeIcon: `notif_${look.skin}_${message.kind}`,
+    iconColor: look.accent,
     autoCancel: true,
     // Not "exact": exact alarms need a special Android permission, and asking for it opens the
     // "Alarms & reminders" settings screen. A reminder may ring a few minutes late instead.
@@ -147,7 +164,10 @@ export async function planNotifications(planned: PlannedNotification[]): Promise
     .filter((p) => p.at.getTime() > soon)
     .sort((a, b) => a.at.getTime() - b.at.getTime())
     .slice(0, MAX_PLANNED);
-  const signature = JSON.stringify(next.map((p) => [p.key, p.at.getTime(), p.title, p.body]));
+  const signature = JSON.stringify([
+    look,
+    next.map((p) => [p.key, p.at.getTime(), p.title, p.body]),
+  ]);
 
   let before: { ids: number[]; signature: string } = { ids: [], signature: "" };
   try {

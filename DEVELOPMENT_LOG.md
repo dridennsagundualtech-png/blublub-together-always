@@ -5,6 +5,101 @@
 
 ---
 
+## 2026-11-27 — Milestone 14: notifications, home-screen widgets, all in the user's style (Claude)
+
+**Owner's requests**: "I also want widgets on what is necessary and notifications to be made
+since it's now an APK file, please do your best to make it look good in design too", then "make
+all those notifications and widgets match the themes of whatever the user is using".
+
+**Notifications** (phone app; new dependency `@capacitor/local-notifications` 8.3.1 — the
+official Capacitor plugin, needed for real Android notifications)
+
+- `src/lib/notify.ts` (web: browser notifications, as before) / `src/spa/notify.ts` (phone,
+  swapped in by `vite.config.spa.ts`). Three Android channels: Messages (importance high, the
+  BLUBLUB chirp `res/raw/blublub_chirp.wav`, content hidden on a locked screen), Special days,
+  Reminders. Status-bar icon `ic_stat_blublub` (pixel cat, all densities).
+- Reminders planned ahead (ring when the app is closed): `src/lib/reminder-plan.ts`, a pure
+  function (11 tests): today's question each evening (at the chosen time, skipped once answered,
+  "Angel already answered — your turn!" when the partner did), own commitments on the days still
+  due, calendar plans an hour before (all-day: 09:00), bills on the due morning unless paid,
+  anniversary 30/7/3/1/0 days, partner's birthday eve + day, own birthday. 7 days of daily
+  reminders, 31 days of the rest, at most 60 planned. Re-planned whenever any input changes
+  (only rescheduled when the plan actually differs), cleared on sign-out. Not "exact" alarms:
+  the plugin's default would open Android's "Alarms & reminders" screen, and
+  `SCHEDULE_EXACT_ALARM` is removed from the manifest.
+- Live alerts: new messages (ChatHead, only when the app is in the background), partner cheers
+  and nudges (commitments). On the phone, the old once-a-minute own-commitment and anniversary
+  checks are off (planned instead, no duplicates). Tapping a notification opens its screen.
+- Profile → Notifications (phone): turn on / open Android settings, a switch per kind, the
+  question time. Home: "Stay in the loop?" until answered. Commitments' "turn on" card now works
+  in the phone app too. Choices are per phone (`src/lib/notify-settings.ts`).
+- Today's-question logic moved to `src/lib/daily-question.ts` (shared, unchanged behaviour).
+  `useBadges` also returns `iAnswered` / `partnerAnswered`.
+
+**Home-screen widgets** (`android/app/src/main/java/com/blublub/app/widgets/`)
+
+- Days together (2×2), Countdown (2×2: next anniversary, birthday or plan), Today's question
+  (4×2, with Answer and Chat tap areas). Each is one picture drawn by `WidgetPainter` at the
+  exact size the launcher gives it (Android 12+: one per size, e.g. portrait and landscape).
+- The app hands over what they show (`src/lib/widget-data.ts`, 8 tests): the day you got
+  together, 14 days of questions, the special days ahead. So the widgets move on by themselves
+  at midnight (and at the UTC midnight when the question changes) via a gentle alarm that never
+  wakes the phone (`WidgetClock`), plus Android's 6-hourly update. Nothing "live" (unread
+  counts) is shown, because a widget can't fetch it with the app closed.
+- Bridge: `BlublubNativePlugin` (`updateWidgets`, `openNotificationSettings`, the "openRoute"
+  event for widget taps, kept until the app listens, ignored when reopened from recents, only
+  "/…" screens). Registered in `MainActivity`.
+
+**Matching the user's style** (both features)
+
+- The app reads its own theme from the page — the couple's colours and the style's colours
+  (Cyberpunk's neon, Scrapbook's paper, Steampunk's brass, Nature's leaf) — by resolving each CSS
+  variable through a 1-pixel canvas, so any notation (hex, color-mix, oklab) becomes "#AARRGGBB".
+  It watches `<html>` for changes, so a theme change updates widgets and notifications at once.
+- Widgets: a frame per style mirroring `src/skins.css` (classic soft card, Pixel notched frame
+  with drop, Jelly gloss, Glass frosted over the couple's colours, Scrapbook paper with striped
+  photo corners, Cyberpunk neon glow + grid, Steampunk brass + rivets + gear, Nature river stone
+  with a grass tuft), the style's fonts (11 TTFs trimmed to Latin with fonttools, 0.7 MB, OFL
+  licences in `assets/licenses/`), Pixel critters in the Pixel style and the smooth drawings
+  otherwise (`scripts/phone/make-widget-art.py`). Text colours are nudged until they read well
+  on the card (contrast ≥ 4.5 / 3).
+- Notifications: accent colour = the theme's main colour (Android keeps it readable); 40 mascot
+  pictures, one set per style (`notif_<style>_<kind>`), whose frames only use the style's own
+  materials so they never clash with a couple's colours. Re-planned when the style changes.
+
+**Verified**
+
+- Widgets rendered with Android's real drawing code (Robolectric 4.16, native graphics, Android
+  15) — 64 pictures, every style × widget × state, looked at; plus the widget-picker previews
+  (`res/drawable-nodpi/widget_preview_*.png`) come from the same renderer. Flow tests: the JSON
+  the app's own code produces is read correctly (incl. colours with transparency), widgets
+  inflate with their picture, description and tap areas, a tap opens its screen once, "//…" is
+  refused, saving with no widgets is safe (4/4). Now one command:
+  `scripts/phone/widget-tests/run.sh` (adds the test setup for the run only).
+- Theme reading checked in Chromium on the phone build for all 8 styles and a custom colour.
+- Screenshots: Home prompt and Profile → Notifications (off / denied / on) in Classic, Pixel,
+  Cyberpunk; notification pictures on light and dark backgrounds.
+- `bun test` 39/39, `tsc`, lint on changed files (only older formatting notes remain in
+  `commitments.tsx`), web build (no phone-only code in it), `offline-check.mjs` ALL PASSED,
+  `spa-smoke.mjs` ALL PASSED (two checks updated: fonts and Our Room pictures now come from
+  inside the app since milestone 13).
+- `BLUBLUB-1.1.apk` (versionCode 2, 51 MB): `check-apk.sh` APK CHECK PASSED (signed with the
+  owner's key, identical to the tested build, all 579 pictures inside, nothing from Google
+  Fonts/code servers, 3 widgets, 40 notification pictures, no exact-alarm permission). The check
+  now also covers those; its `grep -q` checks were made safe with `pipefail`.
+
+**Not verified (no phone or emulator here)**: notifications actually appearing and ringing on a
+device, the widgets on a real launcher, widget taps opening the app. All of that is ordinary
+Android API use, but the first real test is on the owner's phone.
+
+**Learned**: Maven Central rate-limits cloud machines (429); Google's mirror
+`maven-central.storage-download.googleapis.com` works. Robolectric's own download of Android
+can be pointed at a local file (`robolectric.offline`). PIL blurs see-through pixels toward
+black (use a transparent *white* layer for white glows), and `ImageDraw` on an RGBA image
+replaces pixels instead of blending (draw on a separate layer).
+
+---
+
 ## 2026-11-26 — Milestone 13: the phone app works offline (Claude)
 
 **Owner's request**: "I want everything to work offline normally, and the only thing used online

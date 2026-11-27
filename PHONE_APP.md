@@ -4,24 +4,66 @@
 
 ## Installing the app on a phone
 
-The first version, **`BLUBLUB-1.0.apk`**, was built on 26 Nov 2026 and sent in the chat.
+The latest version is **`BLUBLUB-1.1.apk`** (built 27 Nov 2026, sent in the chat). Version 1.0
+came first (26 Nov 2026).
 
-1. Get the file `BLUBLUB-1.0.apk` onto the phone (download it from the chat, Google Drive,
-   email to yourself, a cable…).
+1. Get the file onto the phone (download it from the chat, Google Drive, email to yourself, a
+   cable…).
 2. Tap it. Android asks to allow installing apps from that source (your browser, Files or
-   Drive): allow it, go back, tap **Install**.
+   Drive): allow it, go back, tap **Install** (or **Update** if 1.0 is already on the phone).
 3. Google Play Protect may say it doesn't recognise the app (it isn't from the Play Store).
    Choose **More details → Install anyway**.
 4. Open BLUBLUB and sign in with the same email and password as on the website. Everything
    you share is the same as in the web app.
 
-Do the same on your partner's phone with the same file.
+Do the same on your partner's phone with the same file. 1.1 installs **over** 1.0 (same key):
+you stay signed in and keep everything.
+
+## What's in 1.1
+
+- **Works offline.** All pictures (Our Room furniture and backgrounds, food, feelings…), the
+  fonts and the map's code are inside the app. The internet is only used for what has to be
+  shared or saved: your data in the database (messages, answers, plans…), syncing with your
+  partner, and the map's street imagery.
+- **Notifications** (they ask permission once; Home shows a friendly "Stay in the loop?").
+  - Reminders that ring **even when the app is closed**: today's question (in the evening, at a
+    time you choose, unless you've answered), your commitments at their reminder times, calendar
+    plans (an hour before, or that morning if all-day), bills on the morning they're due, the
+    anniversary countdown (30, 7, 3, 1 days and the day itself) and birthdays.
+  - **New messages** and partner cheers while the app is open or was used recently (see the
+    limit below).
+  - **Profile → Notifications**: switch each kind on or off, pick the question time, and a
+    shortcut to Android's own notification settings (sounds, etc.). Three groups appear in
+    Android's settings: Messages (with the BLUBLUB chirp), Special days, Reminders.
+  - Tapping a notification opens the right screen.
+- **Home-screen widgets** (long-press the home screen → Widgets → BLUBLUB):
+  - **Days together** — your cat & penguin and how many days you've been together.
+  - **Countdown** — days until the next anniversary, birthday or calendar plan.
+  - **Today's question** — the question itself, with **Answer** and **Chat** buttons.
+  They keep counting by themselves (they move on at midnight even if the app stays closed) and
+  update whenever the app is used.
+- **Everything follows your style.** Widgets are drawn in the app style and colours you use —
+  Classic, Pixel, Jelly, Glass, Scrapbook, Cyberpunk, Steampunk or Nature, with that style's
+  fonts and frames — and change as soon as you change the theme. Notifications use your
+  theme's colour, and their mascot picture matches the style.
+
+### Limits worth knowing
+
+- **Message notifications need the app to be alive.** When the app was used recently, a new
+  message pops up straight away. Once Android has fully closed the app, messages wait until you
+  open it again (the planned reminders still ring). Getting message alerts on a closed app
+  needs "push" notifications: a free Google Firebase project plus a small addition on the
+  Supabase side — ask for it if you want it (it needs your setup and approval).
+- Reminders may ring a few minutes late: exact-to-the-second alarms need a special Android
+  permission that opens a settings screen, so BLUBLUB doesn't ask for it.
+- Widgets show what the app knew the last time it was used (the question, the plans). New plans
+  your partner adds appear after you open the app.
 
 ## Keep the key file: `blublub.keystore`
 
 Android only installs a new version over the old app if both were **signed with the same
-key**. The key that signed `BLUBLUB-1.0.apk` is a small file called **`blublub.keystore`**
-(it was sent in the chat together with the APK).
+key**. The key that signs BLUBLUB is a small file called **`blublub.keystore`** (it was sent in
+the chat with version 1.0).
 
 - **Keep it somewhere safe and private** (e.g. your own Google Drive). Don't post it publicly:
   whoever has it can make files that install as updates of your app.
@@ -30,7 +72,7 @@ key**. The key that signed `BLUBLUB-1.0.apk` is a small file called **`blublub.k
   GitHub (the repository is public, and the file is git-ignored).
 - **If it's lost**, nothing breaks: uninstall the old app first, then install the new one. That
   only signs you out on that phone and resets what is kept on the phone itself (arcade best
-  scores, the food roulette's own list). Everything you share stays.
+  scores, the food roulette's own list, notification choices). Everything you share stays.
 
 ## Making a new APK
 
@@ -49,15 +91,17 @@ npm install
 ### Every time
 
 Before a new version, raise the version number in `android/app/build.gradle`: `versionCode`
-goes up by one (2, 3, …) and `versionName` is what people see ("1.1"). Android won't install
+goes up by one (3, 4, …) and `versionName` is what people see ("1.2"). Android won't install
 a lower `versionCode` over a higher one.
 
 ```bash
 npm run phone:apk
 ```
 
-That rebuilds the app and makes the APK in one go: it ends with `Done: apk/BLUBLUB-<version>.apk`
-and says whether it was signed with your key. It finds Android Studio's tools by itself.
+That downloads the app's pictures (only new ones; they're kept in `.phone-cache/`), rebuilds
+the app and makes the APK in one go: it ends with `Done: apk/BLUBLUB-<version>.apk` and says
+whether it was signed with your key. It finds Android Studio's tools by itself. The first run
+needs the internet (pictures come from the published web app).
 
 **Or with Android Studio's menus:** `npm run phone:sync`, then `npm run phone:open`, wait until
 the loading bar at the bottom is finished, then **Build → Generate App Bundles or APKs →
@@ -72,9 +116,9 @@ npm run phone:run
 
 ### In a cloud session (AI agents)
 
-The `blublub` cloud environment allows `dl.google.com` (Google's Android downloads) and has a
-setup script that installs the project's packages (added 26 Nov 2026; it runs when a fresh
-session starts). Then:
+The `blublub` cloud environment allows `dl.google.com` (Android downloads) and
+`blublub-together-always.lovable.app` (the pictures), and has a setup script that installs the
+project's packages. Then:
 
 ```bash
 bash scripts/phone/install-android-sdk.sh          # Android SDK into ~/android-sdk (2 minutes)
@@ -82,58 +126,75 @@ ANDROID_HOME=~/android-sdk npm run phone:apk -- --max-workers=1
 ANDROID_HOME=~/android-sdk bash scripts/phone/check-apk.sh apk/BLUBLUB-<version>.apk
 ```
 
-`--max-workers=1` makes Gradle download one file at a time: Maven Central answers "429 Too Many
-Requests" to many parallel downloads from cloud machines. If it still says 429 for a file, run
-the same command again: everything already downloaded is kept. Ask the owner for
-`blublub.keystore` first (put it in `android/app/`), or the APK won't install over theirs.
-`check-apk.sh` must end with `APK CHECK PASSED` before the APK is handed out.
+Maven Central often answers "429 Too Many Requests" to cloud machines. `--max-workers=1`
+helps; if a file still fails, add Google's copy of Maven Central for that run with
+`--init-script` (an init script containing
+`allprojects { repositories { maven { url "https://maven-central.storage-download.googleapis.com/maven2/" } } }`).
+Ask the owner for `blublub.keystore` first (put it in `android/app/`), or the APK won't
+install over theirs. `check-apk.sh` must end with `APK CHECK PASSED` before the APK is handed
+out: it checks the version, the signature, that the app inside is the tested build, that every
+picture is inside, that nothing loads from Google Fonts or code servers, the 3 widgets and the
+40 notification pictures.
 
 ## Good to know
 
 - **The app's identity is `com.blublub.app`** (in `capacitor.config.ts`). Never change it:
-  Android would treat it as a different app. If you already have a BLUBLUB app made some other
-  way, this one installs next to it as a second app.
-- **It needs the internet**, like the web app: your data lives in the same place.
-- **Our Room pictures come from the live web app.** Furniture, backgrounds and some feeling
-  icons are stored by Lovable, so the phone app fetches them from
-  `https://blublub-together-always.lovable.app`. Keep the web app published. If it ever moves
-  to another address, change `WEB_APP_ORIGIN` in `vite.config.spa.ts`.
-- **Permissions it asks for**: location (location sharing and the map) and microphone (voice
-  notes). Both are asked the first time you use the feature and the app works without them.
+  Android would treat it as a different app.
+- **Pictures that live on Lovable's servers** (furniture, backgrounds, food, some feeling icons)
+  are downloaded at build time by `scripts/phone/fetch-hosted-pictures.mjs` into
+  `.phone-cache/hosted/` and copied into the app at the same addresses, so the app's code finds
+  them inside the phone. The fonts are in `src/spa/fonts/` (`scripts/phone/fetch-fonts.mjs`
+  remakes them), the map library in `spa/static/vendor/`.
+- **Permissions it asks for**: notifications (Android 13+), location (location sharing and the
+  map) and microphone (voice notes) — each the first time it's needed. The app works without
+  them.
 
 ## What is different from the web app
 
 - **Member access** (the owner's page for premium and 18+ switches) only works in the web app.
   In the phone app it says so.
-- **System notifications do not appear.** Android's in-app browser has no web notifications,
-  so reminders and "new message" banners only show while the app is open. Fixing that needs a
-  native notifications plugin — not done.
+- Notifications, widgets and offline pictures are phone-only. The web app keeps its browser
+  notifications while the site is open.
 - It is a **debug** build: fine for the two of you. Publishing on Google Play needs a release
   build and a developer account — not set up.
 
-## Changing the icon
+## Changing the art
 
-The icon and the start-up screen are drawn from the app's own pixel cat by
-`scripts/phone/make-android-art.py` (the command to run is at the top of that file; it needs
-Python with Pillow). To use another mascot or colour, edit the command or the two colours at
-the top of the script and run it again, then make a new APK.
+- **App icon and start-up screen**: `scripts/phone/make-android-art.py` (the command to run is
+  at the top of that file; it needs Python with Pillow).
+- **Notification art** (status-bar icon, the mascot pictures for each style, the chirp sound):
+  `scripts/phone/make-notification-art.py`.
+- **Widget critters**: `scripts/phone/make-widget-art.py`. The widgets themselves (frames,
+  fonts, colours, text) are drawn by `android/app/src/main/java/com/blublub/app/widgets/`.
+
+After any change, make a new APK.
 
 ## For developers and AI agents
 
 | Piece | File |
 | --- | --- |
-| Capacitor settings (app id, name, web folder) | `capacitor.config.ts` |
+| Capacitor settings (app id, name, web folder, notification icon) | `capacitor.config.ts` |
 | Android project (commit it; build outputs and the copied web files are git-ignored) | `android/` |
-| Permissions | `android/app/src/main/AndroidManifest.xml` |
+| Permissions, widgets, the widget clock | `android/app/src/main/AndroidManifest.xml` |
 | Version number, signing with the owner's key (only if the key file is present) | `android/app/build.gradle` |
-| Phone build config: server stand-ins, hosted-picture addresses | `vite.config.spa.ts`, `src/spa/` |
+| Phone build config: server stand-ins, phone-only modules, offline files | `vite.config.spa.ts`, `src/spa/` |
 | Phone entry point | `src/main.spa.tsx`, `spa/index.html` |
+| Notifications: web version / phone version | `src/lib/notify.ts` / `src/spa/notify.ts` |
+| Which reminders to plan (tested) | `src/lib/reminder-plan.ts`, `tests/phone/` |
+| Notification choices (kept on each phone) | `src/lib/notify-settings.ts`, `src/components/NotificationSettings.tsx` |
+| Background upkeep: planning reminders, widget data, live theme, opening tapped screens | `src/spa/phone.ts` (web: `src/lib/phone.ts` does nothing) |
+| What the widgets show (tested) | `src/lib/widget-data.ts` |
+| The app's own Android bridge (widgets, notification settings, widget taps) | `src/spa/native.ts`, `android/app/src/main/java/com/blublub/app/BlublubNativePlugin.java` |
+| Widgets: data, drawing in each style, updates, midnight refresh | `android/app/src/main/java/com/blublub/app/widgets/` |
+| Widget fonts (OFL, licences in `assets/licenses/`) | `android/app/src/main/res/font/` |
 | Commands | `phone:sync`, `phone:open`, `phone:run`, `phone:apk` in `package.json` |
 | APK build (finds the SDK and Java, runs Gradle, copies the APK to `apk/`) | `scripts/phone/build-apk.mjs` |
 | Android SDK without Android Studio | `scripts/phone/install-android-sdk.sh` |
 | Check an APK before handing it out | `scripts/phone/check-apk.sh` |
-| Check that the built app runs | `scripts/visual/spa-smoke.mjs` (see TESTING_GUIDE) |
+| Check the widgets without a phone (pictures of every style + tests) | `scripts/phone/widget-tests/run.sh` |
+| Check that the built app runs / works offline | `scripts/visual/spa-smoke.mjs`, `scripts/visual/offline-check.mjs` (see TESTING_GUIDE) |
 
 Capacitor 8 needs Node 22+, JDK 21 and Android SDK 36 (Android Studio provides the last two).
-The three `@capacitor/*` packages must always be the same version. Never commit
-`*.keystore` / `*.jks` files (they are git-ignored in `android/.gitignore`).
+The `@capacitor/core`, `android` and `cli` packages must always be the same version
+(`@capacitor/local-notifications` has its own 8.x version). Never commit `*.keystore` / `*.jks`
+files (they are git-ignored in `android/.gitignore`).

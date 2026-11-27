@@ -31,6 +31,9 @@ export function notifyNow(message: NotifyMessage): void {
   new Notification(message.title, { body: message.body, icon: "/favicon.ico" });
 }
 
+/** Phone app only: the notifications' accent colour and picture set follow the app style. */
+export function setNotificationLook(_look: { accent: string; skin: string }): void {}
+
 /** Phone app only: replaces the reminders planned ahead. */
 export async function planNotifications(_planned: PlannedNotification[]): Promise<void> {}
 

@@ -23,8 +23,8 @@ const go = async (path) => {
   await settle(page, 1300);
 };
 
-// Pictures stored by Lovable ("/__l5e/…") must be asked for from the live web site, because a
-// phone app is not served from it.
+// Pictures stored by Lovable ("/__l5e/…") come from inside the app (the phone build carries
+// copies at the same addresses, so it works offline): never from the live web site.
 const hosted = [];
 page.on("request", (r) => {
   if (r.url().includes("/__l5e/")) hosted.push(r.url());
@@ -40,15 +40,17 @@ check(
   "there is exactly one page shell",
   (await page.locator("html").count()) === 1 && (await page.locator("body").count()) === 1,
 );
-const fontLinks = await page.evaluate(() =>
-  [...document.querySelectorAll('link[rel="stylesheet"]')]
-    .map((l) => l.href)
-    .filter((h) => h.includes("fonts.googleapis.com")),
-);
+// The style fonts are inside the app (src/spa/fonts.css), not fetched from Google Fonts.
+const fonts = await page.evaluate(() => ({
+  google: [...document.querySelectorAll('link[rel="stylesheet"]')].filter((l) =>
+    l.href.includes("fonts.googleapis.com"),
+  ).length,
+  pixel: [...document.fonts].some((f) => f.family.replace(/"/g, "") === "Pixelify Sans"),
+}));
 check(
-  "the style fonts are requested",
-  fontLinks.some((h) => h.includes("Pixelify+Sans")),
-  `${fontLinks.length} font stylesheet link(s)`,
+  "the style fonts come from inside the app",
+  fonts.pixel && fonts.google === 0,
+  `${fonts.google} Google Fonts link(s)`,
 );
 check(
   "the Pixel style is applied",
@@ -66,13 +68,11 @@ check(
   "Play tab opens Our Room",
   (await page.getByRole("heading", { name: "Our Room" }).count()) === 1,
 );
-const onLiveSite = hosted.filter((u) =>
-  u.startsWith("https://blublub-together-always.lovable.app/__l5e/"),
-);
+const fromApp = hosted.filter((u) => u.startsWith(`${BASE}/__l5e/`));
 check(
-  "Our Room pictures are requested from the live web site",
-  hosted.length > 0 && onLiveSite.length === hosted.length,
-  `${onLiveSite.length} of ${hosted.length} requests`,
+  "Our Room pictures come from inside the app",
+  hosted.length > 0 && fromApp.length === hosted.length,
+  `${fromApp.length} of ${hosted.length} requests`,
 );
 await page
   .getByRole("link", { name: /game corner/i })

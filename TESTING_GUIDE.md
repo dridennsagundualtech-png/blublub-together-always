@@ -38,11 +38,14 @@ The solo arcade games work signed out.
 | Lint (changed files only) | `npx eslint <files you touched>` | no errors |
 | Phone build | `npm run build:spa` | ends with "built in …", creates `dist/` |
 | Phone build runs | see "Phone build smoke test" below | `ALL PASSED` |
+| Phone works offline | see "Phone build smoke test" below (`offline-check.mjs`) | `ALL PASSED` |
+| Widgets (after touching `android/…/widgets/`, `widget-data.ts` or the art) | `ANDROID_HOME=~/android-sdk bash scripts/phone/widget-tests/run.sh`, then look at `android/app/build/widget-previews/` | `BUILD SUCCESSFUL`, pictures look right in every style |
 | APK (only when making one) | `npm run phone:apk`, then `bash scripts/phone/check-apk.sh apk/BLUBLUB-<version>.apk` | `APK CHECK PASSED` |
 
 A build that succeeds is not enough for the phone app: it once built fine and then froze on
 start. Always run the smoke test after touching `vite.config.spa.ts`, `src/main.spa.tsx`,
-`src/spa/`, `spa/index.html` or `routes/__root.tsx`.
+`src/spa/`, `spa/index.html` or `routes/__root.tsx`, and the offline check after anything that
+adds pictures, fonts or outside addresses.
 
 ### Phone build smoke test
 
@@ -57,7 +60,18 @@ ADMIN=1 BASE=http://127.0.0.1:4173 node scripts/visual/spa-smoke.mjs /tmp/shots/
 Android Studio — see `PHONE_APP.md`.
 
 It opens the built app at its front page and moves around inside it like the phone app does
-(15 checks). `ADMIN=1` makes the pretend user the owner, to check the "Member access" note.
+(15 checks: the style fonts and Our Room pictures must come from inside the app).
+`ADMIN=1` makes the pretend user the owner, to check the "Member access" note.
+
+The offline check refuses every request except the app's own files and the pretend database,
+then visits 12 screens, opens all 579 hosted pictures and loads all 10 fonts (19 checks):
+
+```bash
+SPICY=1 BASE=http://127.0.0.1:4173 node scripts/visual/offline-check.mjs /tmp/shots/offline
+```
+
+In a desktop browser the phone build shows notifications as "turned off" (the test browser
+can't grant them) — that is expected; the real permission comes from Android.
 
 Also make sure no server code leaked into the phone bundle (must print nothing):
 
@@ -179,6 +193,13 @@ Run these after touching shared styles, games, or navigation.
 - [ ] When a reel lands on "Wild…", its line on the ticket offers that reel's other options;
       tapping one shows it with a WILD tag; "change" lets you pick again; the next spin clears it.
 
+### Notifications and widgets (phone app)
+- [ ] Logic: `bun test tests/phone` — which reminders get planned (question, commitments,
+      plans, bills, anniversary, birthdays) and what the widgets are handed.
+- [ ] Widgets in every style: `scripts/phone/widget-tests/run.sh` — 64 pictures (8 styles ×
+      3 widgets × states) plus the flow tests (reads the app's JSON, tap areas, opening screens).
+- [ ] Profile → Notifications shows "Turn on" / "Open settings" / the switches, in each style.
+
 ### Themes
 - [ ] Each of the 8 skins: Home, Nest, Game corner, one two-player game, one arcade game —
       text readable, nothing clipped, buttons look like buttons.
@@ -199,6 +220,12 @@ These cannot be verified in the sandbox; the owner (or an agent with access) sho
   on the pixel-cat splash, signing in works, Our Room pictures load, the microphone prompt
   appears for a voice note and the location prompt for sharing, the back button behaves, and a
   newer APK signed with `blublub.keystore` installs over it without losing the sign-in.
+- Version 1.1 on a phone: Home asks to turn notifications on; Profile → Notifications switches;
+  a commitment reminder set a few minutes ahead rings with the app closed; a message from the
+  partner notifies while the app is in the background; tapping each opens its screen. The three
+  widgets can be added (long-press home screen → Widgets → BLUBLUB), show the right numbers, the
+  Answer/Chat buttons open those screens, they change when the app style changes and move on
+  after midnight. Airplane mode: pictures, fonts and games still work.
 
 ## 7. Deployment
 

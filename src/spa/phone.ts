@@ -28,12 +28,12 @@ import {
   type CommitmentLog,
 } from "@/lib/commitments";
 import { questionFor, useQuestionBank } from "@/lib/daily-question";
-import { onNotificationTap, planNotifications } from "@/lib/notify";
+import { onNotificationTap, planNotifications, setNotificationLook } from "@/lib/notify";
 import { useNotifySettings } from "@/lib/notify-settings";
 import { buildReminderPlan, localISO, PLAN_DAYS, type PlanInput } from "@/lib/reminder-plan";
 import { useAuthUser, useCoupleId, useMembers, usePartner, useProfile } from "@/lib/session";
 import { useNotificationPermission } from "@/lib/use-notify-permission";
-import { buildWidgetData, PLAN_LOOKAHEAD_DAYS } from "@/lib/widget-data";
+import { buildWidgetData, PLAN_LOOKAHEAD_DAYS, type WidgetTheme } from "@/lib/widget-data";
 import { BlublubNative } from "@/spa/native";
 
 const MINUTE = 60_000;
@@ -55,6 +55,12 @@ export function PhoneSync(): null {
   const { data: logs } = useCommitmentLogs();
   const [settings] = useNotifySettings();
   const { permission } = useNotificationPermission();
+  const theme = useThemeSnapshot();
+
+  // Notifications follow the app style in use (accent colour, picture set). Set before planning.
+  useEffect(() => {
+    setNotificationLook({ accent: theme.primary, skin: theme.skin });
+  }, [theme.primary, theme.skin]);
 
   // Calendar plans from today on ("events" first, so adding or removing one refreshes this too).
   const until = addDaysISO(today, PLAN_LOOKAHEAD_DAYS);
@@ -112,6 +118,8 @@ export function PhoneSync(): null {
     signedIn,
     permission,
     settings,
+    theme.primary,
+    theme.skin,
     today,
     me,
     them,
@@ -174,6 +182,7 @@ export function PhoneSync(): null {
     question,
     events,
     bank?.length,
+    theme,
   ]);
   const lastWidgets = useRef("");
   useEffect(() => {
@@ -198,6 +207,7 @@ export function PhoneSync(): null {
         date: e.event_date,
         time: e.event_time,
       })),
+      theme,
     });
     const json = JSON.stringify(data);
     const same = JSON.stringify({ ...data, updated: 0 });
@@ -273,12 +283,97 @@ function useOpenTappedScreens() {
       if (route.startsWith("/") && !route.startsWith("//")) router.history.push(route);
     };
     const stopNotifications = onNotificationTap(open);
+    // (Only the phone app has this bridge; in a desktop browser it simply isn't there.)
     const widgetTaps = BlublubNative.addListener("openRoute", (event) => {
       if (typeof event.route === "string") open(event.route);
-    });
+    }).catch(() => null);
     return () => {
       stopNotifications();
-      void widgetTaps.then((h) => h.remove());
+      void widgetTaps.then((h) => h?.remove());
     };
   }, [router]);
+}
+
+/**
+ * The app style and colours on screen right now (the couple's theme, or a style's own colours,
+ * like Cyberpunk's neon), kept up to date when they change. The colours are read from the page
+ * itself, so the widgets and notifications match exactly what the app shows.
+ */
+function useThemeSnapshot(): WidgetTheme {
+  const [theme, setTheme] = useState<WidgetTheme>(readTheme);
+  useEffect(() => {
+    let timer = 0;
+    const check = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const next = readTheme();
+        setTheme((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
+      }, 250);
+    };
+    // The theme is applied to <html>: its inline colours, data-skin and classes.
+    const watcher = new MutationObserver(check);
+    watcher.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["style", "class", "data-skin"],
+    });
+    check();
+    return () => {
+      watcher.disconnect();
+      window.clearTimeout(timer);
+    };
+  }, []);
+  return theme;
+}
+
+/** Reads the theme's colours as Android likes them ("#AARRGGBB"), whatever CSS form they're in. */
+function readTheme(): WidgetTheme {
+  const root = document.documentElement;
+  const css = getComputedStyle(root);
+  const probe = document.createElement("i");
+  probe.style.display = "none";
+  document.body.appendChild(probe);
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 1;
+  const pen = canvas.getContext("2d", { willReadFrequently: true });
+  const color = (name: string, fallback: string) => {
+    if (!pen || css.getPropertyValue(name).trim() === "") return fallback;
+    probe.style.color = "";
+    probe.style.color = `var(${name})`;
+    // Painting one pixel turns any colour notation (hex, rgb, oklab, color-mix…) into plain RGBA.
+    pen.clearRect(0, 0, 1, 1);
+    pen.fillStyle = "#000000";
+    pen.fillStyle = getComputedStyle(probe).color;
+    pen.fillRect(0, 0, 1, 1);
+    const [r = 0, g = 0, b = 0, a = 255] = pen.getImageData(0, 0, 1, 1).data;
+    const hex = (n: number) => n.toString(16).padStart(2, "0");
+    return `#${hex(a)}${hex(r)}${hex(g)}${hex(b)}`.toUpperCase();
+  };
+  probe.style.borderRadius = "var(--card-radius)";
+  const radius = parseFloat(getComputedStyle(probe).borderTopLeftRadius);
+  const theme: WidgetTheme = {
+    skin: root.dataset["skin"] || "classic",
+    background: color("--background", "#FFFFF7FB"),
+    card: color("--card", "#FFFFFFFF"),
+    ink: color("--foreground", "#FF3F2A3A"),
+    muted: color("--muted-foreground", "#FF8A6B7A"),
+    primary: color("--primary", "#FFFFAFCC"),
+    onPrimary: color("--primary-foreground", "#FF3F2A3A"),
+    soft: color("--secondary", "#FFFFC8DD"),
+    accent: color("--accent", "#FFCDB4DB"),
+    sky: color("--sky", "#FFA2D2FF"),
+    border: color("--border", "#FFF5D6E4"),
+    radius: Number.isFinite(radius) && radius > 0 ? radius : 20,
+    shadows: !root.classList.contains("shadows-off"),
+    shadowStrength: parseFloat(css.getPropertyValue("--shadow-strength")) || 0.32,
+    paper: color("--paper", "#FFF8EFDF"),
+    scrapInk: color("--ink", "#FF3B2A1A"),
+    brass: color("--brass", "#FFB08D57"),
+    brassDark: color("--brass-dark", "#FF7A5A2B"),
+    brassLight: color("--brass-light", "#FFE9D29A"),
+    leaf: color("--leaf", "#FF6F9A6A"),
+    neonBlue: color("--neon-blue", "#FF6EE8FF"),
+    neonPurple: color("--neon-purple", "#FFC59CFF"),
+  };
+  probe.remove();
+  return theme;
 }

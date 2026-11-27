@@ -95,7 +95,13 @@ No Supabase. No login needed to play.
 | Owner's guide | `PHONE_APP.md` |
 | Capacitor settings | `capacitor.config.ts` |
 | Android project, permissions, icon | `android/` |
-| Phone build + server stand-ins + hosted-picture addresses | `vite.config.spa.ts`, `src/spa/`, `src/main.spa.tsx`, `spa/index.html` |
+| Phone build + server stand-ins + phone-only modules | `vite.config.spa.ts`, `src/spa/`, `src/main.spa.tsx`, `spa/index.html` |
+| Offline: hosted pictures, fonts, map library inside the app | `scripts/phone/fetch-hosted-pictures.mjs` (→ `.phone-cache/hosted/`), `src/spa/fonts/` (`scripts/phone/fetch-fonts.mjs`), `spa/static/vendor/` |
+| Notifications: planned reminders, live alerts, three channels, per-style pictures | `src/lib/notify.ts` (web) / `src/spa/notify.ts` (phone), `lib/reminder-plan.ts`, `lib/notify-settings.ts`, `components/NotificationSettings.tsx` (Profile), `components/NotificationPrompt.tsx` (Home) |
+| Background upkeep (plans reminders, feeds widgets, reads the live theme, opens tapped screens) | `src/spa/phone.ts` (rendered as `<PhoneSync />` in `routes/_authenticated/route.tsx`) |
+| Home-screen widgets: Days together, Countdown, Today's question — drawn in the user's style | data `lib/widget-data.ts`; Android `android/app/src/main/java/com/blublub/app/widgets/`; bridge `src/spa/native.ts` + `BlublubNativePlugin.java` |
+| Notification / widget art | `scripts/phone/make-notification-art.py`, `scripts/phone/make-widget-art.py`, widget fonts `android/app/src/main/res/font/` |
+| Widget checks without a phone | `scripts/phone/widget-tests/run.sh` |
 | Icon / splash generator | `scripts/phone/make-android-art.py` |
 | One-command APK (`npm run phone:apk` → `apk/BLUBLUB-<version>.apk`) | `scripts/phone/build-apk.mjs` |
 | Android SDK without Android Studio | `scripts/phone/install-android-sdk.sh` |
@@ -115,6 +121,7 @@ No Supabase. No login needed to play.
 | App styles (skins) | `skins.css`, `lib/theme.ts` (`SKINS`) | everything |
 | Sound effects | `hooks/use-sound.ts` | everything |
 | Notification dots | `lib/badges.ts`, `lib/notifications.ts` | tab bar, hubs, games |
+| Today's question (which question a day gets) | `lib/daily-question.ts` | Questions page, phone reminders and widget |
 | Session (user, couple, partner) | `lib/session.ts` | everything |
 
 ## Dependencies between features
@@ -123,4 +130,9 @@ No Supabase. No login needed to play.
 - Our Room Love Points ← daily question + shared feelings (`lib/love-points.ts`).
 - Memory Book and Look Back paint with the current skin ← `lib/style-paint.ts` mirrors `skins.css`.
   If a skin's look changes a lot, check those two as well.
+- Phone widgets and notification pictures follow the skin ← `widgets/WidgetPainter.java` and
+  `make-notification-art.py` mirror `skins.css` (frames, fonts, materials); colours are read live
+  from the page (`readTheme` in `src/spa/phone.ts`). A new skin needs a frame there too.
+- Phone reminders ← `useBadges` (`iAnswered`/`partnerAnswered`), commitments, events, bills,
+  profiles (birthdays, anniversary). Changing those shapes: re-check `src/spa/phone.ts`.
 - Premium gating (`PremiumGate`, premium skins) ← `profiles.is_premium` / redeem codes.

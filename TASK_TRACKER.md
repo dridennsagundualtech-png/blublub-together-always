@@ -29,27 +29,40 @@
 | 10 | 18+ dice replaced by a pixel slot machine | ✅ done |
 | 11 | Slot machine: tap what was chosen for a "Wild" | ✅ done |
 | 12 | The APK: `BLUBLUB-1.0.apk` built, checked and handed over (key kept out of git) | ✅ done |
+| 13 | Phone app works offline (pictures, fonts, map code inside the app) | ✅ done |
+| 14 | Notifications + home-screen widgets, in the user's style; `BLUBLUB-1.1.apk` | ✅ done |
+
+## Owner's requests (2026-11-26)
+
+7. Everything works offline; only shared data and syncing use the internet (milestone 13).
+8. Widgets "on what is necessary" and notifications, looking good (milestone 14).
+9. Notifications and widgets match the theme the user is using (milestone 14).
 
 ## Current task
 
-None. The owner considers the project done (2026-11-26): everything is merged into `main`
-and `BLUBLUB-1.0.apk` was handed over with its signing key.
+None. Milestones 13–14 are merged into `main`; `BLUBLUB-1.1.apk` was handed over
+(2026-11-27). It installs over 1.0 (same key).
 
 ## If work resumes — recommended order
 
-1. **Owner installs the APK on both phones** and reports anything off (PHONE_APP.md has the
-   steps; TESTING_GUIDE §6 lists what only a real phone can confirm).
-2. Tune the arcade games from real-phone feel (constants at the top of each `logic.ts`).
-3. A new APK: raise `versionCode`, get `blublub.keystore` from the owner, `npm run phone:apk`,
+1. **Owner installs 1.1 on both phones** and reports anything off: turn notifications on (Home
+   asks), add the three widgets, try a few app styles (TESTING_GUIDE §6 lists what only a real
+   phone can confirm).
+2. If the owner wants message alerts while the app is fully closed: push notifications
+   (Firebase + a Supabase function) — **needs the owner's setup and approval**.
+3. Tune the arcade games from real-phone feel (constants at the top of each `logic.ts`).
+4. A new APK: raise `versionCode`, get `blublub.keystore` from the owner, `npm run phone:apk`,
    `scripts/phone/check-apk.sh` (PHONE_APP.md, "In a cloud session").
-4. Optional ideas below.
+5. Optional ideas below.
 
 ## Pending ideas (not started, need owner's OK where marked)
 
 - A "Build APK" button on GitHub (a GitHub Actions workflow that compiles the APK in the cloud,
   so no Android Studio is needed) — **ask owner**; it would also prove the Android project
   compiles.
-- Native notifications in the phone app (needs a Capacitor plugin) — **ask owner**.
+- Push notifications for messages when the app is closed (Firebase Cloud Messaging + a
+  Supabase database trigger/function) — **ask owner** (account setup, Supabase change).
+- More widgets if wanted (e.g. partner's mood) — they would need live data, so push first.
 - Pixel icons for the remaining Lucide glyphs inside game areas (flag, pause, arrows, fork).
 - Hop Up ideas: pick your mascot, moving hazards in the night zones, tilt-to-steer.
 - Share arcade best scores with the partner (needs a database column or table → **ask owner**).
@@ -84,3 +97,7 @@ and `BLUBLUB-1.0.apk` was handed over with its signing key.
 - 2026-11-11 — Milestone 10 (Claude): 18+ dice replaced by a pixel slot machine; merged to `main`.
 - 2026-11-11 — Milestone 11 (Claude): wild picker on the slot machine; merged to `main`.
 - 2026-11-26 — Milestone 12 (Claude): APK built, checked and handed over; merged to `main`.
+- 2026-11-26 — Milestone 13 (Claude): phone app works offline.
+- 2026-11-27 — Milestone 14 (Claude): notifications (planned reminders + live alerts, settings),
+  three home-screen widgets, both following the user's style; `BLUBLUB-1.1.apk`; merged to
+  `main`.

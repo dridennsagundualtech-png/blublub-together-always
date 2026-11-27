@@ -22,6 +22,36 @@ export type WidgetSpecial = {
   kind: WidgetSpecialKind;
 };
 
+/**
+ * The app style and colours on screen, so the widgets are drawn to match (WidgetTheme.java).
+ * Colours are "#AARRGGBB"; `radius` is the card corner in dp.
+ */
+export type WidgetTheme = {
+  skin: string;
+  background: string;
+  card: string;
+  ink: string;
+  muted: string;
+  primary: string;
+  onPrimary: string;
+  soft: string;
+  accent: string;
+  sky: string;
+  border: string;
+  radius: number;
+  shadows: boolean;
+  shadowStrength: number;
+  /** Colours some styles bring along (Scrapbook, Steampunk, Nature, Cyberpunk). */
+  paper: string;
+  scrapInk: string;
+  brass: string;
+  brassDark: string;
+  brassLight: string;
+  leaf: string;
+  neonBlue: string;
+  neonPurple: string;
+};
+
 export type WidgetData = {
   v: 1;
   signedIn: boolean;
@@ -36,6 +66,8 @@ export type WidgetData = {
   answered: { day: string; me: boolean; partner: boolean } | null;
   /** Coming up, soonest first. */
   specials: WidgetSpecial[];
+  /** The style and colours to draw them in (null: the default look). */
+  theme: WidgetTheme | null;
   /** When this was made (ms since 1970). */
   updated: number;
 };
@@ -52,6 +84,7 @@ export type WidgetInput = {
   questionFor: (day: string) => string | null;
   answered: { me: boolean; partner: boolean } | null;
   events: { title: string; date: string; time: string | null }[];
+  theme?: WidgetTheme | null;
 };
 
 /** Days of questions handed over: the widget keeps showing the right one for two weeks. */
@@ -93,6 +126,7 @@ export function buildWidgetData(input: WidgetInput): WidgetData {
     questions: [],
     answered: null,
     specials: [],
+    theme: input.theme ?? null,
     updated: now.getTime(),
   };
   if (!input.signedIn) return base;

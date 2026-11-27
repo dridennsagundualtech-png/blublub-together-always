@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <application
         android:allowBackup="true"
@@ -23,6 +24,52 @@
             </intent-filter>
 
         </activity>
+
+        <!-- Home-screen widgets (java/com/blublub/app/widgets/), drawn in the app's current style. -->
+        <receiver
+            android:name=".widgets.TogetherWidget"
+            android:exported="true"
+            android:label="@string/widget_together_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_together_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.CountdownWidget"
+            android:exported="true"
+            android:label="@string/widget_countdown_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_countdown_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.QuestionWidget"
+            android:exported="true"
+            android:label="@string/widget_question_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_question_info" />
+        </receiver>
+        <!-- Redraws the widgets when the day, the clock, the time zone or the language changes. -->
+        <receiver
+            android:name=".widgets.WidgetClock"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -50,6 +97,13 @@
 
     <!-- The little buzz when the food wheel, the dice or a cool-down timer finishes. -->
     <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- Notifications (src/spa/notify.ts) come from the Local Notifications plugin, which also
+         asks for exact alarms. Reminders don't need to be to-the-second, and asking for that opens
+         a settings screen, so it is left out: a reminder may ring a few minutes late instead. -->
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        tools:node="remove" />
 
     <!-- Neither is required to install: a tablet without GPS or a microphone can still run it. -->
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
