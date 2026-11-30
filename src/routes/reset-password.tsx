@@ -2,7 +2,6 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { Doodle } from "@/components/Doodles";
 import { playChirp } from "@/hooks/use-sound";
 import { useRefreshSession } from "@/lib/session";
 
@@ -72,7 +71,6 @@ function ResetPasswordPage() {
     return (
       <main className="flex min-h-[100dvh] items-center justify-center bg-background px-5">
         <div className="card-soft max-w-sm p-7 text-center">
-          <Doodle critter="cat" pose="love" size={72} className="mx-auto" />
           <h1 className="mt-3 text-2xl font-extrabold">Password updated</h1>
           <p className="mt-2 text-sm text-muted-foreground">You're all set — welcome back.</p>
           <button
@@ -90,7 +88,6 @@ function ResetPasswordPage() {
     <main className="flex min-h-[100dvh] items-start justify-center bg-background px-5 py-10">
       <div className="w-full max-w-sm">
         <div className="mb-6 text-center">
-          <Doodle critter="penguin" pose="peek" size={84} className="mx-auto" />
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight">New password</h1>
           <p className="text-sm text-muted-foreground">Choose a fresh password for your account</p>
         </div>

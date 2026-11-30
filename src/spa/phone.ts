@@ -28,12 +28,18 @@ import {
   type CommitmentLog,
 } from "@/lib/commitments";
 import { questionFor, useQuestionBank } from "@/lib/daily-question";
+import { decodeFeeling, FEELING_BY_KEY } from "@/lib/feelings";
 import { onNotificationTap, planNotifications, setNotificationLook } from "@/lib/notify";
 import { useNotifySettings } from "@/lib/notify-settings";
 import { buildReminderPlan, localISO, PLAN_DAYS, type PlanInput } from "@/lib/reminder-plan";
 import { useAuthUser, useCoupleId, useMembers, usePartner, useProfile } from "@/lib/session";
 import { useNotificationPermission } from "@/lib/use-notify-permission";
-import { buildWidgetData, PLAN_LOOKAHEAD_DAYS, type WidgetTheme } from "@/lib/widget-data";
+import {
+  buildWidgetData,
+  PLAN_LOOKAHEAD_DAYS,
+  type WidgetFeeling,
+  type WidgetTheme,
+} from "@/lib/widget-data";
 import { BlublubNative } from "@/spa/native";
 
 const MINUTE = 60_000;
@@ -95,6 +101,42 @@ export function PhoneSync(): null {
     },
   });
   const { data: bank } = useQuestionBank({ staleTime: 12 * 60 * MINUTE, enabled: !!coupleId });
+
+  // The partner's latest shared feeling (same query as Home's "How … feels", so it's shared).
+  const { data: feelingRows } = useQuery({
+    queryKey: ["home-feelings", coupleId],
+    enabled: !!coupleId,
+    staleTime: REUSE,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("cooldowns")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(30);
+      if (error) throw error;
+      return data;
+    },
+  });
+  const theirFeel = feelingRows?.find((c) => c.created_by !== user?.id && c.shared) ?? null;
+  const feelingArt = useFeelingArt(
+    theirFeel ? decodeFeeling(theirFeel.feeling ?? "").keys[0] : undefined,
+  );
+  const feeling: WidgetFeeling | null = theirFeel
+    ? (() => {
+        const decoded = decodeFeeling(theirFeel.feeling ?? "");
+        const labels = decoded.keys.map((k) => FEELING_BY_KEY.get(k)?.label).filter(Boolean);
+        const need = theirFeel.need?.trim();
+        const text = decoded.text.trim();
+        return {
+          label: labels.length
+            ? labels.slice(0, 2).join(", ")
+            : text.slice(0, 40) || "Shared a note",
+          note: need ? `Needs: ${need}` : labels.length && text ? text.slice(0, 120) : null,
+          at: Date.parse(theirFeel.created_at),
+          art: feelingArt,
+        };
+      })()
+    : null;
 
   const anniversary =
     members
@@ -183,6 +225,7 @@ export function PhoneSync(): null {
     events,
     bank?.length,
     theme,
+    feeling,
   ]);
   const lastWidgets = useRef("");
   useEffect(() => {
@@ -208,6 +251,7 @@ export function PhoneSync(): null {
         time: e.event_time,
       })),
       theme,
+      feeling,
     });
     const json = JSON.stringify(data);
     const same = JSON.stringify({ ...data, updated: 0 });
@@ -376,4 +420,61 @@ function readTheme(): WidgetTheme {
   };
   probe.remove();
   return theme;
+}
+
+const feelingArtCache = new Map<string, string | null>();
+
+/**
+ * A feeling's picture for the widget: the app's 500px pixel sticker, shrunk to 100px without
+ * smoothing (each sticker pixel stays a crisp square) and handed over as a small PNG.
+ */
+function useFeelingArt(key: string | undefined): string | null {
+  const [art, setArt] = useState<string | null>(() => (key && feelingArtCache.get(key)) || null);
+  useEffect(() => {
+    if (!key) return setArt(null);
+    if (feelingArtCache.has(key)) return setArt(feelingArtCache.get(key) ?? null);
+    const url = FEELING_BY_KEY.get(key)?.url;
+    if (!url) return setArt(null);
+    let alive = true;
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 100;
+      const pen = canvas.getContext("2d");
+      let data: string | null = null;
+      if (pen) {
+        pen.imageSmoothingEnabled = false;
+        pen.drawImage(img, 0, 0, 100, 100);
+        // Trim the empty margin around the sticker, so the widget can show it big.
+        const { data: px } = pen.getImageData(0, 0, 100, 100);
+        let [x0, y0, x1, y1] = [100, 100, -1, -1];
+        for (let y = 0; y < 100; y += 1) {
+          for (let x = 0; x < 100; x += 1) {
+            if (px[(y * 100 + x) * 4 + 3]! > 0) {
+              x0 = Math.min(x0, x);
+              y0 = Math.min(y0, y);
+              x1 = Math.max(x1, x);
+              y1 = Math.max(y1, y);
+            }
+          }
+        }
+        const out = document.createElement("canvas");
+        out.width = x1 >= x0 ? x1 - x0 + 1 : 100;
+        out.height = y1 >= y0 ? y1 - y0 + 1 : 100;
+        out.getContext("2d")?.drawImage(canvas, x1 >= x0 ? -x0 : 0, y1 >= y0 ? -y0 : 0);
+        data = out.toDataURL("image/png").split(",")[1] ?? null;
+      }
+      feelingArtCache.set(key, data);
+      if (alive) setArt(data);
+    };
+    img.onerror = () => {
+      feelingArtCache.set(key, null);
+      if (alive) setArt(null);
+    };
+    img.src = url;
+    return () => {
+      alive = false;
+    };
+  }, [key]);
+  return art;
 }

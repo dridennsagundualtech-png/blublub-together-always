@@ -6,8 +6,8 @@ import { BIRD_DOWN, BIRD_UP } from "@/arcade/games/wing/sprites";
 export const wingGame: ArcadeGame<WingState> = {
   id: "wing",
   title: "Wing It",
-  blurb: "Flap the penguin through the ice gaps",
-  howTo: ["Tap to flap. Don't touch the ice or the sea.", "Catch a fish for 3 extra points."],
+  blurb: "Flap the little heart through the ice gaps",
+  howTo: ["Tap to flap. Don't touch the ice or the sea.", "Catch a star for 3 extra points."],
   unit: "points",
   width: W,
   height: H,
@@ -16,7 +16,7 @@ export const wingGame: ArcadeGame<WingState> = {
   status: (s) => ({ score: s.score, over: s.over }),
   stats: (s) => [
     { label: "Pillars", value: String(s.passed) },
-    { label: "Fish", value: String(s.fishCaught) },
+    { label: "Stars", value: String(s.fishCaught) },
   ],
   demo: wingDemo,
   takeSounds: (s) => s.sounds.splice(0),

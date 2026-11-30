@@ -4,7 +4,8 @@ package com.blublub.app.widgets;
 enum WidgetKind {
     TOGETHER(TogetherWidget.class, 150, 150),
     COUNTDOWN(CountdownWidget.class, 150, 150),
-    QUESTION(QuestionWidget.class, 300, 150);
+    QUESTION(QuestionWidget.class, 300, 150),
+    FEELING(FeelingWidget.class, 150, 150);
 
     final Class<?> provider;
     final float defaultWidthDp;

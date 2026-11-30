@@ -11,6 +11,8 @@
     <string name="widget_countdown_description">Days until your next anniversary, birthday or plan</string>
     <string name="widget_question_name">Today\'s question</string>
     <string name="widget_question_description">Today\'s question, with Answer and Chat buttons</string>
+    <string name="widget_feeling_name">How they feel</string>
+    <string name="widget_feeling_description">Your partner\'s latest shared feeling</string>
     <string name="widget_answer">Answer today\'s question</string>
     <string name="widget_chat">Open the chat</string>
 </resources>

@@ -1,4 +1,4 @@
-import { Doodle, type Critter, type Pose } from "@/components/Doodles";
+import { PixelToken, type TokenName } from "@/components/PixelToken";
 import { PixelEmoji } from "@/components/pixel-art";
 import { playChirp } from "@/hooks/use-sound";
 import { finishPatch, shuffle, useUpdateGame } from "@/lib/games";
@@ -8,10 +8,10 @@ import { Burst, Pips, PixelBoard, PixelStage, Versus } from "@/components/games/
 import { cn } from "@/lib/utils";
 
 const ROUNDS = 13;
-const BACKS: { critter: Critter; pose: Pose }[] = [
-  { critter: "cat", pose: "wave" },
-  { critter: "seal", pose: "peek" },
-  { critter: "penguin", pose: "curious" },
+const BACKS: { token: TokenName }[] = [
+  { token: "heart" },
+  { token: "moon" },
+  { token: "flower" },
 ];
 
 const LABEL: Record<number, string> = { 11: "J", 12: "Q", 13: "K", 14: "A" };
@@ -114,7 +114,7 @@ export function War({ game, me, seat, players, nameOf }: GameViewProps) {
                 <div className={cn("flip-scene relative h-32 w-24", wins && "px-lift")}>
                   <div className={cn("flip-card", s.flip && "is-flipped")}>
                     <div className="flip-face px-card-back">
-                      <Doodle critter={back.critter} pose={back.pose} size={52} />
+                      <PixelToken name={back.token} size={52} />
                     </div>
                     <div
                       className={cn("flip-face flip-face-front px-card", wins && "px-card--win")}

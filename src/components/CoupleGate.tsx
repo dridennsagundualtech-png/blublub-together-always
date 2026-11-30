@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { Doodle } from "@/components/Doodles";
 import { Field, PrimaryButton, TextInput } from "@/components/ui-kit";
 import { playChirp } from "@/hooks/use-sound";
 import { useAuthUser } from "@/lib/session";
@@ -77,8 +76,6 @@ export function PairingScreen() {
   return (
     <div className="space-y-4">
       <div className="card-soft relative overflow-hidden p-6 text-center">
-        <Doodle critter="penguin" pose="curious" size={56} className="absolute -left-1 bottom-0 opacity-40" />
-        <Doodle critter="cat" pose="wave" size={64} className="mx-auto" />
 
         <h2 className="mt-2 text-xl font-extrabold">Pair with your partner</h2>
         <p className="mt-1 text-sm text-muted-foreground">

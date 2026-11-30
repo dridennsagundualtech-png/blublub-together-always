@@ -1,5 +1,5 @@
 import { useRef, type CSSProperties } from "react";
-import { Doodle } from "@/components/Doodles";
+import { PixelToken } from "@/components/PixelToken";
 import { playChirp } from "@/hooks/use-sound";
 import { finishPatch, useUpdateGame } from "@/lib/games";
 import type { GameViewProps } from "@/components/games/GameShell";
@@ -122,11 +122,7 @@ export function ConnectFour({ game, me, seat, players, nameOf }: GameViewProps) 
                   )}
                   style={{ "--drop": Math.floor(i / COLS) + 1 } as CSSProperties}
                 >
-                  <Doodle
-                    critter={SEAT_CRITTER[cell as 0 | 1]}
-                    pose={winning.has(i) ? "cheer" : "default"}
-                    size={28}
-                  />
+                  <PixelToken name={SEAT_CRITTER[cell as 0 | 1]} size={28} />
                 </span>
               )}
             </button>

@@ -4,8 +4,8 @@
 
 ## Installing the app on a phone
 
-The latest version is **`BLUBLUB-1.1.apk`** (built 27 Nov 2026, sent in the chat). Version 1.0
-came first (26 Nov 2026).
+The latest version is **`BLUBLUB-1.2.apk`** (built 30 Nov 2026, sent in the chat). Earlier:
+1.1 (27 Nov 2026), 1.0 (26 Nov 2026).
 
 1. Get the file onto the phone (download it from the chat, Google Drive, email to yourself, a
    cable…).
@@ -16,8 +16,21 @@ came first (26 Nov 2026).
 4. Open BLUBLUB and sign in with the same email and password as on the website. Everything
    you share is the same as in the web app.
 
-Do the same on your partner's phone with the same file. 1.1 installs **over** 1.0 (same key):
-you stay signed in and keep everything.
+Do the same on your partner's phone with the same file. Each version installs **over** the
+previous one (same key): you stay signed in and keep everything.
+
+## What's new in 1.2
+
+- **Widgets redesigned** with real Android text and layouts (no more stretched pictures): a calm
+  card in your theme's colours, one small coloured label, one big thing, one quiet line. They
+  adapt to their size (small ones drop a line rather than cut it).
+- **New "How they feel" widget**: your partner's latest shared feeling — its sticker, the
+  feeling, their note, when — with a "Share yours" button on the wide size.
+- **No mascots anywhere** (owner's wish): the cat, seal and penguin are gone from every page,
+  Our Room (and its "Mascots" menu), the games (pieces are now pixel hearts, stars, moons…;
+  Rock Paper Scissors uses rock/paper/scissors), Hop Up (you play a pixel heart), Wing It (a
+  winged heart catching stars), Look Back, notifications, and the app icon (a pixel heart).
+  The feeling stickers stay.
 
 ## What's in 1.1
 
@@ -37,15 +50,16 @@ you stay signed in and keep everything.
     Android's settings: Messages (with the BLUBLUB chirp), Special days, Reminders.
   - Tapping a notification opens the right screen.
 - **Home-screen widgets** (long-press the home screen → Widgets → BLUBLUB):
-  - **Days together** — your cat & penguin and how many days you've been together.
+  - **Days together** — how many days you've been together.
   - **Countdown** — days until the next anniversary, birthday or calendar plan.
   - **Today's question** — the question itself, with **Answer** and **Chat** buttons.
+  - **How they feel** (1.2) — your partner's latest shared feeling.
   They keep counting by themselves (they move on at midnight even if the app stays closed) and
   update whenever the app is used.
-- **Everything follows your style.** Widgets are drawn in the app style and colours you use —
-  Classic, Pixel, Jelly, Glass, Scrapbook, Cyberpunk, Steampunk or Nature, with that style's
-  fonts and frames — and change as soon as you change the theme. Notifications use your
-  theme's colour, and their mascot picture matches the style.
+- **Everything follows your style.** Widgets use your theme's colours and the style's touch
+  (Pixel: square corners, pixel outline and numbers; Cyberpunk/Steampunk/Nature/Glass: their
+  rim; serif numbers for Steampunk/Nature/Scrapbook) and change as soon as you change the
+  theme. Notifications use your theme's colour.
 
 ### Limits worth knowing
 
@@ -134,7 +148,7 @@ Ask the owner for `blublub.keystore` first (put it in `android/app/`), or the AP
 install over theirs. `check-apk.sh` must end with `APK CHECK PASSED` before the APK is handed
 out: it checks the version, the signature, that the app inside is the tested build, that every
 picture is inside, that nothing loads from Google Fonts or code servers, the 3 widgets and the
-40 notification pictures.
+no leftover mascot pictures.
 
 ## Good to know
 
@@ -162,10 +176,10 @@ picture is inside, that nothing loads from Google Fonts or code servers, the 3 w
 
 - **App icon and start-up screen**: `scripts/phone/make-android-art.py` (the command to run is
   at the top of that file; it needs Python with Pillow).
-- **Notification art** (status-bar icon, the mascot pictures for each style, the chirp sound):
+- **Notification art** (the pixel-heart status-bar icon, the chirp sound):
   `scripts/phone/make-notification-art.py`.
-- **Widget critters**: `scripts/phone/make-widget-art.py`. The widgets themselves (frames,
-  fonts, colours, text) are drawn by `android/app/src/main/java/com/blublub/app/widgets/`.
+- **Widgets**: layouts `android/app/src/main/res/layout/wg_*.xml`, filled in (texts, theme
+  colours, feeling sticker) by `android/app/src/main/java/com/blublub/app/widgets/WidgetViews.java`.
 
 After any change, make a new APK.
 
@@ -185,7 +199,7 @@ After any change, make a new APK.
 | Background upkeep: planning reminders, widget data, live theme, opening tapped screens | `src/spa/phone.ts` (web: `src/lib/phone.ts` does nothing) |
 | What the widgets show (tested) | `src/lib/widget-data.ts` |
 | The app's own Android bridge (widgets, notification settings, widget taps) | `src/spa/native.ts`, `android/app/src/main/java/com/blublub/app/BlublubNativePlugin.java` |
-| Widgets: data, drawing in each style, updates, midnight refresh | `android/app/src/main/java/com/blublub/app/widgets/` |
+| Widgets: data, layouts in the theme, updates, midnight refresh | `android/app/src/main/java/com/blublub/app/widgets/`, `res/layout/wg_*.xml` |
 | Widget fonts (OFL, licences in `assets/licenses/`) | `android/app/src/main/res/font/` |
 | Commands | `phone:sync`, `phone:open`, `phone:run`, `phone:apk` in `package.json` |
 | APK build (finds the SDK and Java, runs Gradle, copies the APK to `apk/`) | `scripts/phone/build-apk.mjs` |

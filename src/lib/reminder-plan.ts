@@ -247,7 +247,7 @@ export function buildReminderPlan(input: PlanInput): PlannedNotification[] {
           kind: "special",
           route: "/",
           title: `Happy birthday, ${input.me.name}! 🎂`,
-          body: "Lots of love from your BLUBLUB critters.",
+          body: "Lots of love, from BLUBLUB.",
         });
       }
     }

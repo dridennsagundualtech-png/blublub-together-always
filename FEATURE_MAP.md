@@ -99,8 +99,8 @@ No Supabase. No login needed to play.
 | Offline: hosted pictures, fonts, map library inside the app | `scripts/phone/fetch-hosted-pictures.mjs` (→ `.phone-cache/hosted/`), `src/spa/fonts/` (`scripts/phone/fetch-fonts.mjs`), `spa/static/vendor/` |
 | Notifications: planned reminders, live alerts, three channels, per-style pictures | `src/lib/notify.ts` (web) / `src/spa/notify.ts` (phone), `lib/reminder-plan.ts`, `lib/notify-settings.ts`, `components/NotificationSettings.tsx` (Profile), `components/NotificationPrompt.tsx` (Home) |
 | Background upkeep (plans reminders, feeds widgets, reads the live theme, opens tapped screens) | `src/spa/phone.ts` (rendered as `<PhoneSync />` in `routes/_authenticated/route.tsx`) |
-| Home-screen widgets: Days together, Countdown, Today's question — drawn in the user's style | data `lib/widget-data.ts`; Android `android/app/src/main/java/com/blublub/app/widgets/`; bridge `src/spa/native.ts` + `BlublubNativePlugin.java` |
-| Notification / widget art | `scripts/phone/make-notification-art.py`, `scripts/phone/make-widget-art.py`, widget fonts `android/app/src/main/res/font/` |
+| Home-screen widgets: Days together, Countdown, Today's question, How they feel — in the user's theme | data `lib/widget-data.ts`; layouts `android/app/src/main/res/layout/wg_*.xml`; Android `android/app/src/main/java/com/blublub/app/widgets/` (`WidgetViews.java`); bridge `src/spa/native.ts` + `BlublubNativePlugin.java` |
+| Notification art (heart status icon, chirp), app icon | `scripts/phone/make-notification-art.py`, `scripts/phone/make-android-art.py`; widget fonts `android/app/src/main/res/font/` |
 | Widget checks without a phone | `scripts/phone/widget-tests/run.sh` |
 | Icon / splash generator | `scripts/phone/make-android-art.py` |
 | One-command APK (`npm run phone:apk` → `apk/BLUBLUB-<version>.apk`) | `scripts/phone/build-apk.mjs` |
@@ -115,7 +115,8 @@ No Supabase. No login needed to play.
 | Page frame + theme apply | `components/AppLayout.tsx` | every page |
 | Tab bar, swipe between tabs | `components/BottomNav.tsx`, `hooks/useSwipeTabs.ts` | every page |
 | Cards, buttons, inputs, section titles | `components/ui-kit.tsx` | almost every page |
-| Mascots | `components/Doodles.tsx`, `components/pixel-critters.ts` | every page header, games, room |
+| Game pieces / player markers (pixel heart, star, moon…) | `components/PixelToken.tsx` | games, Game corner |
+| Mascots — **retired** (owner's wish; kept only as types/data, never shown) | `components/Doodles.tsx`, `components/pixel-critters.ts` | — |
 | Pixel icons / reaction emoji | `components/pixel-art.tsx` | photos, chat |
 | Design tokens + shared classes | `styles.css` | everything |
 | App styles (skins) | `skins.css`, `lib/theme.ts` (`SKINS`) | everything |

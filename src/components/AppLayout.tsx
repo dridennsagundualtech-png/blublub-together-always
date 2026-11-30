@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Doodle, critterFor, poseFor, type Critter, type Pose } from "@/components/Doodles";
+import type { Critter, Pose } from "@/components/Doodles";
 import { PairingScreen } from "@/components/CoupleGate";
 import { useBadges } from "@/lib/badges";
 import { useAuthUser, useCouple, useCoupleId, useProfile } from "@/lib/session";
@@ -102,24 +102,15 @@ export function AppLayout({
             </h1>
             {subtitle ? <p className="truncate text-xs text-muted-foreground">{subtitle}</p> : null}
           </div>
-          {/* The critter opens the side bar (More); the dot means something in there is new. */}
+          {/* Opens the side bar (More); the dot means something in there is new. */}
           <button
             type="button"
             onClick={openMenu}
             aria-label={badges?.question ? "Open menu, something new" : "Open menu"}
-            className="press relative grid size-10 shrink-0 place-items-center rounded-full"
-            style={{ background: "color-mix(in oklab, var(--color-primary) 10%, transparent)" }}
+            className="press relative grid size-10 shrink-0 place-items-center rounded-full text-foreground"
+            style={{ background: "color-mix(in oklab, var(--color-primary) 14%, transparent)" }}
           >
-            <span className="grid size-10 place-items-center overflow-hidden rounded-full">
-              <Doodle
-                critter={critter ?? critterFor(title)}
-                pose={critterPose ?? poseFor(title)}
-                size={34}
-              />
-            </span>
-            <span className="absolute -bottom-0.5 -right-0.5 grid size-4 place-items-center rounded-full bg-card text-foreground shadow-soft">
-              <Menu className="size-2.5" strokeWidth={3} />
-            </span>
+            <Menu className="size-5" strokeWidth={2.5} />
             {badges?.question ? (
               <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-destructive" />
             ) : null}

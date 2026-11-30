@@ -1,4 +1,4 @@
-import { Doodle, type Critter } from "@/components/Doodles";
+import { PixelToken, type TokenName } from "@/components/PixelToken";
 import { playChirp } from "@/hooks/use-sound";
 import { finishPatch, useUpdateGame } from "@/lib/games";
 import type { GameViewProps } from "@/components/games/GameShell";
@@ -15,10 +15,15 @@ import { cn } from "@/lib/utils";
 
 type Throw = "cat" | "seal" | "penguin";
 
-const THROWS: { key: Throw; critter: Critter; name: string; plays: string }[] = [
-  { key: "cat", critter: "cat", name: "Cat", plays: "Rock" },
-  { key: "seal", critter: "seal", name: "Seal", plays: "Paper" },
-  { key: "penguin", critter: "penguin", name: "Penguin", plays: "Scissors" },
+function tokenOf(key: unknown): TokenName {
+  return THROWS.find((t) => t.key === key)?.token ?? "rock";
+}
+
+// The stored keys stay "cat" / "seal" / "penguin" so earlier games still read correctly.
+const THROWS: { key: Throw; token: TokenName; name: string; plays: string }[] = [
+  { key: "cat", token: "rock", name: "Rock", plays: "Rock" },
+  { key: "seal", token: "paper", name: "Paper", plays: "Paper" },
+  { key: "penguin", token: "scissors", name: "Scissors", plays: "Scissors" },
 ];
 
 /** returns 0 for a draw, 1 if a beats b, -1 otherwise */
@@ -151,11 +156,10 @@ export function Rps({ game, me, seat, players, nameOf }: GameViewProps) {
                 className={!myPick ? "px-bob" : myPick === t.key ? "px-shake" : undefined}
                 style={{ animationDelay: `${i * 0.2}s` }}
               >
-                <Doodle critter={t.critter} pose="default" size={56} />
+                <PixelToken name={t.token} size={56} />
               </span>
               <span className="text-sm font-bold leading-tight">{t.plays}</span>
-              <span className="text-xs leading-tight text-muted-foreground">{t.name}</span>
-            </button>
+                          </button>
           ))}
         </div>
 
@@ -165,7 +169,7 @@ export function Rps({ game, me, seat, players, nameOf }: GameViewProps) {
               Locked in — waiting for {nameOf(players[other])} <Waiting />
             </Caption>
           ) : (
-            <Caption>Cat beats penguin · penguin beats seal · seal beats cat</Caption>
+            <Caption>Rock beats scissors · scissors beat paper · paper beats rock</Caption>
           )}
         </div>
       </PixelBoard>
@@ -175,19 +179,11 @@ export function Rps({ game, me, seat, players, nameOf }: GameViewProps) {
           <p className="px-label">Last round</p>
           <div key={s.round} className="relative mt-1 flex items-end justify-center gap-5">
             <span className="px-clash-left">
-              <Doodle
-                critter={s.last.picks[0] as Critter}
-                pose={lastWinner === 0 ? "cheer" : "default"}
-                size={56}
-              />
+              <PixelToken name={tokenOf(s.last.picks[0])} size={56} />
             </span>
             <span className="px-vs pb-4">VS</span>
             <span className="px-clash-right">
-              <Doodle
-                critter={s.last.picks[1] as Critter}
-                pose={lastWinner === 1 ? "cheer" : "default"}
-                size={56}
-              />
+              <PixelToken name={tokenOf(s.last.picks[1])} size={56} />
             </span>
             <Burst />
           </div>

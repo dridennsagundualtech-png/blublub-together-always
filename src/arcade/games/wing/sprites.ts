@@ -1,39 +1,36 @@
 import { INK } from "@/arcade/art";
 import type { SpriteDef } from "@/arcade/engine/types";
 
-/** Same colours as the app's penguin mascot, so it is clearly the same character. */
+/** A winged pixel heart: pink body, a lighter wing so its flapping is easy to see. */
 const PENGUIN = {
-  o: "#22284A",
-  c: "#3B4A7A",
-  d: "#2E3A63",
-  f: "#F2F4FA",
-  p: "#FFB547",
-  e: "#22284A",
-  b: "#FFA3BE",
-  // The wing is a shade lighter than the body so its movement is easy to see.
-  w: "#5868A0",
+  o: "#3E3A55",
+  c: "#FF6F9C",
+  d: "#E0406F",
+  f: "#FFD3E1",
+  // The wing is much lighter than the body so its movement is easy to see.
+  w: "#FFE3EC",
 };
 
-/** The penguin seen from the side, flying right. The wing is drawn separately (three poses). */
+/** The flier, seen from the side. The wing is drawn separately (three poses). */
 export const BIRD_BODY: SpriteDef = {
   palette: PENGUIN,
   rows: [
-    "......ooooooo.....",
-    "....ooccccccoo....",
-    "...occccccccccoo..",
-    "..occcccfffffffo..",
-    "..occccfffffeffo..",
-    ".occcccfffffeffpp.",
-    ".occcccfffbbfffppp",
-    ".occcccffffffffoo.",
-    "ooccccccfffffffo..",
-    "odccccccfffffffo..",
-    ".odcccccffffffo...",
-    "..odccccfffffo....",
-    "...oodccffffo.....",
-    ".....oooooooo.....",
-    "......pp..pp......",
-    "......ppp.ppp.....",
+    "....oooo..oooo....",
+    "...occccoocccdo...",
+    "..occcccccccccdo..",
+    ".occffcccccccccdo.",
+    ".occfccccccccccdo.",
+    ".occcccccccccccdo.",
+    ".occcccccccccccdo.",
+    "..occcccccccccdo..",
+    "..occcccccccccdo..",
+    "...occcccccccdo...",
+    "....occcccccdo....",
+    ".....occcccdo.....",
+    "......occddo......",
+    ".......oooo.......",
+    "..................",
+    "..................",
   ],
 };
 
@@ -55,17 +52,19 @@ export const WING_DOWN: SpriteDef = {
   rows: ["...oo.", "..owwo", ".owwwo", ".owwwo", "owwwo.", "owwo..", ".oo..."],
 };
 
-/** A fish to catch between the pillars. */
+/** A star to catch between the pillars. */
 export const FISH: SpriteDef = {
-  palette: { o: INK, y: "#FFB547", s: "#FFDDA6", e: "#22284A" },
+  palette: { o: INK, y: "#FFD166", s: "#FFF1C2" },
   rows: [
-    "..oooo....",
-    ".oyyyyo..o",
-    "oyeyyyyoyo",
-    "oyyyyyyyyo",
-    "oyyssyyoyo",
-    ".oyyyyo..o",
-    "..oooo....",
+    "....o.....",
+    "...oyo....",
+    "oooysyooo.",
+    "oyyysyyyo.",
+    ".oyyyyyo..",
+    "..oyyyo...",
+    ".oyyoyyo..",
+    ".oyo.oyo..",
+    ".oo...oo..",
   ],
 };
 

@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.Map;
 
 /**
- * Keeps the home-screen widgets up to date: draws each one (WidgetPainter) at the size the
+ * Keeps the home-screen widgets up to date: builds each one (WidgetViews) for the sizes the
  * launcher gives it, and sets what a tap opens.
  */
 public final class BlublubWidgets {
@@ -27,8 +27,6 @@ public final class BlublubWidgets {
     public static final String EXTRA_ROUTE = "com.blublub.app.ROUTE";
     static final String ACTION_OPEN = "com.blublub.app.OPEN";
     private static final String TAG = "BlublubWidgets";
-    /** Pictures are kept under about 4 MB each. */
-    private static final float MAX_PIXELS = 1_000_000f;
 
     private BlublubWidgets() {}
 
@@ -117,30 +115,10 @@ public final class BlublubWidgets {
     }
 
     static RemoteViews build(Context context, WidgetKind kind, WidgetModel model, float widthDp, float heightDp) {
-        float scale = context.getResources().getDisplayMetrics().density;
-        if (widthDp * heightDp * scale * scale > MAX_PIXELS) {
-            scale = (float) Math.sqrt(MAX_PIXELS / (widthDp * heightDp));
-        }
-        int w = Math.max(1, Math.round(widthDp * scale));
-        int h = Math.max(1, Math.round(heightDp * scale));
-        WidgetPainter.Result drawn = new WidgetPainter(context, model.theme, scale).paint(kind, model, w, h);
-
-        boolean question = kind == WidgetKind.QUESTION;
-        RemoteViews views = new RemoteViews(context.getPackageName(), question ? R.layout.widget_question : R.layout.widget_card);
-        views.setImageViewBitmap(R.id.widget_image, drawn.bitmap);
-        views.setContentDescription(R.id.widget_image, drawn.description);
-        views.setOnClickPendingIntent(R.id.widget_root, open(context, drawn.route));
-        if (question) {
-            int visible = drawn.chips ? View.VISIBLE : View.GONE;
-            views.setViewVisibility(R.id.widget_tap_answer, visible);
-            views.setViewVisibility(R.id.widget_tap_chat, visible);
-            views.setOnClickPendingIntent(R.id.widget_tap_answer, open(context, "/questions"));
-            views.setOnClickPendingIntent(R.id.widget_tap_chat, open(context, "/chat"));
-        }
-        return views;
+        return WidgetViews.build(context, kind, model, widthDp, heightDp);
     }
 
-    private static PendingIntent open(Context context, String route) {
+    static PendingIntent open(Context context, String route) {
         Intent intent = new Intent(context, MainActivity.class)
             .setAction(ACTION_OPEN)
             .putExtra(EXTRA_ROUTE, route)

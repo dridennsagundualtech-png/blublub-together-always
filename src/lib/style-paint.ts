@@ -4,7 +4,6 @@
  * (paper grain, gear, tree, grass, wind) are read from skins.css, so the canvas and the app match.
  * `u` is one "phone pixel" (1 on a 360-wide slide).
  */
-import { critterSrc, type Critter, type Pose } from "@/components/Doodles";
 import type { SkinId } from "@/lib/theme";
 
 export type RGB = [number, number, number];
@@ -100,13 +99,6 @@ export function traits(look: Look): Traits {
 
 // ── Reading the style from the page ─────────────────────────────────────
 
-const CRITTERS: [Critter, Pose][] = [
-  ["cat", "cheer"],
-  ["seal", "love"],
-  ["penguin", "curious"],
-  ["cat", "wave"],
-  ["penguin", "love"],
-];
 
 /** Which skins.css pictures each style uses, in the order they're listed there. */
 const ART: Partial<Record<SkinId, [pseudo: string | null, names: (keyof Look["art"])[]][]>> = {
@@ -206,11 +198,6 @@ export async function prepareLook(): Promise<Look> {
     ...["800", "700", "600"].flatMap((w) =>
       [display, body].map((f) => document.fonts.load(`${w} 32px ${f}`, "Aa1💗").catch(() => [])),
     ),
-    ...(look.pixel
-      ? []
-      : CRITTERS.map(async ([c, p]) => {
-          look.critters.set(`${c}-${p}`, await loadImage(critterSrc(c, p)));
-        })),
     ...art.map(async ([name, url]) => {
       const img = url ? await loadImage(url).catch(() => null) : null;
       if (img) look.art[name] = img;

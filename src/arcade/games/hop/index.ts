@@ -1,4 +1,4 @@
-import { critter } from "@/arcade/art";
+import { HOPPER_STAND, HOPPER_UP } from "@/arcade/art";
 import type { ArcadeGame } from "@/arcade/engine/types";
 import { H, W, createHop, hopDemo, metres, stepHop, type HopState } from "@/arcade/games/hop/logic";
 import { renderHop } from "@/arcade/games/hop/render";
@@ -21,5 +21,5 @@ export const hopGame: ArcadeGame<HopState> = {
   demo: hopDemo,
   takeSounds: (s) => s.sounds.splice(0),
   render: renderHop,
-  icon: [critter("cat", "default"), critter("cat", "cheer")],
+  icon: [HOPPER_STAND, HOPPER_UP],
 };

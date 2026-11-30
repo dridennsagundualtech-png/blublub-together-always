@@ -3,7 +3,7 @@
  * for the board games, the final score for the others. Read-only; it only looks at the saved
  * state and never changes anything.
  */
-import { Doodle } from "@/components/Doodles";
+import { PixelToken } from "@/components/PixelToken";
 import { COLS, fourCells } from "@/components/games/ConnectFour";
 import { winLineOf } from "@/components/games/TicTacToe";
 import { SEAT_CRITTER } from "@/components/games/pixel-kit";
@@ -26,11 +26,7 @@ export function GameRecap({ game }: { game: GameRow }) {
         {board.map((cell, i) => (
           <span key={i} className={cn("px-cell", line.has(i) && "px-cell--win")}>
             {cell == null ? null : (
-              <Doodle
-                critter={SEAT_CRITTER[cell as 0 | 1]}
-                pose={line.has(i) ? "cheer" : "default"}
-                size={34}
-              />
+              <PixelToken name={SEAT_CRITTER[cell as 0 | 1]} size={34} />
             )}
           </span>
         ))}

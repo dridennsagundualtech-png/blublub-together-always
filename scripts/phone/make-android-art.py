@@ -1,15 +1,15 @@
 """
-Draws the Android app icon and splash screen from the app's own pixel mascot, so the phone
-app does not ship with Capacitor's placeholder logo.
+Draws the Android app icon and splash screen from a pixel sprite (the pink pixel heart), so the
+phone app does not ship with Capacitor's placeholder logo.
 
 Run from the project folder (needs Python with Pillow, and bun):
 
-    bun -e 'import {SPRITES,PALETTES,OVERLAY_PALETTE} from "./src/components/pixel-critters.ts";
-            console.log(JSON.stringify({rows:SPRITES.cat.love,palette:{...PALETTES.cat,...OVERLAY_PALETTE}}))' \
+    bun -e 'import {HOPPER_STAND} from "./src/arcade/art.ts";
+            console.log(JSON.stringify({rows:HOPPER_STAND.rows,palette:HOPPER_STAND.palette}))' \
       | python3 scripts/phone/make-android-art.py
 
-It overwrites the PNG files under android/app/src/main/res/. Change MASCOT in the command
-above (e.g. SPRITES.penguin.wave / PALETTES.penguin) or the colours below to restyle it.
+It overwrites the PNG files under android/app/src/main/res/. Pass another sprite in the
+command above, or change the colours below, to restyle it.
 """
 import json
 import sys

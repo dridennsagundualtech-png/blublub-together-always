@@ -6,7 +6,6 @@ import { AppLayout } from "@/components/AppLayout";
 import { useIsAdmin, useSpicyAccess } from "@/lib/admin";
 import { SlotMachine, type ReelDef } from "@/components/games/SlotMachine";
 import { Card, GhostButton, PrimaryButton } from "@/components/ui-kit";
-import { Doodle } from "@/components/Doodles";
 import { playChirp } from "@/hooks/use-sound";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthUser, useProfile, useRefreshSession } from "@/lib/session";
@@ -103,7 +102,6 @@ function SpicyPage() {
           <SlotGame />
         ) : (
           <Card className="text-center">
-            <Doodle critter="penguin" pose="curious" size={56} className="mx-auto" />
             <h2 className="mt-3 text-lg font-extrabold">Are you 18 or older?</h2>
             <p className="mt-2 text-sm text-muted-foreground">
               This section contains adult content. We'll only ask once.

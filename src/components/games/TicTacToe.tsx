@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Doodle } from "@/components/Doodles";
+import { PixelToken } from "@/components/PixelToken";
 import { playChirp } from "@/hooks/use-sound";
 import { finishPatch, useUpdateGame } from "@/lib/games";
 import type { GameViewProps } from "@/components/games/GameShell";
@@ -96,11 +96,7 @@ export function TicTacToe({ game, me, seat, players, nameOf }: GameViewProps) {
                   key={`${i}-${cell}`}
                   className={placedAtOpen.current[i] ? undefined : "px-piece-pop"}
                 >
-                  <Doodle
-                    critter={SEAT_CRITTER[cell as 0 | 1]}
-                    pose={winLine.has(i) ? "cheer" : "default"}
-                    size={60}
-                  />
+                  <PixelToken name={SEAT_CRITTER[cell as 0 | 1]} size={60} />
                 </span>
               )}
             </button>

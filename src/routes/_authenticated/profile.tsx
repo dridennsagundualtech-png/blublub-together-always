@@ -2,11 +2,10 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { Bell, Map as MapIcon, MapPin, Palette, ChevronRight } from "lucide-react";
+import { Bell, Map as MapIcon, MapPin, Palette, ChevronRight, UserRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppLayout } from "@/components/AppLayout";
 import { Card, Field, GhostButton, PrimaryButton, SectionTitle, TextInput } from "@/components/ui-kit";
-import { Doodle } from "@/components/Doodles";
 import { SignInPanel } from "@/components/SignInPanel";
 import { compressImage } from "@/lib/image";
 import { useIsAdmin } from "@/lib/admin";
@@ -164,7 +163,7 @@ function ProfilePage() {
             {avatarUrl ? (
               <img src={avatarUrl} alt="Your avatar" className="size-full object-cover" />
             ) : (
-              <Doodle critter="seal" pose="wave" size={56} />
+              <UserRound className="size-9 text-muted-foreground" aria-hidden="true" />
             )}
           </button>
           <div className="min-w-0">

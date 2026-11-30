@@ -5,7 +5,6 @@
  * things happening now, and planned ahead for reminders, which then ring even when the app is
  * closed. Three channels, which people can tune in Android's settings: Messages (with the BLUBLUB
  * chirp), Special days and Reminders. Art in android/app/src/main/res: ic_stat_blublub (status bar),
- * notif_<style>_<kind> (the mascot inside each notification, one set per app style),
  * raw/blublub_chirp.wav — made by scripts/phone/make-notification-art.py.
  */
 import { LocalNotifications, type LocalNotificationSchema } from "@capacitor/local-notifications";
@@ -31,8 +30,8 @@ const STYLES = new Set([
 let look = { accent: "#E8708F", skin: "classic" };
 
 /**
- * Notifications follow the app style in use: the accent colour (Android tints the small icon and
- * app name with it, darkening it if needed to stay readable) and the mascot picture set.
+ * Notifications follow the app style in use: the accent colour (Android tints the small heart
+ * icon and the app name with it, darkening it if needed to stay readable).
  */
 export function setNotificationLook(next: { accent: string; skin: string }): void {
   const hex = /^#([0-9a-f]{2})?([0-9a-f]{6})$/i.exec(next.accent.trim());
@@ -126,7 +125,6 @@ function toNative(id: number, message: NotifyMessage, at?: Date): LocalNotificat
     largeBody: message.body,
     channelId: CHANNEL[message.kind],
     smallIcon: "ic_stat_blublub",
-    largeIcon: `notif_${look.skin}_${message.kind}`,
     iconColor: look.accent,
     autoCancel: true,
     // Not "exact": exact alarms need a special Android permission, and asking for it opens the

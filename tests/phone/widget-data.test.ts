@@ -97,4 +97,11 @@ describe("home-screen widget data", () => {
     const data = buildWidgetData(input({ partner: null }));
     expect(data.specials.some((s) => s.title.includes("Angel"))).toBe(false);
   });
+
+  test("the partner's feeling is handed over (not when signed out)", () => {
+    const feeling = { label: "Worried", note: "Needs: a hug", at: 1, art: "iVBOR" };
+    expect(buildWidgetData(input({ feeling })).feeling).toEqual(feeling);
+    expect(buildWidgetData(input({ signedIn: false, feeling })).feeling).toBeNull();
+    expect(buildWidgetData(input()).feeling).toBeNull();
+  });
 });

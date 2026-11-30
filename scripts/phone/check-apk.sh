@@ -64,13 +64,12 @@ echo "== Widgets and notifications"
 manifest="$("$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK")"
 widgets="$(echo "$manifest" | grep -c 'android.appwidget.provider')"
 echo "home-screen widgets: $widgets"
-[ "$widgets" -eq 3 ] || note "expected 3 home-screen widgets, found $widgets"
+[ "$widgets" -eq 4 ] || note "expected 4 home-screen widgets, found $widgets"
 grep -q 'SCHEDULE_EXACT_ALARM' <<< "$manifest" && note "asks for exact alarms (should be removed)"
 resources="$("$BT/aapt2" dump resources "$APK")"
-pictures="$(echo "$resources" | grep -cE 'resource 0x[0-9a-f]+ drawable/notif_(classic|pixel|jelly|glass|scrapbook|cyberpunk|steampunk|nature)_(message|question|special|reminder|cheer)$')"
-echo "notification pictures: $pictures (8 styles x 5 kinds)"
-[ "$pictures" -eq 40 ] || note "expected 40 notification pictures, found $pictures"
-for r in drawable/ic_stat_blublub raw/blublub_chirp font/pixelify_sans_bold font/orbitron_bold layout/widget_question; do
+mascots="$(grep -cE 'resource 0x[0-9a-f]+ drawable/(notif_|wpx_|wdc_)' <<< "$resources")"
+[ "$mascots" -eq 0 ] || note "$mascots old mascot pictures are still inside"
+for r in drawable/ic_stat_blublub raw/blublub_chirp font/pixelify_sans_bold layout/wg_question layout/wg_feeling layout/wg_feeling_wide; do
   grep -qE "resource 0x[0-9a-f]+ $r\$" <<< "$resources" || note "missing resource $r"
 done
 

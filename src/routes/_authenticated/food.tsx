@@ -3,7 +3,6 @@ import { useEffect, useState, useRef } from "react";
 import { ArrowLeft, ChevronDown, Image as ImageIcon, Plus, RotateCcw, X } from "lucide-react";
 import { AppLayout } from "@/components/AppLayout";
 import { Card, GhostButton, PrimaryButton, SectionTitle, TextInput } from "@/components/ui-kit";
-import { Doodle } from "@/components/Doodles";
 import { playChirp } from "@/hooks/use-sound";
 import { FOOD_ART, FOOD_ART_BY_KEY } from "@/lib/food-art";
 
@@ -162,7 +161,6 @@ function Wheel({
         <circle cx={160} cy={160} r={34} fill="var(--color-card)" stroke="var(--px-ink)" strokeWidth={3} />
       </svg>
       <div className="pointer-events-none absolute left-1/2 top-1/2 grid size-[68px] -translate-x-1/2 -translate-y-1/2 place-items-center">
-        <Doodle critter="cat" pose="curious" size={48} />
       </div>
     </div>
   );
@@ -408,7 +406,6 @@ function CustomRoulette() {
           <Wheel options={wheelOptions} angle={angle} spinning={spinning} />
         ) : (
           <div className="grid place-items-center py-8">
-            <Doodle critter="cat" pose="curious" size={64} />
           </div>
         )}
 

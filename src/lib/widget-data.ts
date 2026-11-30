@@ -52,6 +52,14 @@ export type WidgetTheme = {
   neonPurple: string;
 };
 
+/** A shared feeling: its name, their note, when (ms), and its picture as a small PNG (base64). */
+export type WidgetFeeling = {
+  label: string;
+  note: string | null;
+  at: number;
+  art: string | null;
+};
+
 export type WidgetData = {
   v: 1;
   signedIn: boolean;
@@ -68,6 +76,8 @@ export type WidgetData = {
   specials: WidgetSpecial[];
   /** The style and colours to draw them in (null: the default look). */
   theme: WidgetTheme | null;
+  /** The partner's latest shared feeling (null: nothing shared yet). */
+  feeling: WidgetFeeling | null;
   /** When this was made (ms since 1970). */
   updated: number;
 };
@@ -85,6 +95,7 @@ export type WidgetInput = {
   answered: { me: boolean; partner: boolean } | null;
   events: { title: string; date: string; time: string | null }[];
   theme?: WidgetTheme | null;
+  feeling?: WidgetFeeling | null;
 };
 
 /** Days of questions handed over: the widget keeps showing the right one for two weeks. */
@@ -127,10 +138,12 @@ export function buildWidgetData(input: WidgetInput): WidgetData {
     answered: null,
     specials: [],
     theme: input.theme ?? null,
+    feeling: null,
     updated: now.getTime(),
   };
   if (!input.signedIn) return base;
 
+  base.feeling = input.feeling ?? null;
   for (let i = 0; i < QUESTION_DAYS; i += 1) {
     const day = addUtcDays(input.questionDay, i);
     const text = input.questionFor(day);

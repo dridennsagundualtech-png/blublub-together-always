@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowLeft, ChevronRight, Heart, Utensils } from "lucide-react";
 import { AppLayout } from "@/components/AppLayout";
-import { Doodle } from "@/components/Doodles";
+import { PixelToken } from "@/components/PixelToken";
 import { PixelEmoji } from "@/components/pixel-art";
 import { SEAT_CRITTER } from "@/components/games/pixel-kit";
 import { useBadges, useMarkSeen } from "@/lib/badges";
@@ -37,7 +37,7 @@ const KINDS: GameKind[] = ["tictactoe", "connect4", "memory", "rps", "war"];
 /** A tiny still of each game, built from the same pixel pieces as the real boards. */
 function Preview({ kind }: { kind: GameKind }): ReactNode {
   if (kind === "tictactoe") {
-    // 0 = penguin (blue), 1 = seal (pink)
+    // 0 = heart, 1 = star
     const cells = [0, null, 1, null, 0, 1, null, null, 0];
     return (
       <span className="grid w-14 grid-cols-3 gap-0.5">
@@ -74,7 +74,7 @@ function Preview({ kind }: { kind: GameKind }): ReactNode {
           <PixelEmoji name="heart" size={16} />
         </span>
         <span className="px-card px-card--matched grid h-12 w-10 place-items-center">
-          <Doodle critter="cat" pose="default" size={30} />
+          <PixelToken name="heart" size={30} />
         </span>
       </span>
     );
@@ -82,9 +82,9 @@ function Preview({ kind }: { kind: GameKind }): ReactNode {
   if (kind === "rps") {
     return (
       <span className="flex items-end">
-        <Doodle critter="cat" size={34} />
-        <Doodle critter="seal" size={34} />
-        <Doodle critter="penguin" size={34} />
+        <PixelToken name="rock" size={34} />
+        <PixelToken name="paper" size={34} />
+        <PixelToken name="scissors" size={34} />
       </span>
     );
   }
@@ -142,7 +142,7 @@ function ArcadePage() {
           <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2 text-center">
             <div className="grid justify-items-center">
               <span className={lead === "me" ? "px-hop" : undefined}>
-                <Doodle critter="penguin" pose={lead === "me" ? "cheer" : "default"} size={52} />
+                <PixelToken name="heart" size={52} />
               </span>
               <p className="text-4xl font-bold leading-none tabular-nums">{tally.mine}</p>
               <p className="text-sm">You</p>
@@ -153,7 +153,7 @@ function ArcadePage() {
             </div>
             <div className="grid justify-items-center">
               <span className={lead === "them" ? "px-hop" : undefined}>
-                <Doodle critter="seal" pose={lead === "them" ? "cheer" : "default"} size={52} />
+                <PixelToken name="star" size={52} />
               </span>
               <p className="text-4xl font-bold leading-none tabular-nums">{tally.theirs}</p>
               <p className="max-w-full truncate text-sm">{nameOf(partnerId)}</p>
@@ -272,13 +272,12 @@ function ArcadePage() {
         {showHistory ? (
           history.length === 0 ? (
             <div className="px-frame grid justify-items-center gap-1 p-5 text-center">
-              <Doodle critter="seal" pose="sleep" size={48} />
               <p className="text-sm text-muted-foreground">No games played yet — pick one above.</p>
             </div>
           ) : (
             <ul className="grid gap-1.5">
               {history.map((g) => {
-                // The starter of a game plays the penguin, the other player the seal.
+                // The starter of a game plays the heart, the other player the star.
                 const winnerSeat =
                   g.winner_id == null ? null : g.winner_id === g.created_by ? 0 : 1;
                 return (
@@ -287,7 +286,7 @@ function ArcadePage() {
                       {winnerSeat == null ? (
                         <PixelEmoji name="hug" size={32} />
                       ) : (
-                        <Doodle critter={SEAT_CRITTER[winnerSeat]} pose="cheer" size={36} />
+                        <PixelToken name={SEAT_CRITTER[winnerSeat]} size={36} />
                       )}
                     </span>
                     <span className="min-w-0 flex-1">

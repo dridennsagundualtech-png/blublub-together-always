@@ -2,7 +2,6 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { Doodle } from "@/components/Doodles";
 import { playChirp } from "@/hooks/use-sound";
 import { useRefreshSession } from "@/lib/session";
 
@@ -79,7 +78,6 @@ function AuthPage() {
     return (
       <main className="flex min-h-[100dvh] items-center justify-center bg-background px-5">
         <div className="card-soft max-w-sm p-7 text-center">
-          <Doodle critter="penguin" pose="sleep" size={72} className="mx-auto" />
           <h1 className="mt-3 text-2xl font-extrabold">Check your email</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             We sent a confirmation link to {sentTo}. Tap it, then come back and sign in.
@@ -102,7 +100,6 @@ function AuthPage() {
     return (
       <main className="flex min-h-[100dvh] items-center justify-center bg-background px-5">
         <div className="card-soft max-w-sm p-7 text-center">
-          <Doodle critter="seal" pose="sleep" size={72} className="mx-auto" />
           <h1 className="mt-3 text-2xl font-extrabold">Reset link sent</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             We sent a password reset link to {resetSentTo}. Tap it to choose a new password.
@@ -128,10 +125,8 @@ function AuthPage() {
     <main className="flex min-h-[100dvh] items-start justify-center bg-background px-5 py-10">
       <div className="w-full max-w-sm">
         <div className="relative mb-6 text-center">
-          <Doodle critter="cat" pose="wave" size={84} className="mx-auto" />
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight">BLUBLUB</h1>
           <p className="text-sm text-muted-foreground">Your cozy space for two</p>
-          <Doodle critter="seal" pose="peek" size={44} className="absolute right-2 top-8 opacity-50" />
         </div>
 
         <form ref={formRef} onSubmit={submit} className="card-soft space-y-3 p-5">

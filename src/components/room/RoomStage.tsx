@@ -1,6 +1,6 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { Check, Minus, Plus, RotateCw, Trash2 } from "lucide-react";
-import { Doodle, type Critter } from "@/components/Doodles";
+import type { Critter } from "@/components/Doodles";
 import { ITEM_BY_KEY, plantStage, type RoomItemRow } from "@/lib/room";
 
 import { cn } from "@/lib/utils";
@@ -223,42 +223,6 @@ export function RoomStage({
         </span>
       </div>
       ) : null}
-
-      {/* Mascots */}
-      {MASCOTS.filter((m) => mascotVisibility?.[m.critter] !== false).map((m, i) => {
-        const live = drag && drag.id === `pet:${m.critter}` ? drag : null;
-        const pos = live ?? petPos(m.critter, { x: m.x, y: m.y });
-        return (
-          <button
-            key={m.critter}
-            type="button"
-            onPointerDown={(e) => startDrag(e, `pet:${m.critter}`)}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (editing) onSelect(`pet:${m.critter}`);
-            }}
-            style={{
-              left: `${pos.x}%`,
-              top: `${pos.y}%`,
-              transform: `translate(-50%, -100%) scale(${petScale(m.critter)})`,
-              transformOrigin: "center bottom",
-              animationDelay: `${i * 0.7}s`,
-              zIndex: 20 + petLayer(m.critter),
-            }}
-            className={cn(
-              "room-float absolute rounded-2xl p-0 leading-none",
-              selectedId === `pet:${m.critter}` && "bg-card/70 ring-2 ring-primary",
-            )}
-            aria-label={m.critter}
-          >
-            <Doodle
-              critter={m.critter}
-              pose={m.critter === "seal" ? "sleep" : "love"}
-              size={m.size}
-            />
-          </button>
-        );
-      })}
 
       {/* Placed items */}
       {items.map((it) => {

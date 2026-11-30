@@ -7,10 +7,9 @@ import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.drawable.BitmapDrawable;
 import android.view.View;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.RemoteViews;
 import com.blublub.app.MainActivity;
 import com.blublub.app.R;
@@ -56,21 +55,25 @@ public class WidgetFlowTest {
     }
 
     @Test
-    public void buildsWidgetsWithTapTargets() {
+    public void buildsWidgetsFromRealLayouts() {
         Context context = RuntimeEnvironment.getApplication();
         WidgetModel m = WidgetModel.parse(json());
         for (WidgetKind kind : WidgetKind.values()) {
             RemoteViews views = BlublubWidgets.build(context, kind, m, 300, 150);
             View root = views.apply(context, new FrameLayout(context));
-            ImageView image = root.findViewById(R.id.widget_image);
-            assertNotNull(image);
-            BitmapDrawable drawn = (BitmapDrawable) image.getDrawable();
-            assertEquals(900, drawn.getBitmap().getWidth()); // 300dp at 3 pixels per dp
-            assertTrue(image.getContentDescription().length() > 5);
+            assertNotNull(root.findViewById(R.id.wg_bg));
             assertTrue(root.hasOnClickListeners());
+            assertTrue(root.getContentDescription().length() > 5);
             if (kind == WidgetKind.QUESTION) {
-                assertEquals(View.VISIBLE, root.findViewById(R.id.widget_tap_answer).getVisibility());
-                assertTrue(root.findViewById(R.id.widget_tap_chat).hasOnClickListeners());
+                TextView title = root.findViewById(R.id.wg_title);
+                assertTrue(title.getText().toString().startsWith("Question for"));
+                assertTrue(root.findViewById(R.id.wg_btn).hasOnClickListeners());
+                assertTrue(root.findViewById(R.id.wg_btn2).hasOnClickListeners());
+            }
+            if (kind == WidgetKind.TOGETHER) {
+                // The sample is in the Cyberpunk style: rounded numbers, not the pixel ones.
+                assertEquals(View.VISIBLE, root.findViewById(R.id.wg_big).getVisibility());
+                assertEquals(View.GONE, root.findViewById(R.id.wg_big_px).getVisibility());
             }
         }
     }

@@ -17,7 +17,7 @@ import {
 import { AppLayout } from "@/components/AppLayout";
 import { Card, EmptyState, PrimaryButton, SectionTitle, StatHero } from "@/components/ui-kit";
 import { RoomStage } from "@/components/room/RoomStage";
-import { Doodle, type Critter } from "@/components/Doodles";
+import type { Critter } from "@/components/Doodles";
 import { useBadges } from "@/lib/badges";
 import { useIsAdmin } from "@/lib/admin";
 import {
@@ -230,12 +230,6 @@ function RoomPage() {
                 label: "Seed",
                 onClick: () => setSeedOpen(true),
                 icon: <Sprout className="size-4" />,
-              },
-              {
-                key: "mascot",
-                label: "Mascots",
-                onClick: () => setMascotOpen(true),
-                icon: <PawPrint className="size-4" />,
               },
               {
                 key: "full",
@@ -594,10 +588,8 @@ function RoomPage() {
           ) : null}
           <span className="flex shrink-0 items-end" aria-hidden="true">
             <span className="px-hop">
-              <Doodle critter="penguin" pose="cheer" size={44} />
             </span>
             <span className="px-hop" style={{ animationDelay: "0.25s" }}>
-              <Doodle critter="cat" pose="wave" size={44} />
             </span>
           </span>
           <span className="min-w-0 flex-1">
@@ -735,85 +727,6 @@ function RoomPage() {
         </div>
       ) : null}
 
-      {/* Mascot visibility sheet */}
-      {mascotOpen ? (
-        <div className="fixed inset-0 z-[80] flex items-end" role="dialog" aria-label="Room mascots">
-          <button
-            type="button"
-            aria-label="Close mascot settings"
-            onClick={() => setMascotOpen(false)}
-            className="absolute inset-0 bg-foreground/30 backdrop-blur-[2px]"
-          />
-          <div className="card-soft relative w-full rounded-b-none p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
-            <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-border" />
-            <p className="font-display text-lg font-extrabold">Room mascots</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Choose who lives in {activePage?.name ?? "this room"}. This is shared with your partner.
-            </p>
-            <div className="mt-4 grid grid-cols-3 gap-2">
-                          <div className="mb-3 mt-2 flex gap-2">
-              <button
-                type="button"
-                className="press flex-1 rounded-full bg-muted py-2 text-[11px] font-bold"
-                onClick={() => {
-                  for (const m of ROOM_MASCOTS) {
-                    actions.setMascotVisible.mutate({ key: m.key, visible: false });
-                  }
-                  toast("Mascots hidden");
-                }}
-              >
-                Hide all
-              </button>
-              <button
-                type="button"
-                className="press flex-1 rounded-full bg-primary py-2 text-[11px] font-bold text-primary-foreground"
-                onClick={() => {
-                  for (const m of ROOM_MASCOTS) {
-                    actions.setMascotVisible.mutate({ key: m.key, visible: true });
-                  }
-                  toast("Mascots shown");
-                }}
-              >
-                Show all
-              </button>
-            </div>
-{ROOM_MASCOTS.map((mascot) => {
-                const visible = activePage?.mascot_visibility?.[mascot.key] !== false;
-                return (
-                  <button
-                    key={mascot.key}
-                    type="button"
-                    aria-pressed={visible}
-                    onClick={() => {
-                      playChirp("tap");
-                      actions.setMascotVisible.mutate(
-                        { key: mascot.key, visible: !visible },
-                        {
-                          onSuccess: () => toast(`${mascot.label} ${visible ? "hidden" : "is back"}`),
-                          onError: (error) => toast((error as Error).message),
-                        },
-                      );
-                    }}
-                    className={cn(
-                      "press card-soft flex flex-col items-center gap-2 p-3 text-center",
-                      visible ? "ring-2 ring-primary" : "opacity-55",
-                    )}
-                  >
-                    <Doodle critter={mascot.key} pose={mascot.key === "seal" ? "sleep" : "love"} size={52} />
-                    <span className="text-xs font-bold">{mascot.label}</span>
-                    <span className="text-[10px] font-semibold text-muted-foreground">
-                      {visible ? "Showing" : "Hidden"}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            <div className="mt-4">
-              <PrimaryButton onClick={() => setMascotOpen(false)}>Done</PrimaryButton>
-            </div>
-          </div>
-        </div>
-      ) : null}
 
       {/* Background picker sheet */}
       {bgOpen ? (

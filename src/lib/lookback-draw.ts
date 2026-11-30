@@ -3,7 +3,7 @@
  * made of the same frames, so what you watch is what you get. Sizes are in a 360×640 frame
  * (a phone screen in CSS pixels) and scale to any canvas size.
  */
-import { pixelRuns, type Critter, type Pose } from "@/components/Doodles";
+import type { Critter, Pose } from "@/components/Doodles";
 import { emojiRuns } from "@/components/pixel-art";
 import { mapLimit, wrap } from "@/lib/memory-book";
 import { SLIDE_MS, type Slide } from "@/lib/lookback-story";
@@ -322,33 +322,11 @@ function drawPixels(
   }
 }
 
-/** One of your critters, swaying gently from its feet. */
-function critter(
-  ctx: CanvasRenderingContext2D,
-  look: Look,
-  c: Critter,
-  p: Pose,
-  cx: number,
-  bottom: number,
-  size: number,
-  t: number,
-  motion: boolean,
-  phase = 0,
-) {
-  const angle = motion
-    ? ((2.5 * Math.PI) / 180) * -Math.cos((2 * Math.PI * (t / 1000 + phase)) / 3.4)
-    : 0;
-  ctx.save();
-  ctx.translate(cx, bottom - size * 0.1);
-  ctx.rotate(angle);
-  ctx.translate(-size / 2, -size * 0.9);
-  if (look.pixel) drawPixels(ctx, pixelRuns(c, p), 24, size);
-  else {
-    const img = look.critters.get(`${c}-${p}`);
-    if (img) ctx.drawImage(img, 0, 0, size, size);
-  }
-  ctx.restore();
-}
+/**
+ * Where a mascot used to sway. The mascots were retired (the owner's wish), so the slides keep
+ * their layout and nothing is drawn here.
+ */
+function critter(..._unused: unknown[]): void {}
 
 function heart(ctx: CanvasRenderingContext2D, look: Look, x: number, y: number) {
   if (look.pixel) {

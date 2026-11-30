@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode, type CSSProperties } from "react";
 import { toast } from "sonner";
-import { Doodle } from "@/components/Doodles";
+import { PixelToken } from "@/components/PixelToken";
 import { GameRecap } from "@/components/games/Recap";
 import { SEAT_CRITTER } from "@/components/games/pixel-kit";
 import { playChirp } from "@/hooks/use-sound";
@@ -53,7 +53,7 @@ export function GameShell({
       <div className="pixel-zone">
         <div className="px-frame grid place-items-center gap-1 p-6">
           <span className="px-hop">
-            <Doodle critter="cat" pose="default" size={48} />
+            <PixelToken name="heart" size={48} />
           </span>
           <p className="text-sm text-muted-foreground">Loading…</p>
         </div>
@@ -86,11 +86,11 @@ export function GameShell({
         {/* The two players squaring up */}
         <div className="flex items-end justify-center gap-4" aria-hidden="true">
           <span className="px-hop">
-            <Doodle critter={SEAT_CRITTER[0]} pose="wave" size={56} />
+            <PixelToken name={SEAT_CRITTER[0]} size={56} />
           </span>
           <span className="px-vs pb-4 text-lg">VS</span>
           <span className="px-hop" style={{ animationDelay: "0.25s" }}>
-            <Doodle critter={SEAT_CRITTER[1]} pose="wave" size={56} />
+            <PixelToken name={SEAT_CRITTER[1]} size={56} />
           </span>
         </div>
         <p className="mt-1 text-center text-xl font-bold leading-tight">{GAME_META[kind].label}</p>
@@ -158,16 +158,16 @@ export function ResultCard({
       <div className="flex items-end justify-center gap-3" aria-hidden="true">
         {game.is_draw ? (
           <>
-            <Doodle critter={mine} pose="wave" size={64} />
-            <Doodle critter={theirs} pose="wave" size={64} />
+            <PixelToken name={mine} size={64} />
+            <PixelToken name={theirs} size={64} />
           </>
         ) : (
           <>
             <span className={iWon ? "px-hop" : undefined}>
-              <Doodle critter={mine} pose={iWon ? "cheer" : "sleep"} size={iWon ? 76 : 56} />
+              <PixelToken name={mine} size={iWon ? 76 : 56} />
             </span>
             <span className={iLost ? "px-hop" : undefined}>
-              <Doodle critter={theirs} pose={iLost ? "cheer" : "sleep"} size={iLost ? 76 : 56} />
+              <PixelToken name={theirs} size={iLost ? 76 : 56} />
             </span>
           </>
         )}

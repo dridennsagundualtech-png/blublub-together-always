@@ -31,6 +31,7 @@
 | 12 | The APK: `BLUBLUB-1.0.apk` built, checked and handed over (key kept out of git) | ✅ done |
 | 13 | Phone app works offline (pictures, fonts, map code inside the app) | ✅ done |
 | 14 | Notifications + home-screen widgets, in the user's style; `BLUBLUB-1.1.apk` | ✅ done |
+| 15 | Widgets redesigned + Feelings widget; mascots removed app-wide; `BLUBLUB-1.2.apk` | ✅ done |
 
 ## Owner's requests (2026-11-26)
 
@@ -40,8 +41,9 @@
 
 ## Current task
 
-None. Milestones 13–14 are merged into `main`; `BLUBLUB-1.1.apk` was handed over
-(2026-11-27). It installs over 1.0 (same key).
+None. Milestones 13–15 are merged into `main`; `BLUBLUB-1.2.apk` was handed over
+(2026-11-30). It installs over earlier versions (same key). The owner does not want the
+cat/seal/penguin mascots anywhere — don't bring them back.
 
 ## If work resumes — recommended order
 
@@ -98,6 +100,8 @@ None. Milestones 13–14 are merged into `main`; `BLUBLUB-1.1.apk` was handed ov
 - 2026-11-11 — Milestone 11 (Claude): wild picker on the slot machine; merged to `main`.
 - 2026-11-26 — Milestone 12 (Claude): APK built, checked and handed over; merged to `main`.
 - 2026-11-26 — Milestone 13 (Claude): phone app works offline.
+- 2026-11-30 — Milestone 15 (Claude): widgets rebuilt from real layouts, Feelings widget,
+  mascots retired everywhere; `BLUBLUB-1.2.apk`; merged to `main`.
 - 2026-11-27 — Milestone 14 (Claude): notifications (planned reminders + live alerts, settings),
   three home-screen widgets, both following the user's style; `BLUBLUB-1.1.apk`; merged to
   `main`.

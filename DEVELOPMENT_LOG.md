@@ -5,6 +5,46 @@
 
 ---
 
+## 2026-11-30 — Milestone 15: widgets redesigned, Feelings widget, mascots retired (Claude)
+
+**Owner's feedback** (with phone screenshots): the widgets looked squeezed and overlapping and
+had "no sense of UI/UX"; wanted a design of my own, the feelings in a widget, and "I don't want
+any of [the mascots] to be shown in the app anymore".
+
+**Why the widgets looked wrong**: each widget was one picture drawn for the size the launcher
+reported; the owner's Xiaomi launcher gave a different shape and stretched it (`fitXY`).
+
+**Widgets, rebuilt** (`res/layout/wg_*.xml` + `widgets/WidgetViews.java`; `WidgetPainter` gone):
+real TextViews/ImageViews laid out by the launcher, so nothing stretches. One design for all:
+a card in the theme's card colour with a soft corner splash of the theme colour (a vector
+already cut to the corner, so it never spills), a small coloured label, one big thing
+(auto-sized to the space left), one quiet line. Style touches: Pixel square corners + pixel
+outline + Pixelify numbers; rims for Cyberpunk/Steampunk/Nature/Glass; Glass see-through;
+serif numbers for Steampunk/Nature/Scrapbook. Android 12+ uses the launcher's widget corner.
+Small sizes drop the least important line instead of cutting it.
+
+**New Feelings widget** ("How Angel feels", 2×2 and a wide layout with the note and "Share
+yours"): the app sends the partner's latest shared feeling (same query as Home) with its
+sticker shrunk to ≤100 px without smoothing and trimmed (`useFeelingArt` in `src/spa/phone.ts`).
+
+**Mascots retired everywhere**: page header (now a plain menu button), gates, sign-in, empty
+states, Our Room (rendering + the "Mascots" menu), games (new `components/PixelToken.tsx`:
+heart/star seats, Memory faces, War backs, Rock Paper Scissors shows rock/paper/scissors — the
+stored keys stay "cat/seal/penguin" so old games read), Hop Up (a 24×24 pixel heart, same
+size so the physics are unchanged), Wing It (a winged heart catching stars), Look Back slides
+(nothing drawn where they stood), notifications (no picture; status icon is a heart), app
+icon and splash (a pixel heart). `Doodles.tsx` / `pixel-critters.ts` remain only as types and
+data, unused on screen; no mascot image is in the phone build. The feeling stickers stay.
+
+**Verified**: widget layouts rendered by Robolectric exactly as a launcher applies them, at the
+owner's Xiaomi-like sizes and smaller ones, in every style (`widget-tests/run.sh`, 6 tests
+pass); screenshots of Home, Game corner, Rock Paper Scissors and Hop Up; `bun test` 40/40,
+`tsc`, web build, `spa-smoke` ALL PASSED, `offline-check` ALL PASSED; `BLUBLUB-1.2.apk`
+(versionCode 3) APK CHECK PASSED (4 widgets, no mascot pictures). Not verified: the real
+launcher on the owner's phone.
+
+---
+
 ## 2026-11-27 — Milestone 14: notifications, home-screen widgets, all in the user's style (Claude)
 
 **Owner's requests**: "I also want widgets on what is necessary and notifications to be made

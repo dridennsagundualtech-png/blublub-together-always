@@ -25,7 +25,7 @@
 
         </activity>
 
-        <!-- Home-screen widgets (java/com/blublub/app/widgets/), drawn in the app's current style. -->
+        <!-- Home-screen widgets (java/com/blublub/app/widgets/), in the app's current colours. -->
         <receiver
             android:name=".widgets.TogetherWidget"
             android:exported="true"
@@ -58,6 +58,17 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_question_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.FeelingWidget"
+            android:exported="true"
+            android:label="@string/widget_feeling_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_feeling_info" />
         </receiver>
         <!-- Redraws the widgets when the day, the clock, the time zone or the language changes. -->
         <receiver

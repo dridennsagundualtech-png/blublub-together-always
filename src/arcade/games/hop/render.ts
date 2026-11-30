@@ -6,7 +6,9 @@ import {
   INK,
   MOON,
   SPARKLE,
-  critter,
+  HOPPER_OOPS,
+  HOPPER_STAND,
+  HOPPER_UP,
   drawSky,
   hash,
   mix,
@@ -32,9 +34,9 @@ export const ZONES = [
   { name: "STARS", top: "#120E27", bottom: "#2B2052" },
 ] as const;
 
-const CAT_STAND = critter("cat", "default");
-const CAT_UP = critter("cat", "cheer");
-const CAT_OOPS = critter("cat", "peek");
+const CAT_STAND = HOPPER_STAND;
+const CAT_UP = HOPPER_UP;
+const CAT_OOPS = HOPPER_OOPS;
 
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));

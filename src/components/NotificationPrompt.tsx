@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { Doodle } from "@/components/Doodles";
 import { playChirp } from "@/hooks/use-sound";
 import { PHONE_APP } from "@/lib/platform";
 import { usePartner } from "@/lib/session";
@@ -38,7 +37,6 @@ export function NotificationPrompt() {
 
   return (
     <div className="card-soft mb-4 flex items-center gap-3 p-4">
-      <Doodle critter="penguin" pose="wave" size={52} className="shrink-0" />
       <div className="min-w-0 flex-1">
         <p className="font-display text-base font-bold leading-tight">Stay in the loop?</p>
         <p className="mt-0.5 text-xs text-muted-foreground">

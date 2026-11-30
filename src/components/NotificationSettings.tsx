@@ -9,7 +9,6 @@ import {
   Receipt,
 } from "lucide-react";
 import { Card } from "@/components/ui-kit";
-import { Doodle } from "@/components/Doodles";
 import { playChirp } from "@/hooks/use-sound";
 import { openNotificationSettings } from "@/lib/notify";
 import { useNotifySettings, type NotifySettings } from "@/lib/notify-settings";
@@ -54,7 +53,6 @@ export function NotificationSettings() {
   return (
     <Card className="mt-3">
       <div className="flex items-center gap-3">
-        <Doodle critter="penguin" pose={on ? "cheer" : "wave"} size={44} className="shrink-0" />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold">Notifications</p>
           <p className="text-xs text-muted-foreground">{status}</p>

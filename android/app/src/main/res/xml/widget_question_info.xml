@@ -2,7 +2,7 @@
 <!-- The "question" home-screen widget (see java/com/blublub/app/widgets/). -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_question_description"
-    android:initialLayout="@layout/widget_question"
+    android:initialLayout="@layout/wg_question"
     android:minWidth="250dp"
     android:minHeight="110dp"
     android:minResizeWidth="180dp"

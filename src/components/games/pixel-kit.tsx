@@ -3,11 +3,11 @@
  * access live here. The styles are in src/pixel.css (the `px-*` classes).
  */
 import type { CSSProperties, ReactNode } from "react";
-import { Doodle, type Critter, type Pose } from "@/components/Doodles";
+import { PixelToken, SEAT_TOKEN, type TokenName } from "@/components/PixelToken";
 import { cn } from "@/lib/utils";
 
 /** Seat 0 (whoever started the game) is always the penguin, seat 1 the seal. */
-export const SEAT_CRITTER: readonly [Critter, Critter] = ["penguin", "seal"];
+export const SEAT_CRITTER: readonly [TokenName, TokenName] = SEAT_TOKEN;
 
 /** Wraps a game so everything inside is drawn in the pixel look, in every app style. */
 export function PixelStage({ children, className }: { children: ReactNode; className?: string }) {
@@ -63,8 +63,8 @@ export function Versus({
   turn?: string | null | undefined;
   scores?: readonly [number, number] | undefined;
   pips?: number | undefined;
-  critters?: readonly [Critter, Critter];
-  poses?: readonly [Pose, Pose] | undefined;
+  critters?: readonly [TokenName, TokenName];
+  poses?: readonly [string, string] | undefined;
 }) {
   const plate = (seat: 0 | 1) => {
     const id = players[seat];
@@ -80,7 +80,7 @@ export function Versus({
         )}
       >
         <span className={cn("shrink-0", active && "px-hop")}>
-          <Doodle critter={critters[seat]} pose={poses?.[seat] ?? "default"} size={38} />
+          <PixelToken name={critters[seat]} size={38} />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-bold leading-tight">

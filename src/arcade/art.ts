@@ -1,26 +1,106 @@
 /**
  * Art shared by the arcade games. Everything is text: one character per pixel, "." is empty.
- * House style (matches the mascots and Our Room): dark outline, flat fills, one shade.
+ * House style (matches Our Room): dark outline, flat fills, one shade.
  */
-import { OVERLAY_PALETTE, PALETTES, SPRITES } from "@/components/pixel-critters";
 import type { SpriteDef } from "@/arcade/engine/types";
 
 /** The outline colour used for everything the player can touch. */
 export const INK = "#3E3A55";
 
-type Critter = keyof typeof SPRITES;
-type Pose = keyof (typeof SPRITES)["cat"];
+const HOPPER_PALETTE = { o: INK, r: "#FF6F9C", d: "#E0406F", w: "#FFD3E1" };
 
-/**
- * One of the app's mascots (24×24) as a game sprite. `extras: false` leaves out the little
- * pose decorations (sparkles, hearts, z's) so only the body is drawn.
- */
-export function critter(name: Critter, pose: Pose, extras = false): SpriteDef {
-  return {
-    rows: SPRITES[name][pose],
-    palette: extras ? { ...PALETTES[name], ...OVERLAY_PALETTE } : PALETTES[name],
-  };
-}
+/** Hop Up's player: a round pixel heart (24×24, its tip on the bottom row when standing). */
+export const HOPPER_STAND: SpriteDef = {
+  palette: HOPPER_PALETTE,
+  rows: [
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    ".....oooooo..oooooo.....",
+    "....orrrrrroorrrrrdo....",
+    "...orrrrrrrrrrrrrrrdo...",
+    "...orrrrrrrrrrrrrrrdo...",
+    "..orrrwwrrrrrrrrrrrrdo..",
+    "..orrrwrrrrrrrrrrrrrdo..",
+    "..orrrrrrrrrrrrrrrrrdo..",
+    "..orrrrrrrrrrrrrrrrrdo..",
+    "...orrrrrrrrrrrrrrrdo...",
+    "...orrrrrrrrrrrrrrrdo...",
+    "....orrrrrrrrrrrrrdo....",
+    "....orrrrrrrrrrrrrdo....",
+    ".....orrrrrrrrrrrdo.....",
+    "......orrrrrrrrrdo......",
+    ".......orrrrrrrdo.......",
+    "........orrrrddo........",
+    ".........oordoo.........",
+    "...........oo...........",
+  ],
+};
+
+/** Mid-jump: a little taller. */
+export const HOPPER_UP: SpriteDef = {
+  palette: HOPPER_PALETTE,
+  rows: [
+    "........................",
+    "......ooooo..ooooo......",
+    ".....orrrrroorrrrdo.....",
+    "....orrrrrrrrrrrrrdo....",
+    "....orrrrrrrrrrrrrdo....",
+    "...orrrwwrrrrrrrrrrdo...",
+    "...orrrwrrrrrrrrrrrdo...",
+    "...orrrrrrrrrrrrrrrdo...",
+    "...orrrrrrrrrrrrrrrdo...",
+    "...orrrrrrrrrrrrrrrdo...",
+    "....orrrrrrrrrrrrrdo....",
+    "....orrrrrrrrrrrrrdo....",
+    "....orrrrrrrrrrrrrdo....",
+    ".....orrrrrrrrrrrdo.....",
+    ".....orrrrrrrrrrrdo.....",
+    "......orrrrrrrrrdo......",
+    ".......orrrrrrrdo.......",
+    "........orrrrrdo........",
+    ".........orrrdo.........",
+    "..........ordo..........",
+    "...........oo...........",
+    "........................",
+    "........................",
+    "........................",
+  ],
+};
+
+/** Falling off the bottom: squashed flat. */
+export const HOPPER_OOPS: SpriteDef = {
+  palette: HOPPER_PALETTE,
+  rows: [
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    ".....oooooo..oooooo.....",
+    "...oorrrrrroorrrrrdoo...",
+    "..orrrrrrrrrrrrrrrrrdo..",
+    "..orrrrrrrrrrrrrrrrrdo..",
+    ".orrrwwrrrrrrrrrrrrrrdo.",
+    ".orrrwrrrrrrrrrrrrrrrdo.",
+    "..orrrrrrrrrrrrrrrrrdo..",
+    "..orrrrrrrrrrrrrrrrrdo..",
+    "...orrrrrrrrrrrrrrrdo...",
+    "...orrrrrrrrrrrrrrrdo...",
+    "....orrrrrrrrrrrrddo....",
+    ".....oorrrrrrrrrdoo.....",
+    ".......orrrrrrddo.......",
+    "........oorrddoo........",
+    "..........oooo..........",
+  ],
+};
 
 export const HEART: SpriteDef = {
   palette: { o: INK, r: "#FF6F9C", w: "#FFD3E1", d: "#E0406F" },

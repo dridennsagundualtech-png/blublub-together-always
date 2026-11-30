@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Checks the home-screen widgets without a phone: draws every widget in every app style to
-# pictures you can look at, and tests the Android side (reading what the app sends, tap areas,
+# Checks the home-screen widgets without a phone: lays out every widget in every app style the
+# way a launcher does and saves pictures you can look at, and tests the Android side (reading what the app sends, tap areas,
 # opening the right screen). Uses Robolectric, which runs Android's real drawing code on a computer.
 #
 #   ANDROID_HOME=~/android-sdk bash scripts/phone/widget-tests/run.sh
@@ -44,6 +44,7 @@ fi
 mkdir -p "$TEST_DIR" "$RES_DIR"
 cp "$HERE"/*.java "$TEST_DIR/"
 bun "$HERE/sample-widget-data.ts" > "$RES_DIR/widget.json"
+cp "$HERE/feeling-sample.b64" "$RES_DIR/feeling.b64"
 
 cat >> "$GRADLE_FILE" <<EOF
 

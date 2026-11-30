@@ -53,6 +53,11 @@ final class WidgetModel {
     boolean answeredPartner;
     final List<Special> specials = new ArrayList<>();
     WidgetTheme theme = WidgetTheme.from(null);
+    /** The partner's latest shared feeling: its name, their note, when (ms), its pixel picture. */
+    String feelingLabel;
+    String feelingNote;
+    long feelingAt;
+    byte[] feelingArt;
 
     static WidgetModel load(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -91,6 +96,20 @@ final class WidgetModel {
                     if (date == null) continue;
                     String time = s.isNull("time") ? null : s.optString("time", null);
                     m.specials.add(new Special(date, time, s.optString("title", ""), s.optString("kind", "plan")));
+                }
+            }
+            JSONObject feeling = o.optJSONObject("feeling");
+            if (feeling != null) {
+                m.feelingLabel = feeling.optString("label", "");
+                m.feelingNote = feeling.isNull("note") ? null : feeling.optString("note", null);
+                m.feelingAt = feeling.optLong("at", 0);
+                String art = feeling.isNull("art") ? null : feeling.optString("art", null);
+                if (art != null && !art.isEmpty()) {
+                    try {
+                        m.feelingArt = android.util.Base64.decode(art, android.util.Base64.DEFAULT);
+                    } catch (IllegalArgumentException e) {
+                        m.feelingArt = null;
+                    }
                 }
             }
             m.hasData = true;

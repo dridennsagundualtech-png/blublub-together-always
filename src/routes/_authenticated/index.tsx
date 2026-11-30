@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { ChevronRight, Heart, Images, MapPin, UtensilsCrossed } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppLayout } from "@/components/AppLayout";
-import { Doodle } from "@/components/Doodles";
 import type { FeelingRow } from "@/components/FeelingTile";
 import { ProgressBar, ProgressRing } from "@/components/ui-kit";
 import { FEELING_BY_KEY, decodeFeeling } from "@/lib/feelings";
@@ -461,7 +460,7 @@ function FeelingArt({ row }: { row: FeelingRow }) {
           />
         ))
       ) : (
-        <Doodle critter="seal" pose="sleep" size={128} />
+        <Heart className="size-14 text-muted-foreground/40" strokeWidth={1.5} aria-hidden="true" />
       )}
     </span>
   );

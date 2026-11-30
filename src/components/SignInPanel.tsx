@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { Doodle } from "@/components/Doodles";
 import { playChirp } from "@/hooks/use-sound";
 import { useRefreshSession } from "@/lib/session";
 
@@ -61,7 +60,6 @@ export function SignInPanel() {
   if (resetSent) {
     return (
       <div className="card-soft p-6 text-center">
-        <Doodle critter="cat" pose="wave" size={64} className="mx-auto" />
         <h2 className="mt-3 text-xl font-extrabold">Reset link sent</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           We emailed a password reset link to {email}. Tap it to set a new password.
@@ -83,7 +81,6 @@ export function SignInPanel() {
 
     return (
       <div className="card-soft p-6 text-center">
-        <Doodle critter="penguin" pose="sleep" size={64} className="mx-auto" />
         <h2 className="mt-3 text-xl font-extrabold">Check your email</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           We sent a confirmation link to {email}. Tap it, then come back and sign in.

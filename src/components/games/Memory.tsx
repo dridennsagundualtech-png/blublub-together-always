@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Doodle, type Critter, type Pose } from "@/components/Doodles";
+import { PixelToken, type TokenName } from "@/components/PixelToken";
 import { PixelEmoji } from "@/components/pixel-art";
 import { playChirp } from "@/hooks/use-sound";
 import { finishPatch, shuffle, useUpdateGame } from "@/lib/games";
@@ -8,13 +8,13 @@ import { TaskBar } from "@/components/games/TaskBar";
 import { Burst, Caption, PixelBoard, PixelStage, Versus } from "@/components/games/pixel-kit";
 import { cn } from "@/lib/utils";
 
-const FACES: { critter: Critter; pose: Pose }[] = [
-  { critter: "cat", pose: "default" },
-  { critter: "cat", pose: "love" },
-  { critter: "seal", pose: "cheer" },
-  { critter: "seal", pose: "wave" },
-  { critter: "penguin", pose: "curious" },
-  { critter: "penguin", pose: "sleep" },
+const FACES: { token: TokenName }[] = [
+  { token: "heart" },
+  { token: "star" },
+  { token: "moon" },
+  { token: "flower" },
+  { token: "sun" },
+  { token: "cloud" },
 ];
 
 type MemoryState = {
@@ -108,7 +108,7 @@ export function Memory({ game, me, seat, players, nameOf }: GameViewProps) {
               <button
                 key={i}
                 type="button"
-                aria-label={shown ? `${f.critter} card` : "Face-down card"}
+                aria-label={shown ? `${f.token} card` : "Face-down card"}
                 onClick={() => flip(i)}
                 className="flip-scene relative aspect-square border-0 bg-transparent p-0"
               >
@@ -123,7 +123,7 @@ export function Memory({ game, me, seat, players, nameOf }: GameViewProps) {
                       matched && "px-card--matched",
                     )}
                   >
-                    <Doodle critter={f.critter} pose={f.pose} size={44} />
+                    <PixelToken name={f.token} size={44} />
                   </span>
                 </span>
                 {matched && !matchedAtOpen.current.has(i) ? <Burst /> : null}

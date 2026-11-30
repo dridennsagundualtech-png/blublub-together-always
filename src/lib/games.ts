@@ -9,9 +9,9 @@ export type GameRow = Tables<"games">;
 export type GameKind = "tictactoe" | "rps" | "memory" | "connect4" | "war";
 
 export const GAME_META: Record<GameKind, { label: string; blurb: string }> = {
-  tictactoe: { label: "Tic-Tac-Toe", blurb: "Penguin vs Seal on the 3×3 grid" },
-  rps: { label: "Rock Paper Scissors", blurb: "Cat, seal, penguin — best of 3" },
-  memory: { label: "Memory Match", blurb: "Flip and match the critter pairs" },
+  tictactoe: { label: "Tic-Tac-Toe", blurb: "Heart vs Star on the 3×3 grid" },
+  rps: { label: "Rock Paper Scissors", blurb: "Rock, paper, scissors — best of 3" },
+  memory: { label: "Memory Match", blurb: "Flip and match the pixel pairs" },
   connect4: { label: "Connect Four", blurb: "Drop heads, get four in a row" },
   war: { label: "War", blurb: "High card takes the round" },
 };
