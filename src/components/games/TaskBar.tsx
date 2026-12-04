@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Flag } from "lucide-react";
+import { Flag } from "@/components/icons";
 import { finishPatch, useUpdateGame, type GameRow } from "@/lib/games";
 import { playChirp } from "@/hooks/use-sound";
 import { cn } from "@/lib/utils";

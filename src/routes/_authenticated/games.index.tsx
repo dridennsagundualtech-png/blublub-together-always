@@ -13,7 +13,7 @@ import {
   Plus,
   Sparkles,
   Sprout,
-} from "lucide-react";
+} from "@/components/icons";
 import { AppLayout } from "@/components/AppLayout";
 import { Card, EmptyState, PrimaryButton, SectionTitle, StatHero } from "@/components/ui-kit";
 import { RoomStage } from "@/components/room/RoomStage";

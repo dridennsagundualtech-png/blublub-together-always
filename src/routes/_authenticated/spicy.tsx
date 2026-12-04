@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@/components/icons";
 import { toast } from "sonner";
 import { AppLayout } from "@/components/AppLayout";
 import { useIsAdmin, useSpicyAccess } from "@/lib/admin";

@@ -7,7 +7,7 @@ import {
   LayoutGrid,
   MapPin,
   Target,
-} from "lucide-react";
+} from "@/components/icons";
 import { AppLayout } from "@/components/AppLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthUser, useCoupleId, usePartner, useProfile } from "@/lib/session";

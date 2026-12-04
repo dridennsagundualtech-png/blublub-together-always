@@ -959,3 +959,12 @@ html.shadows-off .tile-cream {
     animation: none;
   }
 }
+
+/* Animated icons (src/components/icons.tsx): 24px unless a size class says otherwise. */
+@layer components {
+  .ua-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    vertical-align: middle;
+  }
+}

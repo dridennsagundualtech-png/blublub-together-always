@@ -5,6 +5,31 @@
 
 ---
 
+## 2026-12-04 — Milestone 16: animated icons from useAnimations (Claude)
+
+**Owner's request**: replace all the app's icons with the ones from https://useanimations.com.
+
+**What changed**: new dependency `react-useanimations` 3.1.1 (the site's official package: MIT,
+no dependencies, its own small SVG player, 300 icons; the website itself is blocked from the
+cloud environment, the npm package is the same icon set). `src/components/icons.tsx` exports
+the 88 icons the app used under their old Lucide names, so every page only changed its import
+line (`lucide-react` → `@/components/icons`). 32 have a same-name counterpart; the rest use the
+closest one (listed in the file: e.g. Bell → notification, Cake → gift, Egg → archive,
+Gamepad → play, Utensils → coffee, Sparkles → star, X → plus-to-X). Two-state icons show their
+state (Play/Pause — `playPause` starts as pause —, Plus/X, Search, Volume/VolumeX, Heart).
+Icons animate on hover with a mouse and on tap on phones; nothing loops on its own. The tab
+bar plays the icon of the tab you open. Default size 24px (`.ua-icon` in `styles.css`), size
+classes still work. Not changed: `src/components/ui/*` (generated shadcn files, not used by any
+page) still import Lucide, so `lucide-react` stays installed.
+
+**Verified**: both states of every two-state icon rendered and looked at; screenshots of Home,
+side menu, Nest, Profile, Calendar, Chat (every icon draws; no page errors); `tsc`, `bun test`
+40/40, web build, `spa-smoke` ALL PASSED, `offline-check` ALL PASSED (icons are bundled, no
+internet); `BLUBLUB-1.3.apk` (versionCode 4) APK CHECK PASSED. `bun.lock` gained only the two
+lines for the new package (Lovable's mirror entries untouched; frozen install checked).
+
+---
+
 ## 2026-11-30 — Milestone 15: widgets redesigned, Feelings widget, mascots retired (Claude)
 
 **Owner's feedback** (with phone screenshots): the widgets looked squeezed and overlapping and

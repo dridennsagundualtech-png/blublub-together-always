@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@/components/icons";
 import { AppLayout } from "@/components/AppLayout";
 import { GameShell } from "@/components/games/GameShell";
 import { GAME_REGISTRY, isGameKind } from "@/components/games/registry";

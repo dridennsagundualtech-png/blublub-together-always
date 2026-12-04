@@ -16,7 +16,7 @@ import {
   Trash2,
   Wallet,
   X,
-} from "lucide-react";
+} from "@/components/icons";
 import {
   type AppNotification,
   type NotifKind,

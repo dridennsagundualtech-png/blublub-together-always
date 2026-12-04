@@ -11,7 +11,7 @@ import {
   Lock,
   Plus,
   Trash2,
-} from "lucide-react";
+} from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { AppLayout } from "@/components/AppLayout";
 import {

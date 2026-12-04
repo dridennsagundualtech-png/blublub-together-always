@@ -142,7 +142,8 @@ The app talks to the arcade through exactly two things: the registry (for menus)
    `src/components/ui/*`.
 4. **No new dependencies without the owner's approval.** (Capacitor was approved on
    2026-11-11; `@capacitor/local-notifications` came with the owner's request for phone
-   notifications on 2026-11-26.) `bun.lock` points some packages at
+   notifications on 2026-11-26; `react-useanimations` with the request for useAnimations icons
+   on 2026-12-04.) Icons come from `@/components/icons`, not `lucide-react`. `bun.lock` points some packages at
    Lovable's private mirror; changing it carelessly can break Lovable's build.
 5. **Mobile first.** Touch-friendly, no hover-only controls, safe-area padding. Anything that
    takes drags/taps over a large area needs `data-no-page-swipe` (pages change on swipe).

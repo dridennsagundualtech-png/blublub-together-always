@@ -10,7 +10,7 @@ import {
   ChevronRight,
   Clapperboard,
   Play,
-} from "lucide-react";
+} from "@/components/icons";
 import { AppLayout } from "@/components/AppLayout";
 import { LookBack } from "@/components/LookBack";
 import { Card, Field, PrimaryButton, ProgressBar, TextInput } from "@/components/ui-kit";

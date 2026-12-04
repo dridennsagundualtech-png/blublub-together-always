@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Pause, Play, RotateCcw } from "lucide-react";
+import { Pause, Play, RotateCcw } from "@/components/icons";
 import { PixelEmoji } from "@/components/pixel-art";
 import { Burst } from "@/components/games/pixel-kit";
 import { playChirp } from "@/hooks/use-sound";

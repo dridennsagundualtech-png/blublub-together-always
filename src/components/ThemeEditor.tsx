@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { Palette, RotateCcw, Users } from "lucide-react";
+import { Palette, RotateCcw, Users } from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, PrimaryButton } from "@/components/ui-kit";
 import { StylePicker } from "@/components/StylePicker";

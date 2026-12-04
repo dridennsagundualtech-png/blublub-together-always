@@ -1,5 +1,5 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { Check, Minus, Plus, RotateCw, Trash2 } from "lucide-react";
+import { Check, Minus, Plus, RotateCw, Trash2 } from "@/components/icons";
 import type { Critter } from "@/components/Doodles";
 import { ITEM_BY_KEY, plantStage, type RoomItemRow } from "@/lib/room";
 

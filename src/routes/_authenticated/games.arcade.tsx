@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowLeft, ChevronRight, Heart, Utensils } from "lucide-react";
+import { ArrowLeft, ChevronRight, Heart, Utensils } from "@/components/icons";
 import { AppLayout } from "@/components/AppLayout";
 import { PixelToken } from "@/components/PixelToken";
 import { PixelEmoji } from "@/components/pixel-art";

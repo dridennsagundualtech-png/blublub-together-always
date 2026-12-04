@@ -4,8 +4,8 @@
 
 ## Installing the app on a phone
 
-The latest version is **`BLUBLUB-1.2.apk`** (built 30 Nov 2026, sent in the chat). Earlier:
-1.1 (27 Nov 2026), 1.0 (26 Nov 2026).
+The latest version is **`BLUBLUB-1.3.apk`** (built 4 Dec 2026, sent in the chat: all icons are
+now animated useAnimations icons). Earlier: 1.2 (30 Nov 2026), 1.1 (27 Nov 2026), 1.0.
 
 1. Get the file onto the phone (download it from the chat, Google Drive, email to yourself, a
    cable…).

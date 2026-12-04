@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "@tanstack/react-router";
-import { ChevronRight, X } from "lucide-react";
+import { ChevronRight, X } from "@/components/icons";
 import { MORE_LINKS, SoundToggle } from "@/components/MoreMenu";
 import { useBadges } from "@/lib/badges";
 

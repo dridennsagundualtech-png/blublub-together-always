@@ -115,6 +115,7 @@ No Supabase. No login needed to play.
 | Page frame + theme apply | `components/AppLayout.tsx` | every page |
 | Tab bar, swipe between tabs | `components/BottomNav.tsx`, `hooks/useSwipeTabs.ts` | every page |
 | Cards, buttons, inputs, section titles | `components/ui-kit.tsx` | almost every page |
+| Icons (animated, useAnimations; Lucide names) — import from here, not `lucide-react` | `components/icons.tsx` | everything |
 | Game pieces / player markers (pixel heart, star, moon…) | `components/PixelToken.tsx` | games, Game corner |
 | Mascots — **retired** (owner's wish; kept only as types/data, never shown) | `components/Doodles.tsx`, `components/pixel-critters.ts` | — |
 | Pixel icons / reaction emoji | `components/pixel-art.tsx` | photos, chat |

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Maximize2, MessageCircle, X } from "lucide-react";
+import { Maximize2, MessageCircle, X } from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { ChatThread } from "@/components/ChatThread";
 import { playChirp } from "@/hooks/use-sound";

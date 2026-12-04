@@ -10,7 +10,7 @@ import {
 } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { Box, Camera, Layers, X } from "lucide-react";
+import { Box, Camera, Layers, X } from "@/components/icons";
 import { MiniMap, type MapPoint } from "@/components/MiniMap";
 import { loadMapSettings } from "@/lib/map-settings";
 

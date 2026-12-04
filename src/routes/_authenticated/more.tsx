@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/icons";
 import { AppLayout } from "@/components/AppLayout";
 import { MORE_LINKS, SoundToggle } from "@/components/MoreMenu";
 import { useBadges } from "@/lib/badges";

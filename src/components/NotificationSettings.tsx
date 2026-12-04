@@ -7,7 +7,7 @@ import {
   MessageCircleHeart,
   MessageCircleQuestionMark,
   Receipt,
-} from "lucide-react";
+} from "@/components/icons";
 import { Card } from "@/components/ui-kit";
 import { playChirp } from "@/hooks/use-sound";
 import { openNotificationSettings } from "@/lib/notify";

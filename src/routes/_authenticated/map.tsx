@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Crosshair, ExternalLink, Heart, MapPin, MapPinOff, Navigation } from "lucide-react";
+import { Crosshair, ExternalLink, Heart, MapPin, MapPinOff, Navigation } from "@/components/icons";
 import { AppLayout } from "@/components/AppLayout";
 import { MiniMap, type MapPoint } from "@/components/MiniMap";
 import { Card, SectionTitle } from "@/components/ui-kit";

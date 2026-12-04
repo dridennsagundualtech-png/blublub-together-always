@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Check, Lock } from "lucide-react";
+import { Check, Lock } from "@/components/icons";
 import { SKINS, type SkinId } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 

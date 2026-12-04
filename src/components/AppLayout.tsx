@@ -12,7 +12,7 @@ import {
   THEME_STORAGE_KEY as STORAGE_KEY,
 } from "@/lib/theme";
 import { DevThemeHost } from "@/components/DevThemeHost";
-import { Menu } from "lucide-react";
+import { Menu } from "@/components/icons";
 import { useOpenSideMenu } from "@/lib/side-menu";
 import { TAB_DIR_KEY } from "@/hooks/useSwipeTabs";
 

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Paintbrush, X } from "lucide-react";
+import { Paintbrush, X } from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { useCoupleId } from "@/lib/session";
 import {

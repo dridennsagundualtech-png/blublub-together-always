@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Lock, Sparkles } from "lucide-react";
+import { Lock, Sparkles } from "@/components/icons";
 import { playChirp } from "@/hooks/use-sound";
 
 /**

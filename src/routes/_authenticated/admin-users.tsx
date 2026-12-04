@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Gift, Heart, Search, Users } from "lucide-react";
+import { Gift, Heart, Search, Users } from "@/components/icons";
 import { AppLayout } from "@/components/AppLayout";
 import { Card, SectionTitle, TextInput } from "@/components/ui-kit";
 import { useIsAdmin } from "@/lib/admin";

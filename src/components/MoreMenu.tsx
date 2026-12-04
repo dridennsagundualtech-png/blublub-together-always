@@ -1,4 +1,4 @@
-import { HelpCircle, Images, UserCog, BookHeart, Palette } from "lucide-react";
+import { HelpCircle, Images, UserCog, BookHeart, Palette } from "@/components/icons";
 import { useSoundSetting } from "@/hooks/use-sound";
 
 /** Everything that lives under More: shown in the side bar and on the More page. */

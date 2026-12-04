@@ -1,12 +1,6 @@
 import { useMemo } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import {
-  Home,
-  CalendarDays,
-  HeartPulse,
-  Egg,
-  Gamepad2,
-} from "lucide-react";
+import { Home, CalendarDays, HeartPulse, Egg, Gamepad2 } from "@/components/icons";
 import { playChirp } from "@/hooks/use-sound";
 import { cn } from "@/lib/utils";
 import { MAIN_TAB_ROUTES, TAB_DIR_KEY } from "@/hooks/useSwipeTabs";
@@ -88,12 +82,8 @@ export function BottomNav({ badges }: { badges?: Partial<Record<string, boolean>
                         isActive && "nav-icon-lift",
                       )}
                     >
-                      <Icon
-                        className="size-5"
-                        strokeWidth={isActive ? 2.4 : 1.75}
-                        fill={isActive ? "currentColor" : "none"}
-                        fillOpacity={isActive ? 0.22 : 0}
-                      />
+                      {/* Switching to a tab plays its icon's little animation once. */}
+                      <Icon key={isActive ? "on" : "off"} className="size-5" autoplay={isActive} />
                       {badges?.[to] ? (
                         <span className="absolute right-0 top-0 size-1.5 rounded-full bg-destructive" />
                       ) : null}

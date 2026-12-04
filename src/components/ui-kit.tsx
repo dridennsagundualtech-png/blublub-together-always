@@ -1,6 +1,6 @@
 import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
 import { useState } from "react";
-import { Flame, Heart, Plus, X } from "lucide-react";
+import { Flame, Heart, Plus, X } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { playChirp } from "@/hooks/use-sound";
 

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { ChevronRight, Heart, Images, MapPin, UtensilsCrossed } from "lucide-react";
+import { ChevronRight, Heart, Images, MapPin, UtensilsCrossed } from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { AppLayout } from "@/components/AppLayout";
 import type { FeelingRow } from "@/components/FeelingTile";

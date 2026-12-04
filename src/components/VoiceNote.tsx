@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Play } from "lucide-react";
+import { Play } from "@/components/icons";
 import { signedUrl } from "@/lib/signed-urls";
 
 /** Plays a chat voice note from the private `voice` bucket via a signed URL. */

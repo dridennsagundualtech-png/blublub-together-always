@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Pause, Play, RotateCcw } from "lucide-react";
+import { Pause, Play, RotateCcw } from "@/components/icons";
 import { PixelSprite } from "@/arcade/PixelSprite";
 import { attachInput, type InputSource } from "@/arcade/engine/input";
 import { startLoop } from "@/arcade/engine/loop";

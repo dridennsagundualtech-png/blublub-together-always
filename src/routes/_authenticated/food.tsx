@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, useRef } from "react";
-import { ArrowLeft, ChevronDown, Image as ImageIcon, Plus, RotateCcw, X } from "lucide-react";
+import { ArrowLeft, ChevronDown, Image as ImageIcon, Plus, RotateCcw, X } from "@/components/icons";
 import { AppLayout } from "@/components/AppLayout";
 import { Card, GhostButton, PrimaryButton, SectionTitle, TextInput } from "@/components/ui-kit";
 import { playChirp } from "@/hooks/use-sound";
