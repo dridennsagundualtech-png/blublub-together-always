@@ -24,7 +24,8 @@ import java.util.Locale;
  * splash of the theme's colour in one corner; a small coloured label saying what it is; one big
  * thing (a number, the question, a feeling); one quiet supporting line. No mascots.
  * The app style adds its touch: Pixel gets square corners, a pixel outline and pixel numbers; Cyberpunk a neon rim; Steampunk a brass rim; Nature a leaf rim; Glass is
- * see-through; Steampunk, Nature and Scrapbook use the serif numbers.
+ * see-through; Steampunk, Nature and Scrapbook use the serif numbers; Manga a thick ink rim and
+ * comic-lettering numbers.
  */
 final class WidgetViews {
 
@@ -63,7 +64,9 @@ final class WidgetViews {
             blobAlpha = t.is("cyberpunk") ? 60 : t.is("glass") ? 170 : 140;
             bigId = pixel
                 ? R.id.wg_big_px
-                : t.is("steampunk") || t.is("nature") || t.is("scrapbook") ? R.id.wg_big_serif : R.id.wg_big;
+                : t.is("steampunk") || t.is("nature") || t.is("scrapbook")
+                    ? R.id.wg_big_serif
+                    : t.is("manga") ? R.id.wg_big_comic : R.id.wg_big;
         }
     }
 
@@ -286,6 +289,9 @@ final class WidgetViews {
         } else if (t.is("glass")) {
             rim = Color.WHITE;
             rimAlpha = 200;
+        } else if (t.is("manga")) {
+            v.setImageViewResource(R.id.wg_frame, R.drawable.wg_ink_frame);
+            rim = opaque(t.ink);
         }
         if (rim != 0) {
             v.setViewVisibility(R.id.wg_frame, View.VISIBLE);
@@ -303,7 +309,7 @@ final class WidgetViews {
 
     /** The big text, in the style's number font (the other two are hidden). */
     private static void big(RemoteViews v, Look look, String text) {
-        for (int id : new int[] {R.id.wg_big, R.id.wg_big_px, R.id.wg_big_serif}) {
+        for (int id : new int[] {R.id.wg_big, R.id.wg_big_px, R.id.wg_big_serif, R.id.wg_big_comic}) {
             v.setViewVisibility(id, id == look.bigId ? View.VISIBLE : View.GONE);
         }
         v.setTextViewText(look.bigId, text);

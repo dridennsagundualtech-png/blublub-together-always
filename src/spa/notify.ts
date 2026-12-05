@@ -26,6 +26,7 @@ const STYLES = new Set([
   "cyberpunk",
   "steampunk",
   "nature",
+  "manga",
 ]);
 let look = { accent: "#E8708F", skin: "classic" };
 

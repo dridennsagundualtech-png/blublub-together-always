@@ -20,6 +20,9 @@ const KRAFT = "#d6b994";
 const PARCHMENT = "#f1e2c2";
 const CREAM = "#fbf3e3";
 const MOSS = "rgba(111, 154, 106, 0.45)";
+/** Manga ink (Sakuga VFX's deep indigo-black). */
+const INK: RGB = [29, 26, 74];
+const INK_HEX = "#1d1a4a";
 
 /** The app style things are drawn in: which style, fonts, colours, critters and pictures. */
 export type Look = {
@@ -92,13 +95,14 @@ export function traits(look: Look): Traits {
       return { ...base, text: look.ink, panel: true, panelText: look.ink, photoOnStage: true };
     case "cyberpunk":
       return { ...base, text: ICE, panel: true, panelText: ICE, glow: NEON_BLUE, page: ICE };
+    case "manga":
+      return { ...base, text: INK, panel: true, panelText: INK, photoOnStage: true, page: INK };
     default:
       return base;
   }
 }
 
 // ── Reading the style from the page ─────────────────────────────────────
-
 
 /** Which skins.css pictures each style uses, in the order they're listed there. */
 const ART: Partial<Record<SkinId, [pseudo: string | null, names: (keyof Look["art"])[]][]>> = {
@@ -486,6 +490,55 @@ function meadow(
   }
 }
 
+/** A number from 0 to 1 that is always the same for the same i. */
+const steady = (i: number) => {
+  const x = Math.sin(i * 12.9898) * 43758.5453;
+  return x - Math.floor(x);
+};
+
+/** A manga page: white paper, screentone dots fading down from the top, focus lines (Manga). */
+function mangaPage(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  t: number,
+  u: number,
+  page: boolean,
+) {
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, w, h);
+  const step = 9 * u;
+  const dot = 1.35 * u;
+  const reach = h * (page ? 0.22 : 0.42);
+  for (let row = 0, y = step / 2; y < reach; row++, y += step) {
+    ctx.fillStyle = rgba(INK, 0.2 * (1 - y / reach));
+    ctx.beginPath();
+    for (let x = row % 2 ? step : step / 2; x < w; x += step) {
+      ctx.moveTo(x + dot, y);
+      ctx.arc(x, y, dot, 0, Math.PI * 2);
+    }
+    ctx.fill();
+  }
+  if (page) return;
+  // Focus lines: thin wedges from the edges that stop short of the middle, breathing slowly
+  const cx = w / 2;
+  const cy = h * 0.46;
+  const far = Math.hypot(w, h);
+  const breathe = 1 + 0.04 * Math.sin((t / 1000) * 2.2);
+  ctx.fillStyle = rgba(INK, 0.09);
+  ctx.beginPath();
+  for (let i = 0; i < 110; i++) {
+    const a = (i / 110) * Math.PI * 2 + steady(i) * 0.05;
+    const half = 0.004 + 0.009 * steady(i + 300);
+    const near = Math.min(w, h) * (0.46 + 0.16 * steady(i + 600)) * breathe;
+    ctx.moveTo(cx + Math.cos(a - half) * far, cy + Math.sin(a - half) * far);
+    ctx.lineTo(cx + Math.cos(a) * near, cy + Math.sin(a) * near);
+    ctx.lineTo(cx + Math.cos(a + half) * far, cy + Math.sin(a + half) * far);
+    ctx.closePath();
+  }
+  ctx.fill();
+}
+
 /** Glossy bubbles floating up (Jelly). */
 function bubbles(
   ctx: CanvasRenderingContext2D,
@@ -574,6 +627,8 @@ export function paintStage(
       return meadow(ctx, look, w, h, t, u, page);
     case "cyberpunk":
       return night(ctx, w, h, t, u, page);
+    case "manga":
+      return mangaPage(ctx, w, h, t, u, page);
     case "glass": {
       ctx.fillStyle = look.background;
       ctx.fillRect(0, 0, w, h);
@@ -717,6 +772,19 @@ export function paintPanel(
       }
       break;
     }
+    case "manga": {
+      // An inked panel with a hard shadow in the couple's lavender
+      roundRect(ctx, x + 5 * u, y + 6 * u, w, h, 10 * u);
+      ctx.fillStyle = look.lavender;
+      ctx.fill();
+      roundRect(ctx, x, y, w, h, 10 * u);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.strokeStyle = INK_HEX;
+      ctx.lineWidth = 2.5 * u;
+      ctx.stroke();
+      break;
+    }
     case "nature": {
       ctx.shadowColor = "rgba(47, 74, 44, 0.25)";
       ctx.shadowBlur = 22 * u;
@@ -813,6 +881,22 @@ export function paintPhoto(
       if (top) ring = r;
       break;
     }
+    case "manga": {
+      const r = 6 * u;
+      roundRect(ctx, x + 6 * u, y + 7 * u, w, h, r);
+      ctx.fillStyle = look.lavender;
+      ctx.fill();
+      roundRect(ctx, x, y, w, h, r);
+      ctx.save();
+      ctx.clip();
+      ctx.drawImage(img, x, y, w, h);
+      ctx.restore();
+      ctx.strokeStyle = INK_HEX;
+      ctx.lineWidth = 3 * u;
+      ctx.stroke();
+      if (top) ring = r;
+      break;
+    }
     case "nature": {
       const r = [26 * u, 18 * u, 24 * u, 16 * u];
       ctx.shadowColor = "rgba(47, 74, 44, 0.3)";
@@ -874,7 +958,12 @@ export function paintPhoto(
   }
   if (ring !== null) {
     roundRect(ctx, x - 4 * u, y - 4 * u, w + 8 * u, h + 8 * u, ring);
-    ctx.strokeStyle = look.skin === "cyberpunk" ? NEON_PURPLE : "rgba(255, 255, 255, 0.8)";
+    ctx.strokeStyle =
+      look.skin === "cyberpunk"
+        ? NEON_PURPLE
+        : look.skin === "manga"
+          ? look.primary
+          : "rgba(255, 255, 255, 0.8)";
     ctx.lineWidth = 4 * u;
     ctx.stroke();
   }

@@ -120,7 +120,7 @@ check(
   unopened.slice(0, 3).join(" | "),
 );
 
-// Fonts: each of the app's 10 font families is available without Google.
+// Fonts: each of the app's 11 font families is available without Google.
 const families = [
   "Baloo 2",
   "Nunito",
@@ -132,6 +132,7 @@ const families = [
   "Cinzel",
   "Lora",
   "Fraunces",
+  "Bangers",
 ];
 const fonts = await page.evaluate(async (list) => {
   // The browser's download log holds only so many entries and the picture check filled it.
@@ -153,12 +154,31 @@ const fonts = await page.evaluate(async (list) => {
   };
 }, families);
 check(
-  "all 10 fonts load from inside the app",
-  // (Fonts already shown on earlier screens don't download again, so the count can be below 10.)
+  "all 11 fonts load from inside the app",
+  // (Fonts already shown on earlier screens don't download again, so the count can be below 11.)
   fonts.missing.length === 0 && fonts.local === fonts.total,
   fonts.missing.length
     ? `missing: ${fonts.missing.join(", ")}`
     : `${fonts.local} font files downloaded, all from inside the app`,
+);
+
+// Manga style: its effects library (Sakuga VFX) is inside the app and draws on a tap.
+await page.evaluate(() => {
+  document.documentElement.dataset["skin"] = "manga";
+});
+const manga = await page.evaluate(async () => {
+  for (let i = 0; i < 40 && !window.SakugaFX; i++) await new Promise((r) => setTimeout(r, 100));
+  const button = [...document.querySelectorAll("button")].find(
+    (b) => !b.disabled && b.getBoundingClientRect().width > 0,
+  );
+  button?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+  await new Promise((r) => setTimeout(r, 150));
+  return { loaded: !!window.SakugaFX, canvas: !!document.querySelector("canvas.sakuga-fx") };
+});
+check(
+  "Manga style: its effects load from inside the app and draw on a tap",
+  manga.loaded && manga.canvas,
+  JSON.stringify(manga),
 );
 
 const fontRequests = outside.filter((u) => /fonts\.(googleapis|gstatic)\.com/.test(u));

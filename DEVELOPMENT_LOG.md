@@ -5,6 +5,57 @@
 
 ---
 
+## 2026-12-05 — Milestone 17: Manga style (Sakuga VFX) and drawn animated icons (Claude)
+
+**Owner's request**: "add manga theme that uses https://sakuga-vfx.vercel.app/gallery/, and if
+you see other icons that are not here can you make one with animation and all?"
+
+**Manga style** (Appearance → App style → Manga; premium like the other styles):
+- The site is blocked from the cloud environment, so the library came from its source,
+  github.com/finktheartist/sakuga-vfx (MIT, © 2026 Justin Finkelman). Checked first: no network
+  calls, no storage, no eval; it only draws on one canvas over the page (ignores taps). Its
+  shared core is vendored unchanged in `src/vendor/sakuga/core.js` (+ a licence line on top so
+  the notice survives the build; `LICENSE`, `README.md` with the commit). It is a 31 KB chunk
+  loaded only while the Manga style is on.
+- Look (`src/skins.css`, "Manga"): white paper with screentone dots fading down from the top,
+  cards as panels in thick indigo-black ink with a hard shadow in the couple's lavender, Bangers
+  comic lettering for titles, bold-italic main buttons with a hard ink shadow that they get
+  knocked into when pressed, focus lines on the big coloured panels, inked inputs/switches/
+  pop-ups, ink rules on the header and tab bar, chat bubbles as speech balloons with tails
+  (`chat-bubble` classes added in `ChatThread.tsx`). Buttons, tiles and accents keep the
+  couple's colours.
+- Effects (`src/lib/manga-fx.ts`, mounted in `__root.tsx`), in the couple's colours: main
+  buttons flash to ink, squash, and a spiky burst goes off behind them with crystals and smoke
+  and ドン! (big) or ポン! (small); switches say カチッ! with a glint when turned on; tabs and the
+  tab bar get speed lines; main *links* get a short swoosh (a burst would land on the next
+  screen); other buttons get three little wedges. Effects only decorate; reduced motion turns
+  them off.
+- Also in Manga: the style picker preview, Look Back slides/video/book (`style-paint.ts`: paper,
+  screentone, breathing focus lines, inked panels and photos), widgets (thick ink rim, Bangers
+  numbers — `res/font/bangers_regular.ttf`, `drawable/wg_ink_frame.xml`, `wg_big_comic`),
+  notifications (theme colour as before).
+- Fonts: Bangers and Nunito ExtraBold Italic added to the Google Fonts link; phone copies
+  remade with `fetch-fonts.mjs` (OFL licences included).
+
+**Drawn animated icons**: the 31 icons useAnimations doesn't have (previously shown as the
+closest match: Cake, Egg, Flame, Gamepad, Sparkles, Sprout, Palette, Wallet, Receipt, Pin,
+ListChecks, HeartPulse, BookHeart, CalendarHeart/Plus, Clapperboard, Utensils… full list at the
+end of `icons.tsx`) are now drawn in `src/components/drawn-icons.tsx` (Lucide's shapes, ISC,
+split into parts) with their own motion in `src/icons.css` — candles light one by one, the egg
+wobbles and cracks, the flame flickers, a coin pops out of the wallet, the gear turns, the
+pulse line redraws… Same size and line weight as the useAnimations icons, same behaviour (hover
+/ tap / autoplay in the tab bar), nothing loops, reduced motion turns it off.
+
+**Verified**: every new icon rendered at rest and at three moments of its animation; Manga
+screenshots of Home, Chat (balloons), Profile, Appearance, Nest, Calendar and the tap effects
+frame by frame (main button impact, chat send ポン!, switch); `tsc`, `bun test` 40/40, eslint
+on changed files, web build, `spa-smoke` ALL PASSED, `offline-check` ALL PASSED (now 11 fonts
+and a Manga check: effects load from inside the app and draw), widget tests BUILD SUCCESSFUL
+with Manga pictures looked at, `BLUBLUB-1.4.apk` (versionCode 5) APK CHECK PASSED. Not tried
+on a real phone.
+
+---
+
 ## 2026-12-04 — Milestone 16: animated icons from useAnimations (Claude)
 
 **Owner's request**: replace all the app's icons with the ones from https://useanimations.com.

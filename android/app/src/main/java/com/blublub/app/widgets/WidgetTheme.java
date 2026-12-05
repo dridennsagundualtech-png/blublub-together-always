@@ -11,7 +11,7 @@ import org.json.JSONObject;
 final class WidgetTheme {
 
     static final String[] SKINS = {
-        "classic", "pixel", "jelly", "glass", "scrapbook", "cyberpunk", "steampunk", "nature",
+        "classic", "pixel", "jelly", "glass", "scrapbook", "cyberpunk", "steampunk", "nature", "manga",
     };
 
     final String skin;

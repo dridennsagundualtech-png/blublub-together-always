@@ -116,6 +116,8 @@ No Supabase. No login needed to play.
 | Tab bar, swipe between tabs | `components/BottomNav.tsx`, `hooks/useSwipeTabs.ts` | every page |
 | Cards, buttons, inputs, section titles | `components/ui-kit.tsx` | almost every page |
 | Icons (animated, useAnimations; Lucide names) — import from here, not `lucide-react` | `components/icons.tsx` | everything |
+| Icons useAnimations lacks (cake, egg, flame, gamepad…), drawn + animated here | `components/drawn-icons.tsx`, `icons.css` | everything |
+| Manga style's tap effects (Sakuga VFX, vendored MIT, loaded only in Manga) | `lib/manga-fx.ts`, `vendor/sakuga/` | everything (Manga) |
 | Game pieces / player markers (pixel heart, star, moon…) | `components/PixelToken.tsx` | games, Game corner |
 | Mascots — **retired** (owner's wish; kept only as types/data, never shown) | `components/Doodles.tsx`, `components/pixel-critters.ts` | — |
 | Pixel icons / reaction emoji | `components/pixel-art.tsx` | photos, chat |

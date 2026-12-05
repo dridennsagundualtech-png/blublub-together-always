@@ -33,6 +33,7 @@
 | 14 | Notifications + home-screen widgets, in the user's style; `BLUBLUB-1.1.apk` | ✅ done |
 | 15 | Widgets redesigned + Feelings widget; mascots removed app-wide; `BLUBLUB-1.2.apk` | ✅ done |
 | 16 | All icons replaced by useAnimations animated icons; `BLUBLUB-1.3.apk` | ✅ done |
+| 17 | Manga style (Sakuga VFX effects) + 31 drawn animated icons; `BLUBLUB-1.4.apk` | ✅ done |
 
 ## Owner's requests (2026-11-26)
 
@@ -42,8 +43,8 @@
 
 ## Current task
 
-None. Milestones 13–16 are merged into `main`; `BLUBLUB-1.3.apk` was handed over
-(2026-12-04). It installs over earlier versions (same key). The owner does not want the
+None. Milestones 13–17 are merged into `main`; `BLUBLUB-1.4.apk` was handed over
+(2026-12-05). It installs over earlier versions (same key). The owner does not want the
 cat/seal/penguin mascots anywhere — don't bring them back.
 
 ## If work resumes — recommended order
@@ -101,6 +102,9 @@ cat/seal/penguin mascots anywhere — don't bring them back.
 - 2026-11-11 — Milestone 11 (Claude): wild picker on the slot machine; merged to `main`.
 - 2026-11-26 — Milestone 12 (Claude): APK built, checked and handed over; merged to `main`.
 - 2026-11-26 — Milestone 13 (Claude): phone app works offline.
+- 2026-12-05 — Milestone 17 (Claude): Manga style with Sakuga VFX effects (`skins.css`,
+  `lib/manga-fx.ts`, `vendor/sakuga/`), drawn animated icons (`components/drawn-icons.tsx`,
+  `icons.css`); `BLUBLUB-1.4.apk`; merged to `main`.
 - 2026-12-04 — Milestone 16 (Claude): icons → useAnimations (`components/icons.tsx`);
   `BLUBLUB-1.3.apk`; merged to `main`.
 - 2026-11-30 — Milestone 15 (Claude): widgets rebuilt from real layouts, Feelings widget,

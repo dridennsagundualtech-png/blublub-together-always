@@ -14,6 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { PHONE_APP } from "@/lib/platform";
+import { useMangaEffects } from "@/lib/manga-fx";
 
 function applySavedTheme() {
   try {
@@ -153,7 +154,7 @@ const GOOGLE_FONTS: LinkHTMLAttributes<HTMLLinkElement>[] = [
   { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
   {
     rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Pixelify+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600;700&family=Caveat:wght@600;700&family=Orbitron:wght@600;700&family=Rajdhani:wght@500;600;700&family=Cinzel:wght@600;700&family=Lora:wght@400;600&family=Fraunces:opsz,wght@9..144,600&display=swap",
+    href: "https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,800&family=Pixelify+Sans:wght@400;500;600;700&family=Fredoka:wght@500;600;700&family=Caveat:wght@600;700&family=Orbitron:wght@600;700&family=Rajdhani:wght@500;600;700&family=Cinzel:wght@600;700&family=Lora:wght@400;600&family=Fraunces:opsz,wght@9..144,600&family=Bangers&display=swap",
   },
 ];
 
@@ -202,6 +203,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+  useMangaEffects();
 
   // Apply saved theme colors on every page load
   useEffect(() => {

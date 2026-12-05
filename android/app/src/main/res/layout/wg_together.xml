@@ -101,6 +101,22 @@
                 android:textColor="#3F2A3A"
                 android:textSize="46sp"
                 android:visibility="gone" />
+            <TextView
+                android:id="@+id/wg_big_comic"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="bottom|start"
+                android:autoSizeMaxTextSize="46sp"
+                android:autoSizeMinTextSize="22sp"
+                android:autoSizeTextType="uniform"
+                android:fontFamily="@font/bangers_regular"
+                android:letterSpacing="0.04"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="—"
+                android:textColor="#3F2A3A"
+                android:textSize="46sp"
+                android:visibility="gone" />
         </LinearLayout>
         <TextView
             android:id="@+id/wg_sub"

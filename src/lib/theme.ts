@@ -65,6 +65,12 @@ export const SKINS = [
     blurb: "Trees and roots, grass, wildflowers and a gentle wind",
     premium: true,
   },
+  {
+    id: "manga",
+    name: "Manga",
+    blurb: "Inked panels, screentone and anime impact effects",
+    premium: true,
+  },
 ] as const;
 export type SkinId = (typeof SKINS)[number]["id"];
 
@@ -358,7 +364,13 @@ export function styleForBoxOverride(
 }
 
 export function applyBoxOverrideToEl(el: HTMLElement, ov: BoxOverride | undefined) {
-  el.classList.remove("gradient-flow", "gradient-shine", "box-shadow-force-on", "box-shadow-force-off", "box-has-image");
+  el.classList.remove(
+    "gradient-flow",
+    "gradient-shine",
+    "box-shadow-force-on",
+    "box-shadow-force-off",
+    "box-has-image",
+  );
 
   if (!ov) {
     el.style.removeProperty("background-image");
@@ -373,8 +385,7 @@ export function applyBoxOverrideToEl(el: HTMLElement, ov: BoxOverride | undefine
   const anim = ov.anim ?? "none";
   const shadow = ov.shadow ?? "default";
   const image = (ov.image || "").trim();
-  const isEmpty =
-    ov.mode === "default" && anim === "none" && shadow === "default" && !image;
+  const isEmpty = ov.mode === "default" && anim === "none" && shadow === "default" && !image;
 
   if (isEmpty) {
     el.style.removeProperty("background-image");
@@ -435,9 +446,15 @@ export function makeBoxId(el: HTMLElement, pathname: string): string {
   if (existing) return existing;
   const text = (el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 28);
   const cls =
-    ["panel-dark", "featured-gradient", "grad-box", "card-soft", "card-raised", "surface-quiet", "card-outline"].find(
-      (c) => el.classList.contains(c),
-    ) || "box";
+    [
+      "panel-dark",
+      "featured-gradient",
+      "grad-box",
+      "card-soft",
+      "card-raised",
+      "surface-quiet",
+      "card-outline",
+    ].find((c) => el.classList.contains(c)) || "box";
   return `${pathname}::${cls}::${text || el.tagName}`;
 }
 
@@ -469,11 +486,18 @@ export function normalizeTheme(raw: unknown): ThemeMap {
     for (const [k, v] of Object.entries(o["boxOverrides"] as Record<string, unknown>)) {
       if (!v || typeof v !== "object") continue;
       const ov = v as Record<string, unknown>;
-      const mode = ov["mode"] === "solid" || ov["mode"] === "gradient" || ov["mode"] === "default" ? ov["mode"] : "default";
+      const mode =
+        ov["mode"] === "solid" || ov["mode"] === "gradient" || ov["mode"] === "default"
+          ? ov["mode"]
+          : "default";
       const anim =
-        ov["anim"] === "flow" || ov["anim"] === "shine" || ov["anim"] === "none" ? ov["anim"] : "none";
+        ov["anim"] === "flow" || ov["anim"] === "shine" || ov["anim"] === "none"
+          ? ov["anim"]
+          : "none";
       const shadow =
-        ov["shadow"] === "on" || ov["shadow"] === "off" || ov["shadow"] === "default" ? ov["shadow"] : "default";
+        ov["shadow"] === "on" || ov["shadow"] === "off" || ov["shadow"] === "default"
+          ? ov["shadow"]
+          : "default";
       boxOverrides[k] = {
         mode,
         ...(typeof ov["solid"] === "string" ? { solid: ov["solid"] } : {}),
@@ -521,7 +545,10 @@ export function loadUserPresets(): ThemePreset[] {
     const parsed = JSON.parse(raw) as unknown;
     if (!Array.isArray(parsed)) return [];
     return parsed
-      .filter((p): p is ThemePreset => !!p && typeof p === "object" && typeof (p as ThemePreset).id === "string")
+      .filter(
+        (p): p is ThemePreset =>
+          !!p && typeof p === "object" && typeof (p as ThemePreset).id === "string",
+      )
       .map((p) => ({
         id: p.id,
         name: String(p.name || "My preset"),
@@ -534,11 +561,13 @@ export function loadUserPresets(): ThemePreset[] {
 }
 
 export function saveUserPresets(list: ThemePreset[]) {
-  const custom = list.filter((p) => !p.builtin).map((p) => ({
-    id: p.id,
-    name: p.name,
-    theme: p.theme,
-  }));
+  const custom = list
+    .filter((p) => !p.builtin)
+    .map((p) => ({
+      id: p.id,
+      name: p.name,
+      theme: p.theme,
+    }));
   localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(custom));
 }
 

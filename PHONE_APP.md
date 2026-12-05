@@ -4,8 +4,9 @@
 
 ## Installing the app on a phone
 
-The latest version is **`BLUBLUB-1.3.apk`** (built 4 Dec 2026, sent in the chat: all icons are
-now animated useAnimations icons). Earlier: 1.2 (30 Nov 2026), 1.1 (27 Nov 2026), 1.0.
+The latest version is **`BLUBLUB-1.4.apk`** (built 5 Dec 2026, sent in the chat: the new
+Manga style and more animated icons). Earlier: 1.3 (4 Dec 2026, animated icons), 1.2 (30 Nov
+2026), 1.1 (27 Nov 2026), 1.0.
 
 1. Get the file onto the phone (download it from the chat, Google Drive, email to yourself, a
    cable…).
@@ -18,6 +19,16 @@ now animated useAnimations icons). Earlier: 1.2 (30 Nov 2026), 1.1 (27 Nov 2026)
 
 Do the same on your partner's phone with the same file. Each version installs **over** the
 previous one (same key): you stay signed in and keep everything.
+
+## What's new in 1.4
+
+- **New app style: Manga** (Appearance → App style). White paper with screentone dots, panels
+  inked in thick lines, comic titles, chat messages in speech balloons. Pressing a main button
+  sets off an anime impact (a burst, smoke and ドン! or ポン!), switches say カチッ!, tabs get
+  speed lines. Effects by Sakuga VFX (MIT); they are inside the app and switch off if the phone
+  is set to reduce motion. Widgets in Manga get a thick ink rim and comic numbers.
+- **More animated icons**: the icons that had no animated version (cake, egg, flame, gamepad,
+  sparkles, wallet, receipt…) were drawn and animated for BLUBLUB.
 
 ## What's new in 1.2
 
@@ -58,7 +69,7 @@ previous one (same key): you stay signed in and keep everything.
   update whenever the app is used.
 - **Everything follows your style.** Widgets use your theme's colours and the style's touch
   (Pixel: square corners, pixel outline and numbers; Cyberpunk/Steampunk/Nature/Glass: their
-  rim; serif numbers for Steampunk/Nature/Scrapbook) and change as soon as you change the
+  rim; serif numbers for Steampunk/Nature/Scrapbook; Manga: thick ink rim and comic numbers) and change as soon as you change the
   theme. Notifications use your theme's colour.
 
 ### Limits worth knowing
@@ -147,7 +158,7 @@ helps; if a file still fails, add Google's copy of Maven Central for that run wi
 Ask the owner for `blublub.keystore` first (put it in `android/app/`), or the APK won't
 install over theirs. `check-apk.sh` must end with `APK CHECK PASSED` before the APK is handed
 out: it checks the version, the signature, that the app inside is the tested build, that every
-picture is inside, that nothing loads from Google Fonts or code servers, the 3 widgets and the
+picture is inside, that nothing loads from Google Fonts or code servers, the 4 widgets and the
 no leftover mascot pictures.
 
 ## Good to know

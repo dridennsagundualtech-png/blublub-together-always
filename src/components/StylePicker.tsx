@@ -18,7 +18,7 @@ function Sample({ id }: { id: SkinId }) {
       y={y}
       fontFamily={font}
       fontSize={size}
-      fontWeight={700}
+      fontWeight={font === "Bangers" ? 400 : 700}
       fill={fill}
       textAnchor="middle"
     >
@@ -186,6 +186,59 @@ function Sample({ id }: { id: SkinId }) {
         <circle cx="35" cy="7" r="2.4" fill="#f4a6c1" />
         {text("Fraunces", 40, 34, "Aa")}
         <path d="M80 50c6-8 12-9 18-8" stroke="#6f9a6a" strokeOpacity="0.5" fill="none" />
+      </>
+    ),
+    manga: (
+      <>
+        <rect x="0" y="0" width="132" height="64" fill="#fff" />
+        <defs>
+          <pattern id="manga-tone" width="5" height="5" patternUnits="userSpaceOnUse">
+            <circle cx="2.5" cy="2.5" r="1" fill="#1d1a4a" opacity="0.3" />
+          </pattern>
+        </defs>
+        <path d="M0 0h132L0 40z" fill="url(#manga-tone)" />
+        <rect
+          x="18"
+          y="18"
+          width="52"
+          height="34"
+          rx="4"
+          style={{ fill: "var(--color-lavender)" }}
+        />
+        <rect
+          x="14"
+          y="14"
+          width="52"
+          height="34"
+          rx="4"
+          fill="#fff"
+          stroke="#1d1a4a"
+          strokeWidth="2.5"
+        />
+        {text("Bangers", 40, 37, "Aa", 15, "#1d1a4a")}
+        <polygon
+          points={Array.from({ length: 26 }, (_, i) => {
+            const a = (i / 26) * Math.PI * 2;
+            const r = i % 2 ? 12 : 26;
+            return `${(98 + Math.cos(a) * r).toFixed(1)},${(32 + Math.sin(a) * r * 0.78).toFixed(1)}`;
+          }).join(" ")}
+          fill="#fff"
+          stroke="#1d1a4a"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+        <rect x="82" y="26" width="34" height="15" rx="4" fill="#1d1a4a" />
+        <rect
+          x="80"
+          y="24"
+          width="34"
+          height="15"
+          rx="4"
+          style={{ fill: P }}
+          stroke="#1d1a4a"
+          strokeWidth="2"
+        />
+        {text("Bangers", 97, 35.5, "GO!", 10, "#1d1a4a")}
       </>
     ),
   };

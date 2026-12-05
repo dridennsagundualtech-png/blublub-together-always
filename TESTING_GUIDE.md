@@ -64,7 +64,8 @@ It opens the built app at its front page and moves around inside it like the pho
 `ADMIN=1` makes the pretend user the owner, to check the "Member access" note.
 
 The offline check refuses every request except the app's own files and the pretend database,
-then visits 12 screens, opens all 579 hosted pictures and loads all 10 fonts (19 checks):
+then visits 12 screens, opens all 579 hosted pictures, loads all 11 fonts and switches to the
+Manga style to check its effects load from inside the app and draw on a tap (20 checks):
 
 ```bash
 SPICY=1 BASE=http://127.0.0.1:4173 node scripts/visual/offline-check.mjs /tmp/shots/offline

@@ -181,10 +181,10 @@ export function ChatThread({ variant }: { variant: "page" | "sheet" }) {
           >
             <ChatAvatar userId={m.created_by} name={mine ? "You" : nameOf(m.created_by)} />
             <div
-              className={`px-4 py-2.5 text-sm shadow-soft ${
+              className={`chat-bubble px-4 py-2.5 text-sm shadow-soft ${
                 mine
-                  ? "rounded-3xl rounded-br-md bg-primary text-primary-foreground"
-                  : "rounded-3xl rounded-bl-md border border-border bg-cream text-foreground"
+                  ? "chat-bubble-mine rounded-3xl rounded-br-md bg-primary text-primary-foreground"
+                  : "chat-bubble-theirs rounded-3xl rounded-bl-md border border-border bg-cream text-foreground"
               }`}
             >
               {!mine ? (

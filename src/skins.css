@@ -947,3 +947,260 @@
 :root[data-skin="nature"] .nav-liquid-pill {
   border-radius: 22px 8px 22px 8px;
 }
+
+/* ===================== Manga =====================
+ * A manga page: white paper with screentone dots, panels drawn in thick ink with a hard
+ * offset shadow in the couple's lavender, comic lettering for titles, speech-balloon chat and
+ * anime impact effects when things are pressed (src/lib/manga-fx.ts, using Sakuga VFX).
+ * The paper and ink are the style's own; buttons, tiles and accents keep the couple's colours. */
+:root[data-skin="manga"] {
+  /* Sakuga VFX's ink: a deep indigo-black */
+  --mg-ink: #1d1a4a;
+  --mg-tone: color-mix(in oklab, var(--mg-ink) 15%, transparent);
+  --mg-shade: color-mix(in oklab, var(--lavender) 80%, white);
+  --mg-line: 2.5px;
+  --mg-panel: 0 0 0 var(--mg-line) var(--mg-ink), 5px 6px 0 var(--mg-line) var(--mg-shade);
+  --mg-button: 0 0 0 var(--mg-line) var(--mg-ink), 3px 4px 0 var(--mg-line) var(--mg-ink);
+  --background: #ffffff;
+  --foreground: var(--mg-ink);
+  --card: #ffffff;
+  --card-foreground: var(--mg-ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--mg-ink);
+  --muted: #f2f1f8;
+  --muted-foreground: #55517c;
+  --cream: #f7f6fc;
+  --border: color-mix(in oklab, var(--mg-ink) 62%, white);
+  --input: var(--mg-ink);
+  --card-radius: 0.7rem;
+}
+
+/* Lettering: comic capitals for titles; bold italic, like Sakuga's buttons, for button labels */
+:root[data-skin="manga"] :is(h1, h2, h3, .font-display) {
+  font-family: "Bangers", var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.045em;
+  font-size: 1.08em;
+}
+:root[data-skin="manga"] :is(button, a):is([class~="bg-primary"], [class*="bg-gradient"]) {
+  font-style: italic;
+  font-weight: 800;
+}
+
+/* Paper with a screentone gradient: dots at the top that fade into white */
+:root[data-skin="manga"] .page-wash {
+  background-image:
+    linear-gradient(to bottom, transparent 0, #fff 22rem),
+    radial-gradient(circle, var(--mg-tone) 1.2px, transparent 1.6px);
+  background-size:
+    100% 100%,
+    9px 9px;
+  background-repeat: no-repeat, repeat;
+}
+
+/* Panels: thick ink frames with a hard shadow (box-shadow, so nothing moves) */
+:root[data-skin="manga"]
+  :is(
+    .card-soft,
+    .card-raised,
+    .card-outline,
+    .surface-quiet,
+    .panel-dark,
+    .featured-gradient,
+    .grad-box,
+    .tile-pink,
+    .tile-lilac,
+    .tile-peach,
+    .tile-sky,
+    .tile-cream,
+    .tile-icy,
+    .shadow-soft,
+    .shadow-float,
+    .shadow-tile
+  ):not(header, nav, aside) {
+  /* !important: the ink frame is the panel itself, so "shadows off" must not remove it */
+  box-shadow: var(--mg-panel) !important;
+  border-color: transparent;
+}
+:root[data-skin="manga"] :is(.chip, .streak-chip) {
+  box-shadow: 0 0 0 2px var(--mg-ink);
+  border-color: transparent;
+}
+/* Big coloured panels get focus lines rushing to the middle */
+:root[data-skin="manga"] .featured-gradient {
+  background-image:
+    repeating-conic-gradient(
+      from 2deg at 50% 50%,
+      color-mix(in oklab, white 26%, transparent) 0deg 1.3deg,
+      transparent 1.3deg 7deg
+    ),
+    var(--gradient-featured);
+}
+:root[data-skin="manga"] .panel-dark {
+  background-image:
+    repeating-conic-gradient(
+      from 2deg at 50% 50%,
+      color-mix(in oklab, white 22%, transparent) 0deg 1.3deg,
+      transparent 1.3deg 7deg
+    ),
+    linear-gradient(var(--grad-panel-angle), var(--grad-panel-from), var(--grad-panel-to));
+}
+:root[data-skin="manga"] .hero-gradient {
+  background-image:
+    repeating-conic-gradient(
+      from 2deg at 50% 50%,
+      color-mix(in oklab, white 26%, transparent) 0deg 1.3deg,
+      transparent 1.3deg 7deg
+    ),
+    var(--gradient-hero);
+}
+:root[data-skin="manga"] .stat-gradient {
+  background-image:
+    repeating-conic-gradient(
+      from 2deg at 50% 50%,
+      color-mix(in oklab, white 26%, transparent) 0deg 1.3deg,
+      transparent 1.3deg 7deg
+    ),
+    var(--gradient-stat);
+}
+
+/* Buttons with a fill: inked, with a hard shadow; pressing knocks them into it */
+:root[data-skin="manga"] :is(button, a):is([class*="bg-primary"], [class*="bg-gradient"]),
+:root[data-skin="manga"]
+  button:is(
+    [class*="bg-card"],
+    [class*="bg-muted"],
+    [class*="bg-secondary"],
+    [class*="bg-accent"],
+    [class*="bg-destructive"]
+  ) {
+  box-shadow: var(--mg-button) !important;
+  border-color: transparent;
+}
+:root[data-skin="manga"]
+  :is(button, a):is(
+    [class*="bg-primary"],
+    [class*="bg-gradient"],
+    [class*="bg-card"],
+    [class*="bg-muted"],
+    [class*="bg-secondary"],
+    [class*="bg-accent"],
+    [class*="bg-destructive"]
+  ):not(:disabled):active {
+  transform: translate(3px, 4px);
+  box-shadow: 0 0 0 var(--mg-line) var(--mg-ink) !important;
+  filter: none;
+}
+/* The impact frame: for a blink the pressed button turns to ink (manga-fx.ts adds .mg-hit) */
+:root[data-skin="manga"] :is(button, a, [role="button"]).mg-hit {
+  background: var(--mg-ink) !important;
+  color: #fff !important;
+  box-shadow: 0 0 0 var(--mg-line) var(--mg-ink) !important;
+}
+:root[data-skin="manga"] .mg-hit * {
+  color: #fff !important;
+}
+
+/* Inputs: inked boxes; the focus ring is the couple's colour */
+:root[data-skin="manga"]
+  :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select) {
+  border-color: transparent;
+  border-radius: 0.6rem;
+  background-color: #fff;
+  box-shadow: 0 0 0 2px var(--mg-ink);
+}
+:root[data-skin="manga"] :is(input, textarea, select):focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+/* Switches: inked track and knob */
+:root[data-skin="manga"] [role="switch"] {
+  box-shadow: 0 0 0 2px var(--mg-ink);
+}
+:root[data-skin="manga"] [role="switch"] > span {
+  box-shadow: 0 0 0 2px var(--mg-ink) !important;
+}
+
+/* Pop-ups and sheets are panels too */
+:root[data-skin="manga"] [role="dialog"]:not(aside, .fixed.inset-0) {
+  box-shadow: 0 0 0 3px var(--mg-ink), 6px 7px 0 3px var(--mg-shade);
+}
+
+/* Tab bar, header and the side menu: an ink rule (a border, so a menu slid off the screen
+   leaves nothing showing) */
+:root[data-skin="manga"] aside:is(.shadow-float, .shadow-soft) {
+  box-shadow: none;
+}
+:root[data-skin="manga"] aside:is(.shadow-float, .shadow-soft):not(.translate-x-full) {
+  border-left: 3px solid var(--mg-ink);
+}
+:root[data-skin="manga"] nav.fixed {
+  border-top: 3px solid var(--mg-ink);
+  background-color: #fff;
+}
+:root[data-skin="manga"] .nav-liquid-pill {
+  box-shadow: 0 0 0 2px var(--mg-ink), 2px 3px 0 2px var(--mg-ink);
+}
+:root[data-skin="manga"] header.sticky {
+  box-shadow: 0 3px 0 0 var(--mg-ink);
+}
+
+/* Photos in panels get an ink frame */
+:root[data-skin="manga"] img[class*="aspect-"] {
+  outline: var(--mg-line) solid var(--mg-ink);
+  outline-offset: calc(var(--mg-line) * -1);
+}
+
+/* Chat: speech balloons with a tail pointing at whoever said it */
+:root[data-skin="manga"] div.chat-bubble {
+  position: relative;
+  border: none !important;
+  border-radius: 1.4rem !important;
+  box-shadow: 0 0 0 var(--mg-line) var(--mg-ink) !important;
+}
+:root[data-skin="manga"] .chat-bubble-theirs {
+  background-color: #fff;
+}
+:root[data-skin="manga"] .chat-bubble::before,
+:root[data-skin="manga"] .chat-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: 6px;
+  width: 16px;
+  height: 14px;
+  pointer-events: none;
+}
+:root[data-skin="manga"] .chat-bubble-theirs::before {
+  left: -13px;
+  background: var(--mg-ink);
+  clip-path: polygon(100% 0, 0 100%, 100% 72%);
+}
+:root[data-skin="manga"] .chat-bubble-theirs::after {
+  left: -8px;
+  bottom: 8.5px;
+  width: 12px;
+  height: 9px;
+  background: inherit;
+  clip-path: polygon(100% 0, 0 100%, 100% 72%);
+}
+:root[data-skin="manga"] .chat-bubble-mine::before {
+  right: -13px;
+  background: var(--mg-ink);
+  clip-path: polygon(0 0, 100% 100%, 0 72%);
+}
+:root[data-skin="manga"] .chat-bubble-mine::after {
+  right: -8px;
+  bottom: 8.5px;
+  width: 12px;
+  height: 9px;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 100%, 0 72%);
+}
+
+/* Page changes: a quick swipe, like turning to the next panel */
+:root[data-skin="manga"]
+  :is(.page-gym-from-right, .page-gym-from-left, .page-slide-from-right, .page-slide-from-left) {
+  animation-duration: 0.26s;
+  animation-timing-function: cubic-bezier(0.2, 1.4, 0.4, 1);
+}
