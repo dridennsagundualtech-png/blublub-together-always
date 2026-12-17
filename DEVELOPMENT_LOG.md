@@ -5,6 +5,33 @@
 
 ---
 
+## 2026-12-17 — Milestone 18: Manga typing effect (Claude)
+
+**Owner's report**: "you havent added the type animation". The Sakuga VFX gallery's prompt
+composer reacts to typing (カタカタ); it came with the library's v2, published after the
+version vendored in milestone 17.
+
+- `src/vendor/sakuga/core.js` updated to core v2 (commit `7528b25`, unchanged + the licence
+  line). v2 is a backwards-compatible superset (same `window.SakugaFX`, same effects, more
+  words: 38 brushed katakana including カタカタ). Re-checked: no network calls, no storage. The
+  lazy chunk grows from 31 KB to 228 KB (89 KB gzipped); it still loads only in Manga.
+- `src/lib/manga-fx.ts`: a capture-phase `input` listener on text boxes, text areas and
+  editable areas (not sliders, pickers, checkboxes; `[data-no-fx]` opts out). Each key gives
+  the box a small squash and flicks two pairs of lavender wedges off its end; カタカタ pops
+  above the start of the box at most every 0.75 s (below it when there is no room above).
+- Licence: the build drops comments, including the `/*!` notice (it was already dropped in
+  1.4). The notice now ships as text: `manga-fx.ts` creates the effects canvas up front with a
+  `data-credit` attribute holding it (the library reuses that canvas). The full licence stays in
+  `src/vendor/sakuga/LICENSE` and the APK's `assets/licenses/MIT-sakuga-vfx.txt`.
+- `offline-check.mjs`: the Manga check also requires the credit, plus a new check that typing
+  inks カタカタ on the effects canvas.
+
+**Verified (run here)**: `tsc` exit 0; `bun test` 40/40; eslint/prettier on changed files;
+`vite build` OK; `build:spa` OK; spa-smoke ALL PASSED; offline-check ALL PASSED (21 checks,
+including "typing pops カタカタ over the text box"); screenshots of typing in Chat (カタカタ over
+the box, wedges at its end) and of the send burst (ポン! in v2 lettering). **Not done**: no APK
+yet — the cloud machine was replaced and `blublub.keystore` (never in git) went with it.
+
 ## 2026-12-05 — Milestone 17: Manga style (Sakuga VFX) and drawn animated icons (Claude)
 
 **Owner's request**: "add manga theme that uses https://sakuga-vfx.vercel.app/gallery/, and if

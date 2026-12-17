@@ -10,6 +10,8 @@
  * - Switches and checkboxes: カチッ! with wedges and a glint when turned on, a puff when off.
  * - Tabs and the tab bar: speed lines.
  * - Every other button or link: three little wedges at its corner.
+ * - Typing in a text box or the chat: each key gives the box a little press and flicks wedges off
+ *   its end, and カタカタ pops above it (at most once every ¾ s), like Sakuga's prompt composer.
  *
  * Effects only decorate: what the tap does happens anyway. The library is downloaded with the
  * app but only started in this style, and it draws nothing when the phone asks for reduced motion.
@@ -34,7 +36,7 @@ type SakugaFX = {
   wob: (x: number, y: number, o?: Opts) => void;
   kira: (x: number, y: number, o?: Opts) => void;
   sfx: (
-    word: "don" | "pon" | "kachi" | "shu" | "zuza" | "gogo",
+    word: "don" | "pon" | "kachi" | "shu" | "zuza" | "gogo" | "katakata",
     x: number,
     y: number,
     o?: Opts,
@@ -49,6 +51,9 @@ declare global {
 }
 
 const INK = "#1d1a4a";
+/** The library's MIT notice. The build drops comments, so it ships as text on the effects layer. */
+const CREDIT =
+  "Sakuga VFX | MIT License | Copyright (c) 2026 Justin Finkelman | https://github.com/finktheartist/sakuga-vfx";
 const TARGETS =
   'button, a[href], [role="button"], [role="switch"], [role="tab"], [role="checkbox"], [role="radio"], input[type="checkbox"], input[type="radio"], summary';
 
@@ -59,6 +64,7 @@ function load(): Promise<SakugaFX | null> {
   loading ??= import("@/vendor/sakuga/core.js")
     .then(() => {
       fx = window.SakugaFX ?? null;
+      credit();
       paletteFromTheme();
       return fx;
     })
@@ -67,6 +73,17 @@ function load(): Promise<SakugaFX | null> {
       return null;
     });
   return loading;
+}
+
+/** Makes the effects layer up front (the library picks it up), carrying the licence notice. */
+function credit() {
+  let layer = document.querySelector("canvas.sakuga-fx");
+  if (!layer) {
+    layer = Object.assign(document.createElement("canvas"), { className: "sakuga-fx" });
+    layer.setAttribute("aria-hidden", "true");
+    document.body.append(layer);
+  }
+  layer.setAttribute("data-credit", CREDIT);
 }
 
 /** The effects take the couple's colours: their main colour for wedges, lavender for shading. */
@@ -267,6 +284,55 @@ function nudged(f: SakugaFX, el: HTMLElement) {
   });
 }
 
+/** Text boxes typing counts in (not sliders, colour pickers and the like). */
+const TYPED = new Set(["text", "search", "email", "url", "tel", "password", "number", ""]);
+
+function typedBox(e: Event): HTMLElement | null {
+  const el = e.target instanceof HTMLElement ? e.target : null;
+  if (!el || el.closest("[data-no-fx]")) return null;
+  if (el instanceof HTMLTextAreaElement) return el;
+  if (el instanceof HTMLInputElement) return TYPED.has(el.type) ? el : null;
+  return el.isContentEditable ? el : null;
+}
+
+let lastWord = 0;
+
+/** A key typed: the box gets pressed a little, wedges flick off its end, and now and then カタカタ. */
+function typed(f: SakugaFX, el: HTMLElement) {
+  const p = place(el);
+  if (!p.w || !p.h) return;
+  if (!reducedMotion() && typeof el.animate === "function") {
+    el.animate([{ transform: "scale(1.012, 0.94)" }, { transform: "none" }], {
+      duration: 180,
+      easing: "ease-out",
+    });
+  }
+  const end = p.x + p.w / 2 - Math.min(14, p.w * 0.1);
+  const lip = Math.min(p.h / 2, 22);
+  const col = f.P.shade;
+  f.ticks(end, p.y - lip, { dir: -0.65, n: 2, r: 5, len: 11, fan: 0.5, life: 0.24, col });
+  f.ticks(end, p.y + lip, { dir: 0.75, n: 2, r: 5, len: 11, fan: 0.5, life: 0.24, col });
+  const now = performance.now();
+  if (now - lastWord > 750) {
+    lastWord = now;
+    const size = 80;
+    // Over the start of the box, where the writing is, and inside the screen
+    const spot = wordSpot(
+      { ...p, x: Math.min(p.x, p.r.left + scrollX + 70) },
+      size,
+      Math.min(p.h / 2, 26) + 38,
+    );
+    f.sfx("katakata", spot.x, spot.y, { size, rot: -0.07, life: 0.5 });
+  }
+}
+
+function onInput(e: Event) {
+  const f = fx;
+  if (!f) return;
+  const box = typedBox(e);
+  if (box) typed(f, box);
+}
+
 function targetOf(e: Event): HTMLElement | null {
   const start = e.target instanceof Element ? e.target : null;
   const el = start?.closest<HTMLElement>(TARGETS) ?? null;
@@ -307,7 +373,9 @@ function start(): () => void {
   void load();
   document.addEventListener("pointerdown", onPointerDown, true);
   document.addEventListener("click", onClick, true);
+  document.addEventListener("input", onInput, true);
   return () => {
+    document.removeEventListener("input", onInput, true);
     document.removeEventListener("pointerdown", onPointerDown, true);
     document.removeEventListener("click", onClick, true);
   };

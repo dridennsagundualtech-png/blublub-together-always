@@ -173,12 +173,42 @@ const manga = await page.evaluate(async () => {
   );
   button?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
   await new Promise((r) => setTimeout(r, 150));
-  return { loaded: !!window.SakugaFX, canvas: !!document.querySelector("canvas.sakuga-fx") };
+  const layer = document.querySelector("canvas.sakuga-fx");
+  return {
+    loaded: !!window.SakugaFX,
+    canvas: !!layer,
+    credit: /MIT License.*Justin Finkelman/.test(layer?.getAttribute("data-credit") ?? ""),
+  };
 });
 check(
   "Manga style: its effects load from inside the app and draw on a tap",
-  manga.loaded && manga.canvas,
+  manga.loaded && manga.canvas && manga.credit,
   JSON.stringify(manga),
+);
+// Typing: カタカタ pops over the box. Wait for the tap's effects to end, then look for ink.
+const typing = await page.evaluate(async () => {
+  await new Promise((r) => setTimeout(r, 1800));
+  const box = document.createElement("input");
+  box.type = "text";
+  box.style.cssText = "position:fixed;left:20px;top:300px;width:300px;height:44px";
+  document.body.append(box);
+  box.focus();
+  box.value = "h";
+  box.dispatchEvent(new InputEvent("input", { bubbles: true, data: "h" }));
+  await new Promise((r) => setTimeout(r, 120));
+  const layer = document.querySelector("canvas.sakuga-fx");
+  const g = layer.getContext("2d");
+  const k = layer.width / innerWidth;
+  const px = g.getImageData(0, 200 * k, layer.width, 100 * k).data;
+  let inked = 0;
+  for (let i = 3; i < px.length; i += 4) if (px[i] > 200) inked += 1;
+  box.remove();
+  return inked;
+});
+check(
+  "Manga style: typing pops カタカタ over the text box",
+  typing > 400,
+  `${typing} inked pixels`,
 );
 
 const fontRequests = outside.filter((u) => /fonts\.(googleapis|gstatic)\.com/.test(u));
