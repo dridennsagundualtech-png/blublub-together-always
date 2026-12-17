@@ -29,8 +29,20 @@ version vendored in milestone 17.
 **Verified (run here)**: `tsc` exit 0; `bun test` 40/40; eslint/prettier on changed files;
 `vite build` OK; `build:spa` OK; spa-smoke ALL PASSED; offline-check ALL PASSED (21 checks,
 including "typing pops カタカタ over the text box"); screenshots of typing in Chat (カタカタ over
-the box, wedges at its end) and of the send burst (ポン! in v2 lettering). **Not done**: no APK
-yet — the cloud machine was replaced and `blublub.keystore` (never in git) went with it.
+the box, wedges at its end) and of the send burst (ポン! in v2 lettering).
+
+**APK 1.5 with a new key** (owner's choice: "Use a new key"). The cloud machine was replaced
+and the old `blublub.keystore` (never in git) went with it. A new one was made the same way
+(PKCS12, RSA 2048, alias `blublub`, passwords as in `build.gradle`, 100-year validity,
+`CN=BLUBLUB, O=BLUBLUB`; certificate SHA-256
+`45649fdb34bc2317f0a19223c032a62922d2dc3fae0b14ae1abc162950e82c3e`) and sent to the owner in
+the chat. Phones on 1.4 or older must uninstall before installing 1.5 (signs them out there;
+shared data stays). `versionCode 6` / `versionName "1.5"`. SDK installed with
+`install-android-sdk.sh`; `npm run phone:apk -- --max-workers=1 --init-script <Google Maven
+mirror>` BUILD SUCCESSFUL; `check-apk.sh`: APK CHECK PASSED (signed with the new key, app
+identical to `dist/` (720 files), all 579 pictures, 4 widgets). `BLUBLUB-1.5.apk` 50 MB,
+SHA-256 `d9b76e77637033b3a2c70df9834baa3faf82dd60cc9cbd908bfa9ba397ee8bcc`. Not tried on a
+real phone.
 
 ## 2026-12-05 — Milestone 17: Manga style (Sakuga VFX) and drawn animated icons (Claude)
 

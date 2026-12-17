@@ -34,7 +34,7 @@
 | 15 | Widgets redesigned + Feelings widget; mascots removed app-wide; `BLUBLUB-1.2.apk` | ✅ done |
 | 16 | All icons replaced by useAnimations animated icons; `BLUBLUB-1.3.apk` | ✅ done |
 | 17 | Manga style (Sakuga VFX effects) + 31 drawn animated icons; `BLUBLUB-1.4.apk` | ✅ done |
-| 18 | Manga typing effect (カタカタ), Sakuga VFX core v2 | ✅ done (APK waits for the key) |
+| 18 | Manga typing effect (カタカタ), Sakuga VFX core v2; `BLUBLUB-1.5.apk` (new key) | ✅ done |
 
 ## Owner's requests (2026-11-26)
 
@@ -44,10 +44,10 @@
 
 ## Current task
 
-None. Milestones 13–18 are merged into `main`; `BLUBLUB-1.4.apk` was handed over
-(2026-12-05). It installs over earlier versions (same key). Milestone 18 (typing effect) is
-in the web app; its APK (1.5) needs `blublub.keystore` from the owner, since the cloud
-machine that held it was replaced. The owner does not want the
+None. Milestones 13–18 are merged into `main`; `BLUBLUB-1.5.apk` was handed over
+(2026-12-17) with a **new** `blublub.keystore` (the old one was lost with a replaced cloud
+machine): 1.5 needs 1.4 uninstalled first; later versions install over 1.5 if built with the
+new key. The owner does not want the
 cat/seal/penguin mascots anywhere — don't bring them back.
 
 ## If work resumes — recommended order
@@ -106,7 +106,7 @@ cat/seal/penguin mascots anywhere — don't bring them back.
 - 2026-11-26 — Milestone 12 (Claude): APK built, checked and handed over; merged to `main`.
 - 2026-11-26 — Milestone 13 (Claude): phone app works offline.
 - 2026-12-17 — Milestone 18 (Claude): Manga typing effect (カタカタ) in `lib/manga-fx.ts`,
-  Sakuga VFX core updated to v2; merged to `main`.
+  Sakuga VFX core updated to v2; `BLUBLUB-1.5.apk` with a new key; merged to `main`.
 - 2026-12-05 — Milestone 17 (Claude): Manga style with Sakuga VFX effects (`skins.css`,
   `lib/manga-fx.ts`, `vendor/sakuga/`), drawn animated icons (`components/drawn-icons.tsx`,
   `icons.css`); `BLUBLUB-1.4.apk`; merged to `main`.

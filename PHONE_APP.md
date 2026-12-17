@@ -4,8 +4,10 @@
 
 ## Installing the app on a phone
 
-The latest version is **`BLUBLUB-1.4.apk`** (built 5 Dec 2026, sent in the chat: the new
-Manga style and more animated icons). Earlier: 1.3 (4 Dec 2026, animated icons), 1.2 (30 Nov
+The latest version is **`BLUBLUB-1.5.apk`** (built 17 Dec 2026, sent in the chat: the Manga
+typing effect). **1.5 is signed with a new key**: uninstall 1.4 (or older) first, then install
+1.5 and sign in again (see "Keep the key file" below). Earlier: 1.4 (5 Dec 2026, Manga style),
+1.3 (4 Dec 2026, animated icons), 1.2 (30 Nov
 2026), 1.1 (27 Nov 2026), 1.0.
 
 1. Get the file onto the phone (download it from the chat, Google Drive, email to yourself, a
@@ -17,8 +19,14 @@ Manga style and more animated icons). Earlier: 1.3 (4 Dec 2026, animated icons),
 4. Open BLUBLUB and sign in with the same email and password as on the website. Everything
    you share is the same as in the web app.
 
-Do the same on your partner's phone with the same file. Each version installs **over** the
-previous one (same key): you stay signed in and keep everything.
+Do the same on your partner's phone with the same file. From 1.5 on, each version installs
+**over** the previous one (same key): you stay signed in and keep everything.
+
+## What's new in 1.5
+
+- **Typing in the Manga style**: as you type in any text box, カタカタ pops above it, the box
+  gets a tiny press on each key and little wedges flick off its end.
+- ドン, ポン and カチッ use the effects library's newer brushed lettering.
 
 ## What's new in 1.4
 
@@ -87,8 +95,10 @@ previous one (same key): you stay signed in and keep everything.
 ## Keep the key file: `blublub.keystore`
 
 Android only installs a new version over the old app if both were **signed with the same
-key**. The key that signs BLUBLUB is a small file called **`blublub.keystore`** (it was sent in
-the chat with version 1.0).
+key**. The key that signs BLUBLUB is a small file called **`blublub.keystore`**. The current
+one was made and sent in the chat with version 1.5 (17 Dec 2026; certificate SHA-256
+`45649fdb…0e82c3e`). The first key (sent with 1.0) was replaced because the cloud machine that
+held a copy was reset, so 1.4 and older can't be updated to 1.5 in place.
 
 - **Keep it somewhere safe and private** (e.g. your own Google Drive). Don't post it publicly:
   whoever has it can make files that install as updates of your app.
