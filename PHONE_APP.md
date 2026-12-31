@@ -4,9 +4,10 @@
 
 ## Installing the app on a phone
 
-The latest version is **`BLUBLUB-1.5.apk`** (built 17 Dec 2026, sent in the chat: the Manga
-typing effect). **1.5 is signed with a new key**: uninstall 1.4 (or older) first, then install
-1.5 and sign in again (see "Keep the key file" below). Earlier: 1.4 (5 Dec 2026, Manga style),
+The latest version is **`BLUBLUB-1.6.apk`** (built 31 Dec 2026, sent in the chat: the new
+Modern style). It installs over 1.5 (same key). Coming from 1.4 or older: uninstall first, then
+install and sign in again (1.5 changed the key, see "Keep the key file" below). Earlier: 1.5
+(17 Dec 2026, Manga typing effect, new key), 1.4 (5 Dec 2026, Manga style),
 1.3 (4 Dec 2026, animated icons), 1.2 (30 Nov
 2026), 1.1 (27 Nov 2026), 1.0.
 
@@ -21,6 +22,16 @@ typing effect). **1.5 is signed with a new key**: uninstall 1.4 (or older) first
 
 Do the same on your partner's phone with the same file. From 1.5 on, each version installs
 **over** the previous one (same key): you stay signed in and keep everything.
+
+## What's new in 1.6
+
+- **New app style: Modern** (Appearance → App style; switch back any time). Calm warm paper,
+  white cards, a soft serif for headings and one strong colour: a deeper shade of your own
+  main colour, so buttons read clearly. Home gets its own layout: today's question written out,
+  both feelings in one line each with the cat stickers, what's next as a list and your latest
+  memories in a row. Chat stays the floating bubble. Widgets in Modern get serif numbers.
+- The thin coloured strip at the right edge of every screen (the closed side menu's shadow)
+  is gone.
 
 ## What's new in 1.5
 

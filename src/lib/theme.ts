@@ -71,6 +71,12 @@ export const SKINS = [
     blurb: "Inked panels, screentone and anime impact effects",
     premium: true,
   },
+  {
+    id: "modern",
+    name: "Modern",
+    blurb: "Calm paper, clean type and one strong colour",
+    premium: true,
+  },
 ] as const;
 export type SkinId = (typeof SKINS)[number]["id"];
 
@@ -288,6 +294,68 @@ function luminance(hex: string): number {
   );
 }
 
+/**
+ * A deep, slightly calmer shade of a colour that white text reads well on (contrast at least
+ * 5.5:1). The Modern style uses it as its one action colour, so the couple's colour keeps its hue.
+ */
+export function deepAccent(hex: string): string {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return "#9e3a5e";
+  const n = parseInt(m[1]!, 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => v / 255) as [
+    number,
+    number,
+    number,
+  ];
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const d = max - min;
+  let h = 0;
+  let s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  if (d !== 0) {
+    if (max === r) h = ((g - b) / d) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h *= 60;
+    if (h < 0) h += 360;
+  }
+  // Calm the loudest colours a little, and give near-greys a touch of colour to hold on to.
+  s = Math.min(0.6, Math.max(s, d === 0 ? 0 : 0.28));
+  const toHex = (L: number) => {
+    const c = (1 - Math.abs(2 * L - 1)) * s;
+    const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    const m0 = L - c / 2;
+    const [r1, g1, b1] =
+      h < 60
+        ? [c, x, 0]
+        : h < 120
+          ? [x, c, 0]
+          : h < 180
+            ? [0, c, x]
+            : h < 240
+              ? [0, x, c]
+              : h < 300
+                ? [x, 0, c]
+                : [c, 0, x];
+    return `#${[r1, g1, b1]
+      .map((v) =>
+        Math.round((v + m0) * 255)
+          .toString(16)
+          .padStart(2, "0"),
+      )
+      .join("")}`;
+  };
+  let L = Math.min(l, 0.5);
+  let out = toHex(L);
+  // 1.05 / (lum + 0.05) >= 5.5  ⇔  lum <= 0.141 (a little past the 4.5 minimum, for calm)
+  while (luminance(out) > 0.141 && L > 0.08) {
+    L -= 0.01;
+    out = toHex(L);
+  }
+  return out;
+}
+
 /** Dark or white text, whichever reads better on a surface painted with these colours. */
 export function readableOn(...colours: string[]): string {
   const average = colours.reduce((sum, c) => sum + luminance(c), 0) / Math.max(1, colours.length);
@@ -300,6 +368,7 @@ export function applyColors(map: ThemeMap, pathname?: string) {
   const root = document.documentElement;
   root.dataset["skin"] = map.skin ?? "classic";
   root.style.setProperty("--primary", map.main);
+  root.style.setProperty("--primary-deep", deepAccent(map.main));
   root.style.setProperty("--ring", map.main);
   root.style.setProperty("--sidebar-primary", map.main);
   root.style.setProperty("--chart-1", map.main);

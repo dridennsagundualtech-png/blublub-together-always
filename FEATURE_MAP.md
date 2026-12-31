@@ -118,6 +118,7 @@ No Supabase. No login needed to play.
 | Icons (animated, useAnimations; Lucide names) — import from here, not `lucide-react` | `components/icons.tsx` | everything |
 | Icons useAnimations lacks (cake, egg, flame, gamepad…), drawn + animated here | `components/drawn-icons.tsx`, `icons.css` | everything |
 | Manga style's tap and typing effects (Sakuga VFX v2, vendored MIT, loaded only in Manga) | `lib/manga-fx.ts`, `vendor/sakuga/` | everything (Manga) |
+| Modern style: Home's own layout (question text, feeling rows with the cat stickers, Up next list, memories row) | `components/ModernHome.tsx` (picked in `routes/_authenticated/index.tsx`), `lib/use-skin.ts`, Modern section of `skins.css` | Home (Modern) |
 | Game pieces / player markers (pixel heart, star, moon…) | `components/PixelToken.tsx` | games, Game corner |
 | Mascots — **retired** (owner's wish; kept only as types/data, never shown) | `components/Doodles.tsx`, `components/pixel-critters.ts` | — |
 | Pixel icons / reaction emoji | `components/pixel-art.tsx` | photos, chat |

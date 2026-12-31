@@ -64,7 +64,7 @@ It opens the built app at its front page and moves around inside it like the pho
 `ADMIN=1` makes the pretend user the owner, to check the "Member access" note.
 
 The offline check refuses every request except the app's own files and the pretend database,
-then visits 12 screens, opens all 579 hosted pictures, loads all 11 fonts and switches to the
+then visits 12 screens, opens all 579 hosted pictures, loads all 12 fonts and switches to the
 Manga style to check its effects load from inside the app (with the library's licence notice),
 draw on a tap, and pop カタカタ when typing (21 checks):
 

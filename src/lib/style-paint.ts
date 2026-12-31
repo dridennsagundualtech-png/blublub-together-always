@@ -23,6 +23,9 @@ const MOSS = "rgba(111, 154, 106, 0.45)";
 /** Manga ink (Sakuga VFX's deep indigo-black). */
 const INK: RGB = [29, 26, 74];
 const INK_HEX = "#1d1a4a";
+/** Modern's paper and warm ink. */
+const MD_PAPER = "#fbf7f2";
+const MD_INK: RGB = [42, 33, 38];
 
 /** The app style things are drawn in: which style, fonts, colours, critters and pictures. */
 export type Look = {
@@ -97,6 +100,15 @@ export function traits(look: Look): Traits {
       return { ...base, text: ICE, panel: true, panelText: ICE, glow: NEON_BLUE, page: ICE };
     case "manga":
       return { ...base, text: INK, panel: true, panelText: INK, photoOnStage: true, page: INK };
+    case "modern":
+      return {
+        ...base,
+        text: MD_INK,
+        panel: true,
+        panelText: MD_INK,
+        photoOnStage: true,
+        page: MD_INK,
+      };
     default:
       return base;
   }
@@ -629,6 +641,20 @@ export function paintStage(
       return night(ctx, w, h, t, u, page);
     case "manga":
       return mangaPage(ctx, w, h, t, u, page);
+    case "modern": {
+      // Warm paper with the faintest wash of the accent from one corner
+      ctx.fillStyle = MD_PAPER;
+      ctx.fillRect(0, 0, w, h);
+      if (!page) {
+        const x = w * (0.12 + 0.02 * Math.sin(t / 6000));
+        const g = ctx.createRadialGradient(x, 0, 0, x, 0, w * 0.9);
+        g.addColorStop(0, withAlpha(look.primary, 0.1));
+        g.addColorStop(1, withAlpha(look.primary, 0));
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      }
+      return;
+    }
     case "glass": {
       ctx.fillStyle = look.background;
       ctx.fillRect(0, 0, w, h);
@@ -770,6 +796,16 @@ export function paintPanel(
       ] as const) {
         rivet(ctx, rx, ry, 2.8 * u);
       }
+      break;
+    }
+    case "modern": {
+      // A white card lifted by a soft, warm shadow
+      ctx.shadowColor = "rgba(74, 40, 52, 0.18)";
+      ctx.shadowBlur = 28 * u;
+      ctx.shadowOffsetY = 10 * u;
+      roundRect(ctx, x, y, w, h, 18 * u);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
       break;
     }
     case "manga": {
@@ -917,7 +953,7 @@ export function paintPhoto(
       break;
     }
     default: {
-      // Classic, Pixel, Jelly and Glass: a rounded photo with a soft shadow (square in Pixel).
+      // Classic, Pixel, Jelly, Glass and Modern: a rounded photo with a soft shadow (square in Pixel).
       const r = look.pixel
         ? 0
         : look.skin === "jelly"
@@ -926,7 +962,11 @@ export function paintPhoto(
             ? 20 * u
             : 16 * u;
       ctx.shadowColor =
-        look.skin === "jelly" ? withAlpha(look.primary, 0.5) : "rgba(0, 0, 0, 0.25)";
+        look.skin === "jelly"
+          ? withAlpha(look.primary, 0.5)
+          : look.skin === "modern"
+            ? "rgba(74, 40, 52, 0.28)"
+            : "rgba(0, 0, 0, 0.25)";
       ctx.shadowBlur = (look.pixel ? 0 : 40) * u;
       ctx.shadowOffsetY = (look.pixel ? 0 : 18) * u;
       roundRect(ctx, x, y, w, h, r);
@@ -961,7 +1001,7 @@ export function paintPhoto(
     ctx.strokeStyle =
       look.skin === "cyberpunk"
         ? NEON_PURPLE
-        : look.skin === "manga"
+        : look.skin === "manga" || look.skin === "modern"
           ? look.primary
           : "rgba(255, 255, 255, 0.8)";
     ctx.lineWidth = 4 * u;

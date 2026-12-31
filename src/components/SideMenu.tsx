@@ -52,8 +52,9 @@ export function SideMenu({ open, onClose }: { open: boolean; onClose: () => void
           // A swipe back to the right closes it.
           if (s && e.clientX - s.x > 60 && Math.abs(e.clientY - s.y) < 80) onClose();
         }}
-        className={`absolute inset-y-0 right-0 flex w-[min(84vw,340px)] flex-col bg-background shadow-float transition-transform duration-300 ease-out motion-reduce:transition-none ${
-          open ? "translate-x-0" : "translate-x-full"
+        className={`absolute inset-y-0 right-0 flex w-[min(84vw,340px)] flex-col bg-background transition-transform duration-300 ease-out motion-reduce:transition-none ${
+          // The shadow only while open: closed, it peeked in as a coloured strip at the screen edge
+          open ? "translate-x-0 shadow-float" : "translate-x-full"
         }`}
       >
         <div className="flex items-center justify-between px-5 pb-2 pt-[max(1rem,env(safe-area-inset-top))]">

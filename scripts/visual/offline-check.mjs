@@ -120,7 +120,7 @@ check(
   unopened.slice(0, 3).join(" | "),
 );
 
-// Fonts: each of the app's 11 font families is available without Google.
+// Fonts: each of the app's 12 font families is available without Google.
 const families = [
   "Baloo 2",
   "Nunito",
@@ -133,6 +133,7 @@ const families = [
   "Lora",
   "Fraunces",
   "Bangers",
+  "Figtree",
 ];
 const fonts = await page.evaluate(async (list) => {
   // The browser's download log holds only so many entries and the picture check filled it.
@@ -154,7 +155,7 @@ const fonts = await page.evaluate(async (list) => {
   };
 }, families);
 check(
-  "all 11 fonts load from inside the app",
+  "all 12 fonts load from inside the app",
   // (Fonts already shown on earlier screens don't download again, so the count can be below 11.)
   fonts.missing.length === 0 && fonts.local === fonts.total,
   fonts.missing.length

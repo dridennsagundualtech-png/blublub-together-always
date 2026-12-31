@@ -12,6 +12,7 @@ final class WidgetTheme {
 
     static final String[] SKINS = {
         "classic", "pixel", "jelly", "glass", "scrapbook", "cyberpunk", "steampunk", "nature", "manga",
+        "modern",
     };
 
     final String skin;

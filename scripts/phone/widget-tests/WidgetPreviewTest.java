@@ -56,6 +56,9 @@ public class WidgetPreviewTest {
             .put("accent", "#FFC59CFF").put("sky", "#FF6EE8FF").put("border", "#4D6EE8FF");
         if (skin.equals("manga")) t.put("background", "#FFFFFFFF").put("ink", "#FF1D1A4A").put("muted", "#FF55517C")
             .put("border", "#FF6A6788");
+        if (skin.equals("modern")) t.put("background", "#FFFBF7F2").put("ink", "#FF2A2126").put("muted", "#FF6F5F66")
+            .put("primary", "#FFBC2F62").put("onPrimary", "#FFFFFFFF").put("soft", "#FFF3ECE5").put("border", "#FFE8DDD4")
+            .put("radius", 18);
         return t;
     }
 
@@ -93,7 +96,7 @@ public class WidgetPreviewTest {
     public void drawEveryWidget() throws Exception {
         Context c = RuntimeEnvironment.getApplication();
         File dir = new File(System.getProperty("user.dir"), "build/widget-previews");
-        String[] skins = {"classic", "peach", "pixel", "jelly", "glass", "scrapbook", "cyberpunk", "steampunk", "nature", "manga"};
+        String[] skins = {"classic", "peach", "pixel", "jelly", "glass", "scrapbook", "cyberpunk", "steampunk", "nature", "manga", "modern"};
         // Sizes: a Xiaomi-like grid (as in the owner's screenshot) and a smaller, stock-like one.
         int[][] small = {{172, 190}, {140, 140}};
         int[][] wide = {{352, 190}, {300, 130}};

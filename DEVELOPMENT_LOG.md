@@ -5,6 +5,52 @@
 
 ---
 
+## 2026-12-31 — Milestone 19: Modern app style (Claude)
+
+**Owner's request**: after seeing a redesign concept (made with the UI/UX, Impeccable and
+redesign guidelines): "Not replace but something in settings where it says 'modern style ui'
+or something, also i want to remain the chat to be a bubble, and the pictures of feelings, i
+hate emojis so i need the cats reaction to stay the rest is up to you", and "I want it to be a
+toggleable style so i can go back to the style it has right now".
+
+**What it is**: a new app style, Appearance → App style → **Modern** (premium like the other
+styles). Switching back to Classic (or any style) restores that look; nothing about the other
+styles changed.
+- Colours: warm paper background (#fbf7f2), white cards with a soft warm shadow, warm ink
+  text. One action colour: `deepAccent()` in `lib/theme.ts` turns the couple's main colour into
+  a deep, slightly calmer shade with contrast ≥ 5.5:1 against white (default pink → #bc2f62),
+  written as `--primary-deep` on every theme change (and by `__root.tsx` before first paint).
+  Modern sets `--primary` / `--color-primary` etc. to it **on body** (the root's own
+  `--primary` is written inline by `applyColors`). Every coloured tile becomes quiet paper, so
+  colour marks only what can be pressed or what is selected.
+- Type: Fraunces (headings, one weight: no faux bold) and Figtree (text), both from Google
+  Fonts (OFL), bundled for the phone by `fetch-fonts.mjs` (12 families now).
+- Home has its own layout (`components/ModernHome.tsx`, chosen with `useSkin()` from
+  `lib/use-skin.ts`): greeting with days together and the anniversary countdown in one line;
+  today's question with its actual text, the partner's status and one action; both feelings as
+  one-line rows **with the cat stickers**; "Up next" (the next three plans, then to-dos and the
+  bucket list) as a list; the latest three memories as a swipeable row; the two shortcuts. The
+  question text comes from the shared question bank (cached an hour) and the three photo links
+  from one batched request, both only while Modern is on.
+- Chat keeps its floating bubble (restyled in the accent); messages are clean bubbles.
+- Tab bar: paper with a hairline, no pill; labels larger (11px) and "Cal" written "Calendar".
+- The Calendar screen paints with fixed colours rather than the theme's; Modern maps those
+  colours onto its own (CSS attribute selectors). Classic keeps them as they were.
+- Look Back (slides, video, book) draws Modern's paper, white cards and soft-shadowed photos;
+  widgets use the serif numbers and the deep accent; notifications follow the accent.
+- Fixed for every style: the closed side menu's shadow peeked in as a coloured strip at the
+  right edge of every screen; the shadow is now only on while the menu is open.
+
+**Not done (asked the owner)**: the app's own text still has 74 emojis in 24 files (e.g.
+"All square 💗", colour names in Appearance); removing them would change every style.
+
+**Verified (run here)**: `tsc` exit 0; `bun test` 40/40; eslint/prettier on changed files;
+`vite build` OK; `build:spa` OK; offline-check ALL PASSED (all 12 fonts inside the app); widget
+tests BUILD SUCCESSFUL, Modern widget pictures looked at; screenshots of 13 screens in Modern
+with sample data (Home, Calendar, Chat, Care, Play, Nest, Cool-down, Daily question, To-dos,
+Appearance, Memories, Budget, Profile) and 4 in Classic (unchanged apart from the side-menu
+strip being gone). Look Back in Modern was type-checked, not watched.
+
 ## 2026-12-17 — Milestone 18: Manga typing effect (Claude)
 
 **Owner's report**: "you havent added the type animation". The Sakuga VFX gallery's prompt

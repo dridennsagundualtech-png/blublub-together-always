@@ -4,10 +4,12 @@ import { Home, CalendarDays, HeartPulse, Egg, Gamepad2 } from "@/components/icon
 import { playChirp } from "@/hooks/use-sound";
 import { cn } from "@/lib/utils";
 import { MAIN_TAB_ROUTES, TAB_DIR_KEY } from "@/hooks/useSwipeTabs";
+import { useSkin } from "@/lib/use-skin";
 
 const ITEMS = [
   { to: "/", label: "Home", icon: Home },
-  { to: "/calendar", label: "Cal", icon: CalendarDays },
+  // Modern writes the name in full, in larger letters
+  { to: "/calendar", label: "Cal", full: "Calendar", icon: CalendarDays },
   { to: "/wellbeing", label: "Care", icon: HeartPulse },
   { to: "/games", label: "Play", icon: Gamepad2 },
   { to: "/nest", label: "Nest", icon: Egg },
@@ -35,6 +37,7 @@ export function BottomNav({ badges }: { badges?: Partial<Record<string, boolean>
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   // -1 on screens that aren't a tab (like the full chat): no tab is highlighted.
   const activeIdx = useMemo(() => tabIndexForPath(pathname), [pathname]);
+  const modern = useSkin() === "modern";
 
   const count = ITEMS.length;
   const pillWidth = 100 / count;
@@ -55,7 +58,7 @@ export function BottomNav({ badges }: { badges?: Partial<Record<string, boolean>
         />
 
         <ul className="relative z-[1] flex items-center justify-between">
-          {ITEMS.map(({ to, label, icon: Icon }, i) => (
+          {ITEMS.map(({ to, label, icon: Icon, ...item }, i) => (
             <li key={to} className="flex-1">
               <Link
                 to={to}
@@ -90,11 +93,12 @@ export function BottomNav({ badges }: { badges?: Partial<Record<string, boolean>
                     </span>
                     <span
                       className={cn(
-                        "text-[9px] leading-none transition-all duration-300",
+                        modern ? "text-[11px]" : "text-[9px]",
+                        "leading-none transition-all duration-300",
                         isActive ? "font-bold" : "font-medium",
                       )}
                     >
-                      {label}
+                      {modern && "full" in item ? item.full : label}
                     </span>
                   </>
                 )}

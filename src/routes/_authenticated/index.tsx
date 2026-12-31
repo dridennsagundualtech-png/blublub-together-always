@@ -22,6 +22,8 @@ import {
   useProfile,
 } from "@/lib/session";
 import { useDerivedDates } from "@/lib/calendar-sources";
+import { ModernHome, type UpNext } from "@/components/ModernHome";
+import { useSkin } from "@/lib/use-skin";
 
 export const Route = createFileRoute("/_authenticated/")({
   head: () => ({
@@ -72,9 +74,14 @@ function HomePage() {
   });
 
   const theirFeel = feelings?.find((c) => c.created_by !== user?.id && c.shared);
+  const myFeel = feelings?.find((c) => c.created_by === user?.id);
+  const skin = useSkin();
 
   const anniversary =
-    members?.map((m) => m.anniversary_date).filter(Boolean).sort()[0] ??
+    members
+      ?.map((m) => m.anniversary_date)
+      .filter(Boolean)
+      .sort()[0] ??
     profile?.anniversary_date ??
     null;
   const days = daysTogether(anniversary);
@@ -178,6 +185,55 @@ function HomePage() {
   const bucketTotal = lists?.bucket.length ?? 0;
   const anniversaryPct =
     untilAnniversary === null ? 0 : Math.round(((365 - untilAnniversary) / 365) * 100);
+
+  if (skin === "modern") {
+    const me = members?.find((m) => m.id === user?.id);
+    const nameOf = (id: string) =>
+      id === user?.id ? "You" : (members?.find((m) => m.id === id)?.display_name ?? undefined);
+    const upNext: UpNext[] = [
+      ...(upcoming ?? []).map((e): UpNext => ({
+        key: `e-${e.id}`,
+        date: e.event_date,
+        time: e.event_time,
+        title: e.title,
+        who: nameOf(e.created_by) ? `Added by ${nameOf(e.created_by)}` : undefined,
+      })),
+      ...(derived ?? [])
+        .filter((d) => d.kind !== "cycle" && d.date >= today)
+        .map((d): UpNext => ({ key: `d-${d.id}`, date: d.date, title: d.title })),
+    ]
+      .sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? "").localeCompare(b.time ?? ""))
+      .slice(0, 3);
+    return (
+      <AppLayout title="BLUBLUB" subtitle={partner ? `With ${partner.display_name}` : "Your space"}>
+        <ModernHome
+          coupleId={coupleId}
+          today={today}
+          greeting={greetingForHour()}
+          name={name}
+          partnerName={partner?.display_name ?? "Your partner"}
+          hasPartner={!!partner}
+          days={days}
+          untilAnniversary={untilAnniversary}
+          occasion={{
+            anniversary: anniversary,
+            myBirthday: me?.birthday ?? null,
+            partnerBirthday: partner?.birthday ?? null,
+          }}
+          iAnswered={iAnswered}
+          partnerAnswered={partnerAnswered}
+          questionBadge={!!badges?.question}
+          theirFeel={theirFeel ?? null}
+          myFeel={myFeel ?? null}
+          upNext={upNext}
+          todoDone={todoDone}
+          todoTotal={todoTotal}
+          bucketDone={bucketDone}
+          bucketTotal={bucketTotal}
+        />
+      </AppLayout>
+    );
+  }
 
   return (
     <AppLayout title="BLUBLUB" subtitle={partner ? `With ${partner.display_name}` : "Your space"}>

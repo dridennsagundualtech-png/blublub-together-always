@@ -1124,7 +1124,9 @@
 
 /* Pop-ups and sheets are panels too */
 :root[data-skin="manga"] [role="dialog"]:not(aside, .fixed.inset-0) {
-  box-shadow: 0 0 0 3px var(--mg-ink), 6px 7px 0 3px var(--mg-shade);
+  box-shadow:
+    0 0 0 3px var(--mg-ink),
+    6px 7px 0 3px var(--mg-shade);
 }
 
 /* Tab bar, header and the side menu: an ink rule (a border, so a menu slid off the screen
@@ -1140,7 +1142,9 @@
   background-color: #fff;
 }
 :root[data-skin="manga"] .nav-liquid-pill {
-  box-shadow: 0 0 0 2px var(--mg-ink), 2px 3px 0 2px var(--mg-ink);
+  box-shadow:
+    0 0 0 2px var(--mg-ink),
+    2px 3px 0 2px var(--mg-ink);
 }
 :root[data-skin="manga"] header.sticky {
   box-shadow: 0 3px 0 0 var(--mg-ink);
@@ -1203,4 +1207,208 @@
   :is(.page-gym-from-right, .page-gym-from-left, .page-slide-from-right, .page-slide-from-left) {
   animation-duration: 0.26s;
   animation-timing-function: cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+/* ===================== Modern =====================
+ * Calm and clean: warm paper, white cards with a soft shadow, dark warm ink, a soft serif
+ * (Fraunces) for headings and a clear sans (Figtree) for everything else. One action colour:
+ * a deep shade of the couple's main colour (--primary-deep, lib/theme.ts deepAccent), so white
+ * text reads on it and the couple's hue stays. Every coloured tile becomes quiet paper, so that
+ * colour only marks what can be pressed or what is selected. Home also lays itself out
+ * differently in this style (components/ModernHome.tsx). */
+:root[data-skin="modern"] {
+  --md-paper: #fbf7f2;
+  --md-sunk: #f3ece5;
+  --md-ink: #2a2126;
+  --md-line: #e8ddd4;
+  --md-accent: var(--primary-deep, #bc2f62);
+  --md-accent-soft: color-mix(in oklab, var(--md-accent) 10%, white);
+  --background: var(--md-paper);
+  --foreground: var(--md-ink);
+  --card: #ffffff;
+  --card-foreground: var(--md-ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--md-ink);
+  --muted: var(--md-sunk);
+  --muted-foreground: #6f5f66;
+  --secondary: var(--md-sunk);
+  --secondary-foreground: var(--md-ink);
+  --accent-foreground: var(--md-ink);
+  --cream: var(--md-sunk);
+  --border: var(--md-line);
+  --input: #d9cdc4;
+  --panel-foreground: var(--md-ink);
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Figtree", system-ui, sans-serif;
+  --card-radius: 1.15rem;
+  --panel-radius: 1.4rem;
+  /* One light source from above: a tight contact shadow plus a soft, warm-tinted spread */
+  --shadow-soft: 0 1px 2px rgb(74 40 52 / 0.06), 0 8px 24px -12px rgb(74 40 52 / 0.22);
+  --shadow-float: 0 2px 4px rgb(74 40 52 / 0.06), 0 16px 36px -14px rgb(74 40 52 / 0.3);
+  --shadow-tile: none;
+  --page-wash: none;
+  accent-color: var(--md-accent);
+  scrollbar-color: #d4c7be transparent;
+}
+/* The couple's colour, deepened, for everything that uses the main colour. Set on body because
+   the root's own --primary is the couple's colour itself (lib/theme.ts writes it inline). */
+:root[data-skin="modern"] body {
+  --primary: var(--md-accent);
+  --color-primary: var(--md-accent);
+  --primary-foreground: #ffffff;
+  --color-primary-foreground: #ffffff;
+  --primary-ink: var(--md-accent);
+  --ring: var(--md-accent);
+  --color-ring: var(--md-accent);
+  caret-color: var(--md-accent);
+}
+:root[data-skin="modern"] ::selection {
+  background: color-mix(in oklab, var(--md-accent) 22%, white);
+  color: var(--md-ink);
+}
+
+/* Type: serif headings at one steady weight (no faux bold), balanced lines */
+:root[data-skin="modern"] :is(h1, h2, h3, .font-display) {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+:root[data-skin="modern"] .section-label {
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+/* Bars: paper with a hairline, no frosted blur */
+:root[data-skin="modern"] header.sticky {
+  background-color: color-mix(in oklab, var(--md-paper) 94%, transparent);
+  backdrop-filter: none;
+  box-shadow: 0 1px 0 var(--md-line);
+}
+:root[data-skin="modern"] nav.fixed {
+  background-color: color-mix(in oklab, var(--md-paper) 96%, transparent);
+  backdrop-filter: none;
+  border-top-color: var(--md-line);
+}
+:root[data-skin="modern"] .nav-liquid-pill {
+  display: none;
+}
+:root[data-skin="modern"] nav.fixed a {
+  font-weight: 600;
+}
+
+/* Surfaces: white cards lift, quiet things sit in the paper */
+:root[data-skin="modern"] :is(.surface-quiet, .stat-gradient) {
+  background-color: var(--md-sunk);
+  background-image: none;
+  box-shadow: none;
+}
+:root[data-skin="modern"] .hero-gradient {
+  background-image: none;
+}
+:root[data-skin="modern"] :is(.tile-lilac, .tile-peach, .tile-sky, .tile-cream, .tile-icy) {
+  background-color: var(--md-sunk);
+}
+:root[data-skin="modern"] .tile-pink {
+  background-color: var(--md-accent-soft);
+}
+:root[data-skin="modern"] .panel-dark {
+  background-image: none;
+  background-color: var(--md-sunk);
+  box-shadow: none;
+}
+:root[data-skin="modern"] .featured-gradient {
+  background-image: none;
+  background-color: var(--md-accent);
+  box-shadow: 0 10px 24px -14px color-mix(in oklab, var(--md-accent) 70%, transparent);
+}
+:root[data-skin="modern"] :is(.chip, .streak-chip) {
+  background: var(--md-accent-soft);
+  color: var(--md-accent);
+  border-color: transparent;
+}
+:root[data-skin="modern"] .list-row {
+  border-bottom-color: var(--md-line);
+}
+
+/* Main buttons: the accent with a coloured shadow; quiet presses */
+:root[data-skin="modern"] :is(button, a)[class~="bg-primary"] {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 6px 14px -7px color-mix(in oklab, var(--md-accent) 75%, transparent);
+}
+:root[data-skin="modern"] .press:active {
+  transform: scale(0.98);
+  filter: none;
+}
+
+/* Fields: white, a clear edge, the accent when focused */
+:root[data-skin="modern"]
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
+    textarea,
+    select
+  ) {
+  background-color: #ffffff;
+}
+:root[data-skin="modern"] :is(input, textarea, select):focus-visible {
+  outline: 2px solid var(--md-accent);
+  outline-offset: 1px;
+}
+
+/* Chat: the floating bubble stays, in the accent; messages as clean bubbles */
+:root[data-skin="modern"] .chat-head button {
+  border-color: var(--md-paper);
+}
+:root[data-skin="modern"] div.chat-bubble-theirs {
+  background-color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 1px 2px rgb(74 40 52 / 0.08);
+}
+:root[data-skin="modern"] div.chat-bubble-mine {
+  box-shadow: none;
+}
+
+/* The Calendar screen paints with fixed colours (not the theme's); Modern maps them onto its own */
+:root[data-skin="modern"] [class~="bg-[#F86B8F]"] {
+  background-color: var(--md-accent);
+}
+:root[data-skin="modern"] [class*="from-[#F86B8F]"] {
+  background-image: none;
+  background-color: var(--md-accent);
+}
+:root[data-skin="modern"] :is([class~="bg-[#F6F1FB]"], [class~="bg-[#E0D7FF]"]) {
+  background-color: var(--md-accent-soft);
+}
+:root[data-skin="modern"]
+  :is(
+    [class~="bg-[#F2F2F2]"],
+    [class~="bg-[#F8F8FA]"],
+    [class~="bg-[#FFC97E]"],
+    [class~="bg-[#AFDBC5]"]
+  ) {
+  background-color: var(--md-sunk);
+}
+/* Coloured reminder cards become white cards with dark text */
+:root[data-skin="modern"] :is([class~="bg-[#8E97FD]"], [class~="bg-[#B8A9F5]"]) {
+  background-color: #ffffff;
+  color: var(--md-ink);
+  box-shadow: var(--shadow-soft);
+}
+:root[data-skin="modern"]
+  :is([class~="bg-[#8E97FD]"], [class~="bg-[#B8A9F5]"])
+  [class~="bg-white/20"] {
+  background-color: var(--md-accent-soft);
+  color: var(--md-accent);
+}
+:root[data-skin="modern"] :is([class~="text-[#3F414E]"], [class~="text-[#2b2233]"]) {
+  color: var(--md-ink);
+}
+:root[data-skin="modern"] [class~="text-[#A1A4B2]"] {
+  color: var(--muted-foreground);
+}
+:root[data-skin="modern"] [class~="text-[#8E97FD]"] {
+  color: var(--md-accent);
 }

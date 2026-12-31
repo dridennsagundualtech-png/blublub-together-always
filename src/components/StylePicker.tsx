@@ -18,7 +18,7 @@ function Sample({ id }: { id: SkinId }) {
       y={y}
       fontFamily={font}
       fontSize={size}
-      fontWeight={font === "Bangers" ? 400 : 700}
+      fontWeight={font === "Bangers" ? 400 : font === "Fraunces" || font === "Figtree" ? 600 : 700}
       fill={fill}
       textAnchor="middle"
     >
@@ -239,6 +239,16 @@ function Sample({ id }: { id: SkinId }) {
           strokeWidth="2"
         />
         {text("Bangers", 97, 35.5, "GO!", 10, "#1d1a4a")}
+      </>
+    ),
+    modern: (
+      <>
+        <rect x="0" y="0" width="132" height="64" fill="#fbf7f2" />
+        <rect x="14" y="17" width="56" height="36" rx="9" fill="#4a2834" opacity="0.07" />
+        <rect x="14" y="14" width="56" height="36" rx="9" fill="#ffffff" />
+        {text("Fraunces", 42, 37, "Aa", 14, "#2a2126")}
+        <rect x="78" y="22" width="40" height="20" rx="7" style={{ fill: "var(--primary-deep)" }} />
+        {text("Figtree", 98, 35.5, "Go", 10, "#ffffff")}
       </>
     ),
   };
