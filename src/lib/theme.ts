@@ -139,7 +139,11 @@ export const THEME_SCREENS: { id: string; label: string; match: string[] }[] = [
   { id: "home", label: "Home", match: ["/"] },
   { id: "chat", label: "Chat", match: ["/chat"] },
   { id: "calendar", label: "Calendar", match: ["/calendar"] },
-  { id: "nest", label: "Our Nest", match: ["/nest", "/diary", "/todos", "/bucket", "/budget"] },
+  {
+    id: "nest",
+    label: "Our Nest",
+    match: ["/nest", "/diary", "/todos", "/bucket", "/budget", "/letters"],
+  },
   { id: "games", label: "Games", match: ["/games", "/spicy"] },
   {
     id: "wellbeing",

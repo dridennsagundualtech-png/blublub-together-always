@@ -24,6 +24,7 @@ import { Route as AuthenticatedCommitmentsRouteImport } from './routes/_authenti
 import { Route as AuthenticatedCooldownRouteImport } from './routes/_authenticated/cooldown'
 import { Route as AuthenticatedDiaryRouteImport } from './routes/_authenticated/diary'
 import { Route as AuthenticatedFoodRouteImport } from './routes/_authenticated/food'
+import { Route as AuthenticatedLettersRouteImport } from './routes/_authenticated/letters'
 import { Route as AuthenticatedMapRouteImport } from './routes/_authenticated/map'
 import { Route as AuthenticatedMemoryBookRouteImport } from './routes/_authenticated/memory-book'
 import { Route as AuthenticatedMoreRouteImport } from './routes/_authenticated/more'
@@ -113,6 +114,11 @@ const AuthenticatedDiaryRoute = AuthenticatedDiaryRouteImport.update({
 const AuthenticatedFoodRoute = AuthenticatedFoodRouteImport.update({
   id: '/food',
   path: '/food',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedLettersRoute = AuthenticatedLettersRouteImport.update({
+  id: '/letters',
+  path: '/letters',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedMapRoute = AuthenticatedMapRouteImport.update({
@@ -208,6 +214,7 @@ export interface FileRoutesByFullPath {
   '/cooldown': typeof AuthenticatedCooldownRoute
   '/diary': typeof AuthenticatedDiaryRoute
   '/food': typeof AuthenticatedFoodRoute
+  '/letters': typeof AuthenticatedLettersRoute
   '/map': typeof AuthenticatedMapRoute
   '/memory-book': typeof AuthenticatedMemoryBookRoute
   '/more': typeof AuthenticatedMoreRoute
@@ -238,6 +245,7 @@ export interface FileRoutesByTo {
   '/cooldown': typeof AuthenticatedCooldownRoute
   '/diary': typeof AuthenticatedDiaryRoute
   '/food': typeof AuthenticatedFoodRoute
+  '/letters': typeof AuthenticatedLettersRoute
   '/map': typeof AuthenticatedMapRoute
   '/memory-book': typeof AuthenticatedMemoryBookRoute
   '/more': typeof AuthenticatedMoreRoute
@@ -271,6 +279,7 @@ export interface FileRoutesById {
   '/_authenticated/cooldown': typeof AuthenticatedCooldownRoute
   '/_authenticated/diary': typeof AuthenticatedDiaryRoute
   '/_authenticated/food': typeof AuthenticatedFoodRoute
+  '/_authenticated/letters': typeof AuthenticatedLettersRoute
   '/_authenticated/map': typeof AuthenticatedMapRoute
   '/_authenticated/memory-book': typeof AuthenticatedMemoryBookRoute
   '/_authenticated/more': typeof AuthenticatedMoreRoute
@@ -305,6 +314,7 @@ export interface FileRouteTypes {
     | '/cooldown'
     | '/diary'
     | '/food'
+    | '/letters'
     | '/map'
     | '/memory-book'
     | '/more'
@@ -335,6 +345,7 @@ export interface FileRouteTypes {
     | '/cooldown'
     | '/diary'
     | '/food'
+    | '/letters'
     | '/map'
     | '/memory-book'
     | '/more'
@@ -367,6 +378,7 @@ export interface FileRouteTypes {
     | '/_authenticated/cooldown'
     | '/_authenticated/diary'
     | '/_authenticated/food'
+    | '/_authenticated/letters'
     | '/_authenticated/map'
     | '/_authenticated/memory-book'
     | '/_authenticated/more'
@@ -498,6 +510,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFoodRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/letters': {
+      id: '/_authenticated/letters'
+      path: '/letters'
+      fullPath: '/letters'
+      preLoaderRoute: typeof AuthenticatedLettersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/map': {
       id: '/_authenticated/map'
       path: '/map'
@@ -618,6 +637,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCooldownRoute: typeof AuthenticatedCooldownRoute
   AuthenticatedDiaryRoute: typeof AuthenticatedDiaryRoute
   AuthenticatedFoodRoute: typeof AuthenticatedFoodRoute
+  AuthenticatedLettersRoute: typeof AuthenticatedLettersRoute
   AuthenticatedMapRoute: typeof AuthenticatedMapRoute
   AuthenticatedMemoryBookRoute: typeof AuthenticatedMemoryBookRoute
   AuthenticatedMoreRoute: typeof AuthenticatedMoreRoute
@@ -648,6 +668,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCooldownRoute: AuthenticatedCooldownRoute,
   AuthenticatedDiaryRoute: AuthenticatedDiaryRoute,
   AuthenticatedFoodRoute: AuthenticatedFoodRoute,
+  AuthenticatedLettersRoute: AuthenticatedLettersRoute,
   AuthenticatedMapRoute: AuthenticatedMapRoute,
   AuthenticatedMemoryBookRoute: AuthenticatedMemoryBookRoute,
   AuthenticatedMoreRoute: AuthenticatedMoreRoute,
@@ -677,3 +698,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

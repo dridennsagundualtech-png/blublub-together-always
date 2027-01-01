@@ -139,6 +139,10 @@
   55% { transform: translateY(0.8px) rotate(0); }
   70% { transform: translateY(-0.8px); }
 }
+@keyframes dx-flap {
+  40% { transform: scaleY(-0.55); }
+  75% { transform: scaleY(1.08); }
+}
 @keyframes dx-print {
   30% { transform: translateY(-3px); }
   60% { transform: translateY(1px); }
@@ -266,6 +270,9 @@
 
 .dx-pin .dx-a { transform-origin: 50% 100%; }
 .dx-play.dx-pin .dx-a { animation: dx-pin 0.75s ease-in-out; }
+
+.dx-mail .dx-a { transform-origin: 50% 0; }
+.dx-play.dx-mail .dx-a { animation: dx-flap 0.7s ease-in-out; }
 
 .dx-play.dx-receipt .dx-a { animation: dx-print 0.7s ease-in-out; }
 .dx-play.dx-receipt .dx-b { animation: dx-flip 0.6s ease-in-out 0.1s; }

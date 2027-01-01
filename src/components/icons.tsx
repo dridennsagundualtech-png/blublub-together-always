@@ -200,6 +200,7 @@ export {
   ImagePlus,
   Images,
   ListChecks,
+  Mail,
   MapPinOff,
   MessageCircleHeart,
   MessageCircleQuestionMark,

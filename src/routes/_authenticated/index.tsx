@@ -26,6 +26,7 @@ import { ModernHome, type UpNext } from "@/components/ModernHome";
 import { useSkin } from "@/lib/use-skin";
 import { OnThisDay } from "@/components/OnThisDay";
 import { TapRow } from "@/components/TapRow";
+import { LetterReady } from "@/components/LetterReady";
 
 export const Route = createFileRoute("/_authenticated/")({
   head: () => ({
@@ -252,6 +253,8 @@ function HomePage() {
 
       {/* Phone app: a friendly ask to turn notifications on */}
       <NotificationPrompt />
+
+      <LetterReady className="mb-4" />
 
       {/* Hero: the one thing to do today */}
       <Link

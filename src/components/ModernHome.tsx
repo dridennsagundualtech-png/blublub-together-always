@@ -28,6 +28,7 @@ import { questionFor, useQuestionBank, type OccasionCtx } from "@/lib/daily-ques
 import { signedUrls } from "@/lib/signed-urls";
 import { OnThisDay } from "@/components/OnThisDay";
 import { TapRow } from "@/components/TapRow";
+import { LetterReady } from "@/components/LetterReady";
 
 export type UpNext = {
   key: string;
@@ -134,6 +135,8 @@ export function ModernHome(p: ModernHomeProps) {
       </div>
 
       <NotificationPrompt />
+
+      <LetterReady className="mt-5" />
 
       {/* Today's question: the question itself, and one clear action */}
       <Link
@@ -328,7 +331,7 @@ function Section({
         {link ? (
           <Link
             to={link.to}
-            search={link.search}
+            {...(link.search ? { search: link.search as never } : {})}
             className="press -mr-2 px-2 py-2 text-sm font-semibold text-primary"
           >
             {link.label}
