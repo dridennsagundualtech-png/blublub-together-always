@@ -1,4 +1,12 @@
-import { BookHeart, HelpCircle, Images, Mail, Palette, UserCog } from "@/components/icons";
+import {
+  BookHeart,
+  CalendarHeart,
+  HelpCircle,
+  Images,
+  Mail,
+  Palette,
+  UserCog,
+} from "@/components/icons";
 import { useSoundSetting } from "@/hooks/use-sound";
 
 /** Everything that lives under More: shown in the side bar and on the More page. */
@@ -11,6 +19,7 @@ export const MORE_LINKS = [
     badge: "question",
     tint: "tile-lilac",
   },
+  { to: "/dates", label: "Date nights", icon: CalendarHeart, tint: "tile-peach" },
   { to: "/letters", label: "Letters", icon: Mail, tint: "tile-pink" },
   { to: "/memory-book", label: "Memory Book", icon: BookHeart, tint: "tile-pink" },
   { to: "/appearance", label: "Appearance", icon: Palette, tint: "tile-peach" },

@@ -57,9 +57,21 @@ function parseFilters(url) {
   const out = {};
   for (const [k, v] of url.searchParams) {
     if (v.startsWith("eq.")) out[k] = v.slice(3);
+    // "in.(a,b,c)": one of these values (quotes around values are dropped)
+    else if (v.startsWith("in.(") && v.endsWith(")"))
+      out[k] = v
+        .slice(4, -1)
+        .split(",")
+        .map((x) => x.replace(/^"|"$/g, ""));
   }
   return out;
 }
+
+/** Whether a row matches the parsed filters (equal to a value, or one of a list). */
+const matches = (row, f) =>
+  Object.entries(f).every(([k, v]) =>
+    Array.isArray(v) ? v.includes(String(row[k])) : String(row[k]) === v,
+  );
 
 export async function mockSupabase(context, db, who) {
   await context.route(`${SB}/**`, async (route) => {
@@ -90,9 +102,7 @@ export async function mockSupabase(context, db, who) {
       const table = p.slice("/rest/v1/".length);
       const f = parseFilters(url);
       if (table === "profiles") {
-        const rows = db.profiles.filter((r) =>
-          Object.entries(f).every(([k, v]) => String(r[k]) === v),
-        );
+        const rows = db.profiles.filter((r) => matches(r, f));
         return json(wantsObject ? (rows[0] ?? null) : rows);
       }
       if (table === "couples") {
@@ -139,7 +149,7 @@ export async function mockSupabase(context, db, who) {
       // ordering, paging, and the real API's cap of 1000 rows per request.
       const seeded = db.tables?.[table];
       if (seeded && method === "GET") {
-        let rows = seeded.filter((r) => Object.entries(f).every(([k, v]) => String(r[k]) === v));
+        let rows = seeded.filter((r) => matches(r, f));
         const order = (url.searchParams.get("order") || "").split(",").filter(Boolean);
         rows = [...rows].sort((a, b) => {
           for (const part of order) {

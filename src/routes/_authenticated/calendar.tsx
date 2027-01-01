@@ -5,32 +5,33 @@ import { toast } from "sonner";
 import {
   CalendarHeart,
   CalendarPlus,
-  Check,
   ChevronLeft,
   ChevronRight,
-  Lock,
   Plus,
   Trash2,
 } from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { AppLayout } from "@/components/AppLayout";
-import {
-  Card,
-  Field,
-  PrimaryButton,
-  SectionTitle,
-  Sheet,
-  TextArea,
-  TextInput,
-} from "@/components/ui-kit";
+import { Card, Field, PrimaryButton, SectionTitle, Sheet, TextInput } from "@/components/ui-kit";
 import { todayISO, useMarkSeen } from "@/lib/badges";
 import { useAuthUser, useCoupleId, useProfile } from "@/lib/session";
 import { DERIVED_META, useDerivedDates } from "@/lib/calendar-sources";
+import { DateNightPlanner } from "@/components/DateNightPlanner";
 
 const WEEKDAYS_SHORT = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"] as const;
 const MONTH_NAMES = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ] as const;
 
 function isoOf(year: number, month: number, day: number) {
@@ -265,13 +266,23 @@ function CalendarPage() {
       ) : (
         <div className="grad-box mb-5 rounded-[1.5rem] bg-[#F8F8FA] p-3">
           <div className="mb-2 flex items-center justify-between">
-            <button type="button" aria-label="Previous month" onClick={() => shiftMonth(-1)} className="press rounded-full p-2">
+            <button
+              type="button"
+              aria-label="Previous month"
+              onClick={() => shiftMonth(-1)}
+              className="press rounded-full p-2"
+            >
               <ChevronLeft className="size-4 text-[#A1A4B2]" />
             </button>
             <p className="font-display text-sm font-bold text-[#3F414E]">
               {MONTH_NAMES[view.month]} {view.year}
             </p>
-            <button type="button" aria-label="Next month" onClick={() => shiftMonth(1)} className="press rounded-full p-2">
+            <button
+              type="button"
+              aria-label="Next month"
+              onClick={() => shiftMonth(1)}
+              className="press rounded-full p-2"
+            >
               <ChevronRight className="size-4 text-[#A1A4B2]" />
             </button>
           </div>
@@ -494,207 +505,5 @@ function ChoiceRow({
         <span className="block text-xs text-[#A1A4B2]">{subtitle}</span>
       </span>
     </button>
-  );
-}
-
-/** The old Date Night Planner — now only reachable from the calendar add flow. */
-export function DateNightPlanner({ defaultDate }: { defaultDate?: string }) {
-  const coupleId = useCoupleId();
-  const { data: user } = useAuthUser();
-  const qc = useQueryClient();
-  const [title, setTitle] = useState("");
-  const [notes, setNotes] = useState("");
-  const [plannedFor, setPlannedFor] = useState(defaultDate ?? "");
-  const [intimate, setIntimate] = useState(false);
-
-  const { data: ideas } = useQuery({
-    queryKey: ["date-ideas", coupleId],
-    enabled: !!coupleId,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("date_ideas")
-        .select("*")
-        .eq("couple_id", coupleId!)
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      return data;
-    },
-  });
-
-  const add = useMutation({
-    mutationFn: async () => {
-      const { error } = await supabase.from("date_ideas").insert({
-        couple_id: coupleId!,
-        created_by: user!.id,
-        title: title.trim(),
-        notes: notes.trim() || null,
-        planned_for: plannedFor || null,
-        is_private_note: intimate,
-      });
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      setTitle("");
-      setNotes("");
-      void qc.invalidateQueries({ queryKey: ["date-ideas"] });
-      void qc.invalidateQueries({ queryKey: ["derived-dates"] });
-      toast.success("Date idea saved");
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
-
-  const toggleDone = useMutation({
-    mutationFn: async (d: { id: string; done: boolean }) => {
-      const { error } = await supabase.from("date_ideas").update({ done: !d.done }).eq("id", d.id);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ["date-ideas"] });
-      void qc.invalidateQueries({ queryKey: ["derived-dates"] });
-    },
-  });
-
-  const remove = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from("date_ideas").delete().eq("id", id);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ["date-ideas"] });
-      void qc.invalidateQueries({ queryKey: ["derived-dates"] });
-    },
-  });
-
-  const list = ideas ?? [];
-  const planned = list.filter((d) => d.planned_for && !d.done && !d.is_private_note);
-  const wishlist = list.filter((d) => !d.planned_for && !d.done && !d.is_private_note);
-  const privateNotes = list.filter((d) => d.is_private_note);
-
-  return (
-    <div className="space-y-3 pb-4">
-      <Field label="Idea">
-        <TextInput
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          maxLength={140}
-          placeholder="Picnic + sunset walk"
-        />
-      </Field>
-      <Field label="Notes">
-        <TextArea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} />
-      </Field>
-      <Field label="Planned for (optional)">
-        <TextInput type="date" value={plannedFor} onChange={(e) => setPlannedFor(e.target.value)} />
-      </Field>
-      <label className="flex items-center gap-2 text-sm font-semibold">
-        <input
-          type="checkbox"
-          checked={intimate}
-          onChange={(e) => setIntimate(e.target.checked)}
-          className="size-4 accent-primary"
-        />
-        Save under private intimacy notes
-      </label>
-      <PrimaryButton disabled={!title.trim() || add.isPending} onClick={() => add.mutate()}>
-        Add date idea
-      </PrimaryButton>
-
-      <IdeaList
-        title="Planned nights"
-        items={planned}
-        onToggle={toggleDone.mutate}
-        onRemove={remove.mutate}
-      />
-      <IdeaList
-        title="Idea wishlist"
-        items={wishlist}
-        onToggle={toggleDone.mutate}
-        onRemove={remove.mutate}
-      />
-
-      <p className="mt-4 inline-flex items-center gap-2 text-sm font-extrabold">
-        <Lock className="size-4" /> Private notes
-      </p>
-      {privateNotes.length === 0 ? (
-        <p className="text-xs text-muted-foreground">
-          Just for the two of you — planning, moods, things you&apos;d like to try together.
-        </p>
-      ) : (
-        <ul className="space-y-2">
-          {privateNotes.map((d) => (
-            <li key={d.id} className="card-soft p-4">
-              <div className="flex items-start justify-between gap-2">
-                <p className="text-sm font-bold">{d.title}</p>
-                <button
-                  aria-label="Delete note"
-                  onClick={() => remove.mutate(d.id)}
-                  className="press rounded-full p-1 text-muted-foreground"
-                >
-                  <Trash2 className="size-4" />
-                </button>
-              </div>
-              {d.notes ? <p className="mt-1 whitespace-pre-wrap text-sm">{d.notes}</p> : null}
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
-
-type Idea = {
-  id: string;
-  title: string;
-  notes: string | null;
-  planned_for: string | null;
-  done: boolean;
-};
-
-function IdeaList({
-  title,
-  items,
-  onToggle,
-  onRemove,
-}: {
-  title: string;
-  items: Idea[];
-  onToggle: (d: { id: string; done: boolean }) => void;
-  onRemove: (id: string) => void;
-}) {
-  return (
-    <>
-      <p className="mt-4 text-sm font-extrabold">{title}</p>
-      {items.length === 0 ? (
-        <p className="text-xs text-muted-foreground">Nothing here yet.</p>
-      ) : (
-        <ul className="space-y-2">
-          {items.map((d) => (
-            <li key={d.id} className="card-soft flex items-start gap-3 p-4">
-              <button
-                aria-label="Mark done"
-                onClick={() => onToggle({ id: d.id, done: d.done })}
-                className="press mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border-2 border-border"
-              >
-                <Check className="size-4 opacity-30" />
-              </button>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold">{d.title}</p>
-                {d.planned_for ? (
-                  <p className="text-xs text-muted-foreground">{d.planned_for}</p>
-                ) : null}
-                {d.notes ? <p className="mt-1 whitespace-pre-wrap text-sm">{d.notes}</p> : null}
-              </div>
-              <button
-                aria-label="Delete idea"
-                onClick={() => onRemove(d.id)}
-                className="press rounded-full p-1 text-muted-foreground"
-              >
-                <Trash2 className="size-4" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
   );
 }

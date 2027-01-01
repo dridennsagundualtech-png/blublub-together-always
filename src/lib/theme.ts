@@ -138,7 +138,7 @@ export const PRESETS_STORAGE_KEY = "blublub-theme-presets-v1";
 export const THEME_SCREENS: { id: string; label: string; match: string[] }[] = [
   { id: "home", label: "Home", match: ["/"] },
   { id: "chat", label: "Chat", match: ["/chat"] },
-  { id: "calendar", label: "Calendar", match: ["/calendar"] },
+  { id: "calendar", label: "Calendar", match: ["/calendar", "/dates"] },
   {
     id: "nest",
     label: "Our Nest",

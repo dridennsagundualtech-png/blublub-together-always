@@ -1,13 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Droplets,
-  HeartHandshake,
-  LayoutGrid,
-  MapPin,
-  Target,
-} from "@/components/icons";
+import { Droplets, HeartHandshake, LayoutGrid, MapPin, Target } from "@/components/icons";
 import { AppLayout } from "@/components/AppLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthUser, useCoupleId, usePartner, useProfile } from "@/lib/session";
@@ -15,6 +9,7 @@ import { useLocations, timeAgo } from "@/lib/location";
 import { todayISO } from "@/lib/badges";
 import { FEELING_BY_KEY, decodeFeeling } from "@/lib/feelings";
 import { cn } from "@/lib/utils";
+import { WeeklyCheckin } from "@/components/WeeklyCheckin";
 
 export const Route = createFileRoute("/_authenticated/wellbeing")({
   head: () => ({
@@ -201,6 +196,8 @@ function WellbeingPage() {
           </Link>
         </div>
       </div>
+
+      <WeeklyCheckin className="mt-6" />
 
       {/* Care tools panel — uses theme panel-dark + featured-gradient */}
       <div className="panel-dark relative mt-6 px-4 pb-5 pt-6">
