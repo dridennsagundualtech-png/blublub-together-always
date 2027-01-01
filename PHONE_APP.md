@@ -4,9 +4,10 @@
 
 ## Installing the app on a phone
 
-The latest version is **`BLUBLUB-1.8.apk`** (built 1 Jan 2027, sent in the chat: letters,
-taps, date nights, check-ins, app lock, download everything and more). It installs over 1.5,
-1.6 and 1.7 (same key). Earlier: 1.7 (1 Jan 2027, better feed), 1.6 (31 Dec 2026, Modern
+The latest version is **`BLUBLUB-1.9.apk`** (built 1 Jan 2027, sent in the chat: message
+alerts while the app is closed, without Firebase). It installs over 1.5 to 1.8 (same key).
+Earlier: 1.8 (1 Jan 2027, letters, taps, date nights, check-ins, app lock, download
+everything), 1.7 (1 Jan 2027, better feed), 1.6 (31 Dec 2026, Modern
 style). Coming from 1.4 or older: uninstall first, then
 install and sign in again (1.5 changed the key, see "Keep the key file" below). Earlier: 1.5
 (17 Dec 2026, Manga typing effect, new key), 1.4 (5 Dec 2026, Manga style),
@@ -25,6 +26,11 @@ install and sign in again (1.5 changed the key, see "Keep the key file" below). 
 Do the same on your partner's phone with the same file. From 1.5 on, each version installs
 **over** the previous one (same key): you stay signed in and keep everything.
 
+## What's new in 1.9
+
+- **Message alerts while BLUBLUB is closed**, without Firebase: your partner's messages, taps
+  and letters, checked about every 15 minutes (see "Message alerts while BLUBLUB is closed").
+
 ## What's new in 1.8
 
 - **Letters** (side menu): write a letter sealed until a date, or "open when you miss me"
@@ -41,8 +47,8 @@ Do the same on your partner's phone with the same file. From 1.5 on, each versio
 - **Download everything** (Profile): one zip with all photos and words, saved to
   Downloads/BLUBLUB.
 - **No more emojis** in the app's own text (reactions stay); diary moods are cat stickers.
-- **Message alerts while BLUBLUB is closed**: built in, switched on once Firebase is set up
-  (see "Turning on message alerts" below).
+- Message alerts while closed: prepared for Firebase (replaced in 1.9 by the Supabase-only
+  version).
 
 ## What's new in 1.7
 
@@ -210,24 +216,22 @@ out: it checks the version, the signature, that the app inside is the tested bui
 picture is inside, that nothing loads from Google Fonts or code servers, the 5 widgets and the
 no leftover mascot pictures.
 
-## Turning on message alerts (Firebase, free)
+## Message alerts while BLUBLUB is closed
 
-Everything is built; it needs your own free Firebase project, which only you can create.
+Built without Firebase (the owner's choice): about every 15 minutes, Android lets BLUBLUB ask
+Supabase whether your partner sent an unread message, a tap or a letter, and shows an alert that
+opens the right screen. So alerts arrive **up to 15 minutes late, sometimes later** when the
+phone is asleep or in battery saving; while BLUBLUB is open you see things straight away as
+before. It uses a handful of tiny requests (about 100 a day per phone).
 
-1. Go to console.firebase.google.com, sign in with your Google account, **Add project**
-   (name it BLUBLUB; Google Analytics can be off).
-2. In the project: **Add app → Android**, package name **`com.blublub.app`**, then **Download
-   google-services.json**. Send that file in the chat (it's the app's address book for
-   Firebase, not a password); it goes in `android/app/` and the next APK can receive alerts.
-3. In Firebase: **Project settings → Service accounts → Generate new private key**. This file
-   *is* a secret: don't send it in the chat. Open your Supabase project → **Edge Functions →
-   Secrets** (or Project settings → Edge Functions), add a secret named
-   **`FCM_SERVICE_ACCOUNT`** and paste the whole file's contents as its value.
-4. Install the new APK on both phones and open BLUBLUB once: each phone registers itself, and
-   from then on messages, taps and letters arrive as alerts even when the app is closed.
+- It follows "Messages" in the notification settings; turning that off stops the checks.
+- Each phone has its own random alert key, which only lets it ask about new messages for the
+  person signed in; signing out forgets the phone.
+- Some phones (Xiaomi, Huawei, Oppo…) stop background work for apps they don't know: if alerts
+  never come, set BLUBLUB's battery setting to "No restrictions" / allow autostart.
 
-Privacy: the alert's words (the message preview) pass through Google's notification service,
-as with other messaging apps.
+(An instant version through Firebase was built first and is still possible: the `push` Edge
+Function and its tables are in Supabase, unused. It would need a Firebase project.)
 
 ## Good to know
 

@@ -25,7 +25,7 @@
 | Thinking-of-you taps (Home, chat, widget) | `/`, `/chat` | `lib/taps.ts`, `components/TapRow.tsx` | `messages` (body starts with `[tap:key]`) | yes |
 | App lock (PIN, fingerprint) | Profile | `lib/app-lock.ts`, `components/LockScreen.tsx`, `components/AppLockSettings.tsx`, `lib/biometric.ts` (phone: `spa/biometric.ts`) | on the device only | yes |
 | Download everything (zip) | Profile | `lib/export-all.ts`, `lib/zip.ts`, `components/DownloadEverything.tsx`, `lib/save-file.ts` (phone: `spa/save-file.ts`) | reads everything | yes |
-| Message alerts while closed (push) | phone | `android/.../BlublubMessagingService.java`, `spa/phone.ts` (registers), `supabase/functions/push/` | `device_tokens`, `push_log`, triggers on `messages`, `letters` | yes |
+| Message alerts while closed (checks ~every 15 min, no Firebase) | phone | `android/.../AlertCheckService.java`, `spa/alerts.ts` (web stub `lib/alerts.ts`), started from `spa/phone.ts` | `alert_devices`, `pending_alerts()` (the unused Firebase path: `device_tokens`, `push_log`, `supabase/functions/push/`) | yes |
 | Memory Book (PDF) | `/memory-book` | `routes/_authenticated/memory-book.tsx`, `lib/memory-book.ts`, `lib/style-paint.ts` | `photos` | yes |
 | Look Back video | from Memories | `components/LookBack.tsx`, `lib/lookback-*.ts` | several | yes |
 | Daily questions (answers reveal when both replied; the Archive keeps every answer forever) | `/questions` | `routes/_authenticated/questions.tsx` | `questions`, `question_answers` | yes |

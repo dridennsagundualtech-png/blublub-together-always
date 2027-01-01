@@ -5,6 +5,34 @@
 
 ---
 
+## 2027-01-01 — Milestone 22: message alerts without Firebase (Claude)
+
+**Owner**: "why is firebase needed is supabase not enough?" → told that only Google's service
+can wake a closed app instantly; a Supabase-only version must poll (Android allows every ~15
+min) → "build the supabase only version". (The database step was first declined on the
+permission card, then "Apply it".)
+
+- Database (migration 20270101150000, applied): `alert_devices` (SHA-256 of each phone's random
+  key → person; no policies), `register_alert_device(key)` (signed in; keeps 5 phones per
+  person), `unregister_alert_device(key)`, `pending_alerts(key, since)` (anon: the partner's
+  unread messages and the person's new letters since then, at most 2 days old, 20 rows:
+  sender name, preview with tap markers removed, route). Rolled-back SQL test: registered, raw
+  key not stored, 1 alert ("Miss you", read and own messages left out), wrong key 0, nothing
+  newer 0, keys table refused to anon, forgotten on sign-out.
+- Phone: `AlertCheckService` (JobScheduler, periodic 15 min, any network, survives restarts,
+  no new library): skips while BLUBLUB is on screen, otherwise one notification per sender
+  ("3 new messages · …") and one per letter, opening Chat or Letters; remembers where it got to.
+  `spa/alerts.ts` (web: `lib/alerts.ts`, no-op) makes the key, registers it once a day and
+  starts the checks; stops them and forgets the phone when signed out or when "Messages" alerts
+  are off (Profile and the lock screen's sign-out call it first).
+- Removed from the app: Firebase messaging (dependency, `BlublubMessagingService`,
+  `pushToken`). The Firebase-ready server parts (device_tokens, push_log, triggers, the push
+  Edge Function) stay, unused: the triggers fire only for registered Firebase phones, and none
+  register now.
+
+**Verified (run here)**: `tsc`, eslint/prettier, Android compile + widget tests, build, APK
+check. **Not tried on a real phone** (timing depends on the phone's battery rules).
+
 ## 2027-01-01 — Milestone 21: nine additions (Claude)
 
 **Owner's request**: "please do all those suggestions" (message alerts, thinking-of-you taps,

@@ -10,8 +10,10 @@ export interface BlublubNativePlugin {
   openNotificationSettings(): Promise<void>;
   /** Saves what the home-screen widgets show (JSON, see src/lib/widget-data.ts) and redraws them. */
   updateWidgets(options: { data: string }): Promise<void>;
-  /** This phone's address for message alerts (null while Firebase isn't set up in this build). */
-  pushToken(): Promise<{ token: string | null }>;
+  /** Starts the background check for partner messages and letters (about every 15 minutes). */
+  alertsStart(options: { url: string; anonKey: string; key: string }): Promise<void>;
+  /** Stops it and forgets the alert key. */
+  alertsStop(): Promise<void>;
   /** Whether this phone can unlock with a fingerprint or face (set up and allowed). */
   biometricAvailable(): Promise<{ available: boolean }>;
   /** Asks for a fingerprint or face; ok is false when cancelled or not recognised. */

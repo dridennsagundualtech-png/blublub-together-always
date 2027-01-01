@@ -25,14 +25,11 @@
 
         </activity>
 
-        <!-- Message alerts while the app is closed (Firebase; inactive without google-services.json). -->
+        <!-- Message alerts while the app is closed: a check with Supabase about every 15 minutes. -->
         <service
-            android:name=".BlublubMessagingService"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="com.google.firebase.MESSAGING_EVENT" />
-            </intent-filter>
-        </service>
+            android:name=".AlertCheckService"
+            android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
         <!-- Home-screen widgets (java/com/blublub/app/widgets/), in the app's current colours. -->
         <receiver
             android:name=".widgets.TogetherWidget"

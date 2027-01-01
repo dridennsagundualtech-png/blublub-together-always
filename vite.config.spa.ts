@@ -82,6 +82,11 @@ export default defineConfig({
         find: /^@\/lib\/phone$/,
         replacement: path.resolve(process.cwd(), "src/spa/phone.ts"),
       },
+      // Message alerts while the app is closed (src/spa/alerts.ts).
+      {
+        find: /^@\/lib\/alerts$/,
+        replacement: path.resolve(process.cwd(), "src/spa/alerts.ts"),
+      },
       // The app lock's fingerprint / face unlock (src/spa/biometric.ts).
       {
         find: /^@\/lib\/biometric$/,

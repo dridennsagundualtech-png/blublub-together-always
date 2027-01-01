@@ -8,6 +8,7 @@ import { Lock } from "@/components/icons";
 import { removeLock, tryPin, unlockNow, useAppLock } from "@/lib/app-lock";
 import { supabase } from "@/integrations/supabase/client";
 import { forgetAllSignedUrls } from "@/lib/signed-urls";
+import { stopAlerts } from "@/lib/alerts";
 import { biometricAvailable, biometricUnlock } from "@/lib/biometric";
 import { cn } from "@/lib/utils";
 
@@ -122,11 +123,14 @@ export function LockScreen({ reason }: { reason: "app" | "private" }) {
             )
           )
             return;
-          void supabase.auth.signOut().finally(() => {
-            forgetAllSignedUrls();
-            removeLock();
-            window.location.assign("/");
-          });
+          void stopAlerts()
+            .catch(() => undefined)
+            .then(() => supabase.auth.signOut())
+            .finally(() => {
+              forgetAllSignedUrls();
+              removeLock();
+              window.location.assign("/");
+            });
         }}
         className="press min-h-10 px-3 text-xs font-semibold text-muted-foreground underline"
       >

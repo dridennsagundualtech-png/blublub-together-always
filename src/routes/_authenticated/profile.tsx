@@ -25,6 +25,7 @@ import { forgetAllSignedUrls, forgetSignedUrl, signedUrl } from "@/lib/signed-ur
 import { useAuthUser, useCouple, usePartner, useProfile, useRefreshSession } from "@/lib/session";
 import { DownloadEverything } from "@/components/DownloadEverything";
 import { removeLock } from "@/lib/app-lock";
+import { stopAlerts } from "@/lib/alerts";
 import { AppLockSettings } from "@/components/AppLockSettings";
 
 export const Route = createFileRoute("/_authenticated/profile")({
@@ -144,6 +145,7 @@ function ProfilePage() {
   });
 
   async function signOut() {
+    await stopAlerts(); // while still signed in, so this phone is forgotten too
     await supabase.auth.signOut();
     forgetAllSignedUrls();
     removeLock();

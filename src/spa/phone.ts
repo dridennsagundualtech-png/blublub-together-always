@@ -41,7 +41,7 @@ import {
   type WidgetTheme,
 } from "@/lib/widget-data";
 import { BlublubNative } from "@/spa/native";
-import { extra } from "@/lib/extra-db";
+import { startAlerts, stopAlerts } from "@/lib/alerts";
 
 const MINUTE = 60_000;
 /** Plans, bills and questions fetched here are reused this long before asking again. */
@@ -64,27 +64,17 @@ export function PhoneSync(): null {
   const { permission } = useNotificationPermission();
   const theme = useThemeSnapshot();
 
-  // Message alerts while the app is closed: tell the database this phone's address (once a day,
-  // or when it or the person signed in changes). Nothing happens until Firebase is set up.
+  // Message alerts while the app is closed: a check with Supabase about every 15 minutes
+  // (src/spa/alerts.ts). Off when message notifications are turned off or nobody is signed in.
   useEffect(() => {
-    if (!signedIn || !user?.id || !coupleId) return;
-    let stop = false;
-    void BlublubNative.pushToken()
-      .then(async ({ token }) => {
-        if (!token || stop) return;
-        const stamp = `${user.id}:${token}:${today}`;
-        if (localStorage.getItem("blublub:push-registered") === stamp) return;
-        const { error } = await extra.rpc("register_device", {
-          _token: token,
-          _platform: "android",
-        });
-        if (!error) localStorage.setItem("blublub:push-registered", stamp);
-      })
-      .catch(() => undefined);
-    return () => {
-      stop = true;
-    };
-  }, [signedIn, user?.id, coupleId, today]);
+    if (signedIn === null) return;
+    if (!signedIn || !settings.messages) {
+      void stopAlerts().catch(() => undefined);
+      return;
+    }
+    if (!user?.id || !coupleId) return;
+    void startAlerts(user.id, today).catch(() => undefined);
+  }, [signedIn, user?.id, coupleId, today, settings.messages]);
 
   // Notifications follow the app style in use (accent colour, picture set). Set before planning.
   useEffect(() => {

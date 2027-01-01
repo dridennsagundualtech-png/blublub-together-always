@@ -37,7 +37,8 @@
 | 18 | Manga typing effect (カタカタ), Sakuga VFX core v2; `BLUBLUB-1.5.apk` (new key) | ✅ done |
 | 19 | Modern app style (calm paper, serif headings, one deep accent, own Home layout); `BLUBLUB-1.6.apk` | ✅ done |
 | 20 | Memories feed: who posted, Recently added order, New marker, ⋯ menu, folded comments, batched loading; `BLUBLUB-1.7.apk` | ✅ done |
-| 21 | On this day, thinking-of-you taps (+ widget), letters, date nights, weekly check-in, app lock, download everything, no emojis, message alerts (waiting for Firebase); `BLUBLUB-1.8.apk` | ✅ done (alerts need the owner's Firebase) |
+| 21 | On this day, thinking-of-you taps (+ widget), letters, date nights, weekly check-in, app lock, download everything, no emojis; `BLUBLUB-1.8.apk` | ✅ done |
+| 22 | Message alerts while closed, Supabase only (checks about every 15 min); `BLUBLUB-1.9.apk` | ✅ done |
 
 ## Owner's requests (2026-11-26)
 
@@ -47,9 +48,8 @@
 
 ## Current task
 
-Waiting on the owner: **Firebase for message alerts** (PHONE_APP.md, "Turning on message
-alerts"): the google-services.json for android/app and the FCM_SERVICE_ACCOUNT secret in
-Supabase. Everything else of milestone 21 is merged into `main`; `BLUBLUB-1.8.apk` was handed
+None. Milestones 13–22 are merged into `main`; `BLUBLUB-1.9.apk` was handed over
+(2027-01-01). `BLUBLUB-1.8.apk` was handed
 over (2027-01-01). `BLUBLUB-1.7.apk` was handed over
 (2027-01-01). `BLUBLUB-1.6.apk` was handed over
 (2026-12-31). `BLUBLUB-1.5.apk` was handed over
@@ -113,6 +113,8 @@ cat/seal/penguin mascots anywhere — don't bring them back.
 - 2026-11-11 — Milestone 11 (Claude): wild picker on the slot machine; merged to `main`.
 - 2026-11-26 — Milestone 12 (Claude): APK built, checked and handed over; merged to `main`.
 - 2026-11-26 — Milestone 13 (Claude): phone app works offline.
+- 2027-01-01 — Milestone 22 (Claude): message alerts without Firebase (`AlertCheckService`,
+  `pending_alerts`); `BLUBLUB-1.9.apk`; merged to `main`.
 - 2027-01-01 — Milestone 21 (Claude): nine additions (see DEVELOPMENT_LOG); new tables and the
   push Edge Function applied through the Supabase connector; `BLUBLUB-1.8.apk`; merged to `main`.
 - 2027-01-01 — Milestone 20 (Claude): Memories feed improvements (`routes/_authenticated/photos.tsx`);
