@@ -10,6 +10,10 @@ export interface BlublubNativePlugin {
   openNotificationSettings(): Promise<void>;
   /** Saves what the home-screen widgets show (JSON, see src/lib/widget-data.ts) and redraws them. */
   updateWidgets(options: { data: string }): Promise<void>;
+  /** Whether this phone can unlock with a fingerprint or face (set up and allowed). */
+  biometricAvailable(): Promise<{ available: boolean }>;
+  /** Asks for a fingerprint or face; ok is false when cancelled or not recognised. */
+  biometricAuth(options: { title: string }): Promise<{ ok: boolean }>;
   /** Starts saving a file to Downloads/BLUBLUB; the content follows in pieces (saveChunk). */
   saveStart(options: { name: string; mime: string }): Promise<{ id: string }>;
   saveChunk(options: { id: string; base64: string }): Promise<void>;

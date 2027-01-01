@@ -82,6 +82,11 @@ export default defineConfig({
         find: /^@\/lib\/phone$/,
         replacement: path.resolve(process.cwd(), "src/spa/phone.ts"),
       },
+      // The app lock's fingerprint / face unlock (src/spa/biometric.ts).
+      {
+        find: /^@\/lib\/biometric$/,
+        replacement: path.resolve(process.cwd(), "src/spa/biometric.ts"),
+      },
       // "Download everything" saves into the phone's Downloads folder (src/spa/save-file.ts).
       {
         find: /^@\/lib\/save-file$/,

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { createFileRoute, Outlet, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useRouter, useRouterState } from "@tanstack/react-router";
 import { BottomNav } from "@/components/BottomNav";
 import { ChatHead } from "@/components/ChatHead";
 import { SideMenu } from "@/components/SideMenu";
@@ -10,6 +10,8 @@ import { useLocationPublisher } from "@/lib/location";
 import { PhoneSync } from "@/lib/phone";
 import { SideMenuContext } from "@/lib/side-menu";
 import { useTapFromLink } from "@/lib/taps";
+import { needsUnlock, useAppLock } from "@/lib/app-lock";
+import { LockScreen } from "@/components/LockScreen";
 
 /**
  * The app is browsable signed out — signing in happens inside Profile & Settings.
@@ -32,6 +34,7 @@ function SignedInLayout() {
       <SideMenu open={menuOpen} onClose={closeMenu} />
       {/* Phone app only: planned reminders, home-screen widgets, opening tapped notifications. */}
       <PhoneSync />
+      <AppLockGate />
     </SideMenuContext.Provider>
   );
 }
@@ -81,4 +84,12 @@ function Shell() {
       />
     </div>
   );
+}
+
+/** Covers the screen with the PIN pad while the app lock asks for it (lib/app-lock.ts). */
+function AppLockGate() {
+  const lock = useAppLock();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  if (!needsUnlock(lock, pathname)) return null;
+  return <LockScreen reason={lock.settings.mode === "app" ? "app" : "private"} />;
 }

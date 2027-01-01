@@ -1,6 +1,10 @@
 package com.blublub.app;
 
 import android.content.ContentResolver;
+import android.content.Context;
+import android.hardware.biometrics.BiometricManager;
+import android.hardware.biometrics.BiometricPrompt;
+import android.os.CancellationSignal;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.net.Uri;
@@ -30,6 +34,69 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  */
 @CapacitorPlugin(name = "BlublubNative")
 public class BlublubNativePlugin extends Plugin {
+
+    /** Can this phone check a fingerprint or face (set up and allowed)? Android 9+. */
+    @PluginMethod
+    public void biometricAvailable(PluginCall call) {
+        boolean ok = false;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            BiometricManager bm = (BiometricManager) getContext().getSystemService(Context.BIOMETRIC_SERVICE);
+            ok = bm != null && bm.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_SUCCESS;
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            BiometricManager bm = (BiometricManager) getContext().getSystemService(Context.BIOMETRIC_SERVICE);
+            //noinspection deprecation
+            ok = bm != null && bm.canAuthenticate() == BiometricManager.BIOMETRIC_SUCCESS;
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            ok = getContext().getPackageManager().hasSystemFeature("android.hardware.fingerprint");
+        }
+        JSObject ret = new JSObject();
+        ret.put("available", ok);
+        call.resolve(ret);
+    }
+
+    /** Asks for a fingerprint or face; resolves { ok: true } when it matches, { ok: false } otherwise. */
+    @PluginMethod
+    public void biometricAuth(PluginCall call) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P || getActivity() == null) {
+            JSObject no = new JSObject();
+            no.put("ok", false);
+            call.resolve(no);
+            return;
+        }
+        String title = call.getString("title", "Unlock BLUBLUB");
+        getActivity().runOnUiThread(() -> {
+            try {
+                java.util.concurrent.Executor main = getContext().getMainExecutor();
+                BiometricPrompt.Builder builder = new BiometricPrompt.Builder(getActivity())
+                    .setTitle(title)
+                    .setNegativeButton("Use PIN", main, (dialog, which) -> {
+                        JSObject no = new JSObject();
+                        no.put("ok", false);
+                        call.resolve(no);
+                    });
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) builder.setConfirmationRequired(false);
+                builder.build().authenticate(new CancellationSignal(), main, new BiometricPrompt.AuthenticationCallback() {
+                    @Override
+                    public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                        JSObject yes = new JSObject();
+                        yes.put("ok", true);
+                        call.resolve(yes);
+                    }
+
+                    @Override
+                    public void onAuthenticationError(int code, CharSequence message) {
+                        JSObject no = new JSObject();
+                        no.put("ok", false);
+                        call.resolve(no);
+                    }
+                });
+            } catch (Exception e) {
+                JSObject no = new JSObject();
+                no.put("ok", false);
+                call.resolve(no);
+            }
+        });
+    }
 
     /** Files being saved piece by piece ("Download everything"), by id. */
     private final Map<String, OutputStream> saving = new HashMap<>();

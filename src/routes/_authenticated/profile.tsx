@@ -24,6 +24,8 @@ import { useNotificationPermission } from "@/lib/use-notify-permission";
 import { forgetAllSignedUrls, forgetSignedUrl, signedUrl } from "@/lib/signed-urls";
 import { useAuthUser, useCouple, usePartner, useProfile, useRefreshSession } from "@/lib/session";
 import { DownloadEverything } from "@/components/DownloadEverything";
+import { removeLock } from "@/lib/app-lock";
+import { AppLockSettings } from "@/components/AppLockSettings";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
@@ -144,6 +146,7 @@ function ProfilePage() {
   async function signOut() {
     await supabase.auth.signOut();
     forgetAllSignedUrls();
+    removeLock();
     await navigate({ to: "/", replace: true });
   }
 
@@ -278,6 +281,11 @@ function ProfilePage() {
             ? `Paired with ${partner.display_name ?? "your partner"}`
             : "Waiting for your partner to join."}
         </p>
+      </Card>
+
+      <SectionTitle>App lock</SectionTitle>
+      <Card>
+        <AppLockSettings />
       </Card>
 
       <SectionTitle>Keep a copy</SectionTitle>

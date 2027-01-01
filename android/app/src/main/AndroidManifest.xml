@@ -119,6 +119,8 @@
 
     <!-- The little buzz when the food wheel, the dice or a cool-down timer finishes. -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- App lock: unlock with a fingerprint or face (optional) -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
     <!-- Notifications (src/spa/notify.ts) come from the Local Notifications plugin, which also
          asks for exact alarms. Reminders don't need to be to-the-second, and asking for that opens
