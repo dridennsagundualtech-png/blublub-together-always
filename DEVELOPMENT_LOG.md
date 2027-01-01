@@ -5,6 +5,42 @@
 
 ---
 
+## 2027-01-01 — Milestone 20: Memories feed (Claude)
+
+**Owner's request**: after a review of the feed (who posted is invisible, new posts get buried,
+cluttered cards, too many database requests, photo edges): "Lets do 2 to 6 emojis for reaction
+is fine" (reactions stay as they are).
+
+All in `src/routes/_authenticated/photos.tsx`, no database change:
+- **Who posted**: each post shows the poster's photo (or initial) and name ("You", "Angel", or
+  "Angel & You" for an album you both added to), and when it was posted ("1 h ago", then the
+  date). Before, the circle showed the first letter of the post's title.
+- **Order**: a new default, **Recently added** (by `created_at`), so photos added today come
+  first even if they were taken long ago; an album post is ordered by its latest addition and
+  shows its newest photo first. "Newest taken" and "Oldest taken" remain in the sort sheet
+  (now a list of three with a line of explanation each); albums follow the same order.
+- **New marker**: the phone remembers when it last opened the feed
+  (`localStorage blublub:feed-seen:<couple>`, nothing stored in the database); posts with
+  photos your partner added since then get a **New** chip (or "2 new" in an album), and a line
+  at the top says "Angel added 3 new memories since you last looked". The very first visit
+  marks nothing.
+- **Tidier cards**: pin, edit and delete moved into a ⋯ menu (Escape closes it); delete asks
+  right there ("Delete this photo? … Keep it / Delete") instead of the browser's confirm box.
+  Comments are folded in the feed: "View all 3 comments", the latest comment, and "Add a
+  comment…" (opens the thread and the box). The photo's own page still shows everything.
+- **Fewer requests**: reactions and comments are loaded once for the whole couple
+  (`photo-reactions-all`, `photo-comments-all`, the same queries Look Back already uses)
+  instead of one request each per photo: the test feed made 1 request for each, where it used
+  to make 2 per post (and again per album photo swiped to).
+- **Photo edges** (item 6 of the review): not an app bug. Measured in the browser, photos fill
+  the card edge to edge with square corners; the rounded corners and dark strip were in the
+  sample pictures used for the screenshots (cut from the concept mock-up).
+
+**Verified (run here)**: `tsc`; `bun test` 40/40; prettier/eslint; `vite build`; `build:spa`;
+spa-smoke ALL PASSED; offline-check ALL PASSED; screenshots of the feed in Classic and Modern
+with sample posts, comments, reactions and a partner post newer than the last visit (New chip
+and the top line shown), the ⋯ menu and its delete step; request count per table logged.
+
 ## 2026-12-31 — Milestone 19: Modern app style (Claude)
 
 **Owner's request**: after seeing a redesign concept (made with the UI/UX, Impeccable and

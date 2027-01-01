@@ -36,6 +36,7 @@
 | 17 | Manga style (Sakuga VFX effects) + 31 drawn animated icons; `BLUBLUB-1.4.apk` | ✅ done |
 | 18 | Manga typing effect (カタカタ), Sakuga VFX core v2; `BLUBLUB-1.5.apk` (new key) | ✅ done |
 | 19 | Modern app style (calm paper, serif headings, one deep accent, own Home layout); `BLUBLUB-1.6.apk` | ✅ done |
+| 20 | Memories feed: who posted, Recently added order, New marker, ⋯ menu, folded comments, batched loading; `BLUBLUB-1.7.apk` | ✅ done |
 
 ## Owner's requests (2026-11-26)
 
@@ -45,7 +46,8 @@
 
 ## Current task
 
-None. Milestones 13–19 are merged into `main`; `BLUBLUB-1.6.apk` was handed over
+None. Milestones 13–20 are merged into `main`; `BLUBLUB-1.7.apk` was handed over
+(2027-01-01). `BLUBLUB-1.6.apk` was handed over
 (2026-12-31). `BLUBLUB-1.5.apk` was handed over
 (2026-12-17) with a **new** `blublub.keystore` (the old one was lost with a replaced cloud
 machine): 1.5 needs 1.4 uninstalled first; later versions install over 1.5 if built with the
@@ -107,6 +109,8 @@ cat/seal/penguin mascots anywhere — don't bring them back.
 - 2026-11-11 — Milestone 11 (Claude): wild picker on the slot machine; merged to `main`.
 - 2026-11-26 — Milestone 12 (Claude): APK built, checked and handed over; merged to `main`.
 - 2026-11-26 — Milestone 13 (Claude): phone app works offline.
+- 2027-01-01 — Milestone 20 (Claude): Memories feed improvements (`routes/_authenticated/photos.tsx`);
+  `BLUBLUB-1.7.apk`; merged to `main`.
 - 2026-12-31 — Milestone 19 (Claude): Modern app style (`skins.css`, `components/ModernHome.tsx`,
   `lib/use-skin.ts`, `deepAccent` in `lib/theme.ts`); `BLUBLUB-1.6.apk`; merged to `main`.
 - 2026-12-17 — Milestone 18 (Claude): Manga typing effect (カタカタ) in `lib/manga-fx.ts`,

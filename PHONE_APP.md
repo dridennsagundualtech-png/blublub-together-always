@@ -4,8 +4,9 @@
 
 ## Installing the app on a phone
 
-The latest version is **`BLUBLUB-1.6.apk`** (built 31 Dec 2026, sent in the chat: the new
-Modern style). It installs over 1.5 (same key). Coming from 1.4 or older: uninstall first, then
+The latest version is **`BLUBLUB-1.7.apk`** (built 1 Jan 2027, sent in the chat: a better
+Memories feed). It installs over 1.5 and 1.6 (same key). Earlier: 1.6 (31 Dec 2026, Modern
+style). Coming from 1.4 or older: uninstall first, then
 install and sign in again (1.5 changed the key, see "Keep the key file" below). Earlier: 1.5
 (17 Dec 2026, Manga typing effect, new key), 1.4 (5 Dec 2026, Manga style),
 1.3 (4 Dec 2026, animated icons), 1.2 (30 Nov
@@ -22,6 +23,13 @@ install and sign in again (1.5 changed the key, see "Keep the key file" below). 
 
 Do the same on your partner's phone with the same file. From 1.5 on, each version installs
 **over** the previous one (same key): you stay signed in and keep everything.
+
+## What's new in 1.7
+
+- **Memories feed**: each post shows who posted it and when; newly added photos come first
+  (switch to "date taken" in the sort button); posts your partner added since you last looked
+  say **New**; pin, edit and delete are in the ⋯ menu, and delete asks first; comments are
+  folded into one line until you tap. The feed also loads with far fewer requests.
 
 ## What's new in 1.6
 

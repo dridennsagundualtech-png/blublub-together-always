@@ -12,6 +12,7 @@ import {
   Images,
   MapPin,
   MessageCircle,
+  MoreHorizontal,
   Pencil,
   Pin,
   Plus,
@@ -30,7 +31,7 @@ import { compressImage } from "@/lib/image";
 import { signedUrls } from "@/lib/signed-urls";
 import { cn } from "@/lib/utils";
 import { ReactionGlyph, StyleIcon } from "@/components/pixel-art";
-import { useAuthUser, useCoupleId, useMembers } from "@/lib/session";
+import { useAuthUser, useCoupleId, useMemberAvatars, useMembers } from "@/lib/session";
 
 const FREE_BATCH = 1;
 const PREMIUM_EXTRA = 5;
@@ -65,8 +66,34 @@ type PhotoWithUrl = {
   is_pinned: boolean;
   taken_on: string;
   created_by: string;
+  /** When it was posted (the feed's "Recently added" order and the New marker use it). */
+  created_at: string;
   url: string | null;
 };
+
+/** Feed and album order: when it was posted, or when it was taken. */
+type SortOrder = "recent" | "newest" | "oldest";
+
+const SORTS: { id: SortOrder; label: string; detail: string }[] = [
+  { id: "recent", label: "Recently added", detail: "What either of you posted last comes first" },
+  { id: "newest", label: "Newest taken", detail: "By the date the photo was taken" },
+  { id: "oldest", label: "Oldest taken", detail: "From the very beginning" },
+];
+
+/** Compares two photos in the chosen order. */
+function byOrder(order: SortOrder) {
+  return (a: PhotoWithUrl, b: PhotoWithUrl) =>
+    order === "recent"
+      ? b.created_at.localeCompare(a.created_at)
+      : (order === "newest" ? -1 : 1) * a.taken_on.localeCompare(b.taken_on) ||
+        b.created_at.localeCompare(a.created_at);
+}
+
+/** The date a group of photos is ordered by: its latest post, or its first photo's date taken. */
+function orderKey(list: PhotoWithUrl[], order: SortOrder) {
+  if (order === "recent") return list.reduce((m, p) => (p.created_at > m ? p.created_at : m), "");
+  return list[0]?.taken_on ?? "";
+}
 
 function PhotosPage() {
   const coupleId = useCoupleId();
@@ -85,11 +112,19 @@ function PhotosPage() {
   const { view } = Route.useSearch();
   const [tab, setTab] = useState<"albums" | "feed">(view === "feed" ? "feed" : "albums");
   const [openAlbum, setOpenAlbum] = useState<string | null>(null);
-  const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
+  const [sortOrder, setSortOrder] = useState<SortOrder>("recent");
   const [dateFilter, setDateFilter] = useState("");
   const [sortOpen, setSortOpen] = useState(false);
 
   const isPremium = usePremiumAccess();
+  const { data: members } = useMembers();
+  const { data: avatars } = useMemberAvatars();
+  const who: Who = {
+    name: (id) =>
+      id === user?.id ? "You" : (members?.find((m) => m.id === id)?.display_name ?? "Your partner"),
+    avatar: (id) => avatars?.[id],
+  };
+  const lastSeen = useFeedLastSeen(coupleId, tab === "feed");
   const maxBatch = isPremium ? FREE_BATCH + PREMIUM_EXTRA : FREE_BATCH;
 
   const { data: photos } = useQuery({
@@ -208,14 +243,9 @@ function PhotosPage() {
   });
 
   const allRaw = photos ?? [];
-  const all = dateFilter
-    ? allRaw.filter((p) => p.taken_on === dateFilter)
-    : allRaw;
+  const all = dateFilter ? allRaw.filter((p) => p.taken_on === dateFilter) : allRaw;
 
-  const sortByDate = (a: PhotoWithUrl, b: PhotoWithUrl) => {
-    const cmp = a.taken_on.localeCompare(b.taken_on);
-    return sortOrder === "newest" ? -cmp : cmp;
-  };
+  const sortByDate = byOrder(sortOrder);
 
   const albums = all
     .filter((p) => p.storage_path)
@@ -232,11 +262,11 @@ function PhotosPage() {
   const albumNames = Object.keys(albums).sort((a, b) => {
     if (a === UNSORTED) return 1;
     if (b === UNSORTED) return -1;
-    // sort album list by its newest/oldest photo depending on sortOrder
-    const aDate = albums[a]?.[0]?.taken_on ?? "";
-    const bDate = albums[b]?.[0]?.taken_on ?? "";
-    const cmp = aDate.localeCompare(bDate);
-    return sortOrder === "newest" ? -cmp : cmp;
+    // by the album's latest post, or its newest/oldest photo, depending on the order
+    const cmp = orderKey(albums[a] ?? [], sortOrder).localeCompare(
+      orderKey(albums[b] ?? [], sortOrder),
+    );
+    return sortOrder === "oldest" ? cmp : -cmp;
   });
 
   const shown = openAlbum ? (albums[openAlbum] ?? []) : [...all].sort(sortByDate);
@@ -279,7 +309,7 @@ function PhotosPage() {
           onClick={() => setSortOpen(true)}
           className={cn(
             "press grid size-11 shrink-0 place-items-center rounded-full border border-border bg-card shadow-soft",
-            (sortOrder === "oldest" || dateFilter) && "border-primary text-primary",
+            (sortOrder !== "recent" || dateFilter) && "border-primary text-primary",
           )}
         >
           <StyleIcon pixel="sort" icon={ArrowUpDown} />
@@ -347,17 +377,32 @@ function PhotosPage() {
               Clear date filter
             </button>
           ) : (
-            <PrimaryButton onClick={() => setUploadOpen(true)}>
-              Add your first memory
-            </PrimaryButton>
+            <PrimaryButton onClick={() => setUploadOpen(true)}>Add your first memory</PrimaryButton>
           )}
         </Card>
       ) : tab === "feed" ? (
         <ul className="space-y-5">
+          {(() => {
+            const fresh = lastSeen
+              ? allRaw.filter((p) => p.created_at > lastSeen && p.created_by !== user?.id)
+              : [];
+            if (!fresh.length) return null;
+            const names = [...new Set(fresh.map((p) => who.name(p.created_by)))].join(" & ");
+            return (
+              <li className="flex items-center gap-2 rounded-2xl bg-primary/10 px-4 py-3 text-sm font-semibold text-primary">
+                <span className="size-2 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                {names} added {fresh.length} new {fresh.length === 1 ? "memory" : "memories"} since
+                you last looked
+              </li>
+            );
+          })()}
           {buildFeedPosts(all, sortOrder).map((post) => (
             <FeedPostCard
               key={post.key}
               post={post}
+              who={who}
+              me={user?.id}
+              lastSeen={lastSeen}
               onOpen={setOpen}
               onPin={(photo) => pin.mutate(photo)}
               onDelete={(photo) => removePost.mutate(photo)}
@@ -382,7 +427,7 @@ function PhotosPage() {
               </p>
               <p className="text-xs text-muted-foreground">
                 {shown.length} photo{shown.length === 1 ? "" : "s"}
-                {sortOrder === "oldest" ? " · oldest first" : " · newest first"}
+                {` · ${SORTS.find((o) => o.id === sortOrder)!.label.toLowerCase()}`}
               </p>
             </div>
           </div>
@@ -414,11 +459,7 @@ function PhotosPage() {
                     {/* subtle second-photo peek like stacked album covers */}
                     {second?.url ? (
                       <span className="pointer-events-none absolute inset-y-2 right-0 w-1/4 overflow-hidden rounded-l-xl opacity-90 shadow-soft">
-                        <img
-                          src={second.url}
-                          alt=""
-                          className="size-full object-cover"
-                        />
+                        <img src={second.url} alt="" className="size-full object-cover" />
                       </span>
                     ) : null}
                     {count > 1 ? (
@@ -443,7 +484,11 @@ function PhotosPage() {
 
       {/* Sort & date filter sheet */}
       {sortOpen ? (
-        <div className="fixed inset-0 z-[70] flex items-end" role="dialog" aria-label="Sort and filter">
+        <div
+          className="fixed inset-0 z-[70] flex items-end"
+          role="dialog"
+          aria-label="Sort and filter"
+        >
           <button
             type="button"
             aria-label="Close sort"
@@ -466,39 +511,33 @@ function PhotosPage() {
             <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
               Order
             </p>
-            <div className="mb-4 grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setSortOrder("newest");
-                  setSortOpen(false);
-                }}
-                className={cn(
-                  "press flex items-center justify-center gap-2 rounded-2xl border py-3 text-sm font-bold",
-                  sortOrder === "newest"
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "border-border",
-                )}
-              >
-                <ArrowUpDown className="size-4" />
-                Newest first
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setSortOrder("oldest");
-                  setSortOpen(false);
-                }}
-                className={cn(
-                  "press flex items-center justify-center gap-2 rounded-2xl border py-3 text-sm font-bold",
-                  sortOrder === "oldest"
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "border-border",
-                )}
-              >
-                <ArrowDownAZ className="size-4" />
-                Oldest first
-              </button>
+            <div className="mb-4 space-y-2" role="radiogroup" aria-label="Order">
+              {SORTS.map((o) => (
+                <button
+                  key={o.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={sortOrder === o.id}
+                  onClick={() => {
+                    setSortOrder(o.id);
+                    setSortOpen(false);
+                  }}
+                  className={cn(
+                    "press flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left",
+                    sortOrder === o.id ? "border-primary bg-primary/10" : "border-border",
+                  )}
+                >
+                  {o.id === "oldest" ? (
+                    <ArrowDownAZ className="size-4 shrink-0 text-primary" />
+                  ) : (
+                    <ArrowUpDown className="size-4 shrink-0 text-primary" />
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-bold">{o.label}</span>
+                    <span className="block text-xs text-muted-foreground">{o.detail}</span>
+                  </span>
+                </button>
+              ))}
             </div>
 
             <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
@@ -512,10 +551,7 @@ function PhotosPage() {
               />
             </Field>
             <div className="mt-3 flex gap-2">
-              <PrimaryButton
-                onClick={() => setSortOpen(false)}
-                className="flex-1"
-              >
+              <PrimaryButton onClick={() => setSortOpen(false)} className="flex-1">
                 {dateFilter ? `Show ${dateFilter}` : "Done"}
               </PrimaryButton>
               {dateFilter ? (
@@ -630,22 +666,22 @@ function PhotosPage() {
                 />
               </Field>
               {addKind === "text" ? null : (
-              <Field label="Album (optional)">
-                <TextInput
-                  value={album}
-                  onChange={(e) => setAlbum(e.target.value)}
-                  maxLength={60}
-                  list="album-names"
-                  placeholder="Japan trip"
-                />
-                <datalist id="album-names">
-                  {albumNames
-                    .filter((n) => n !== UNSORTED)
-                    .map((n) => (
-                      <option key={n} value={n} />
-                    ))}
-                </datalist>
-              </Field>
+                <Field label="Album (optional)">
+                  <TextInput
+                    value={album}
+                    onChange={(e) => setAlbum(e.target.value)}
+                    maxLength={60}
+                    list="album-names"
+                    placeholder="Japan trip"
+                  />
+                  <datalist id="album-names">
+                    {albumNames
+                      .filter((n) => n !== UNSORTED)
+                      .map((n) => (
+                        <option key={n} value={n} />
+                      ))}
+                  </datalist>
+                </Field>
               )}
               <Field label="Date">
                 <TextInput
@@ -694,16 +730,12 @@ function PhotosPage() {
   );
 }
 
-
 type FeedPost =
   | { kind: "single"; key: string; photo: PhotoWithUrl }
   | { kind: "carousel"; key: string; albumName: string; photos: PhotoWithUrl[] };
 
 /** Group photos that share an album into one Instagram-style carousel post. */
-function buildFeedPosts(
-  photos: PhotoWithUrl[],
-  sortOrder: "newest" | "oldest" = "newest",
-): FeedPost[] {
+function buildFeedPosts(photos: PhotoWithUrl[], sortOrder: SortOrder = "recent"): FeedPost[] {
   const byAlbum = new Map<string, PhotoWithUrl[]>();
   const singles: PhotoWithUrl[] = [];
 
@@ -719,24 +751,15 @@ function buildFeedPosts(
   }
 
   const posts: FeedPost[] = [];
-  const dir = sortOrder === "newest" ? -1 : 1;
+  const order = byOrder(sortOrder);
 
   for (const [albumName, list] of byAlbum) {
-    list.sort(
-      (a, b) =>
-        dir * a.taken_on.localeCompare(b.taken_on) ||
-        Number(b.is_pinned) - Number(a.is_pinned),
-    );
+    list.sort((a, b) => order(a, b) || Number(b.is_pinned) - Number(a.is_pinned));
     const only = list[0];
     if (list.length === 1 && only) {
       posts.push({ kind: "single", key: only.id, photo: only });
     } else {
-      posts.push({
-        kind: "carousel",
-        key: `album:${albumName}`,
-        albumName,
-        photos: list,
-      });
+      posts.push({ kind: "carousel", key: `album:${albumName}`, albumName, photos: list });
     }
   }
 
@@ -744,16 +767,13 @@ function buildFeedPosts(
     posts.push({ kind: "single", key: p.id, photo: p });
   }
 
+  const photosOf = (post: FeedPost) => (post.kind === "carousel" ? post.photos : [post.photo]);
   posts.sort((a, b) => {
     const aPin = a.kind === "single" && a.photo.is_pinned ? 1 : 0;
     const bPin = b.kind === "single" && b.photo.is_pinned ? 1 : 0;
     if (bPin !== aPin) return bPin - aPin;
-
-    const aDate =
-      a.kind === "carousel" ? a.photos[0]?.taken_on ?? "" : a.photo.taken_on;
-    const bDate =
-      b.kind === "carousel" ? b.photos[0]?.taken_on ?? "" : b.photo.taken_on;
-    return dir * aDate.localeCompare(bDate);
+    const cmp = orderKey(photosOf(a), sortOrder).localeCompare(orderKey(photosOf(b), sortOrder));
+    return sortOrder === "oldest" ? cmp : -cmp;
   });
 
   return posts;
@@ -766,16 +786,70 @@ const shortDate = (iso: string) =>
     year: "numeric",
   });
 
-/** One feed post in the pixel style. In an album post, reactions and comments belong to
- *  the picture you've swiped to, so every picture has its own. */
+/** "just now", "5 min ago", "3 h ago", "2 d ago", then the date. */
+function postedAgo(iso: string) {
+  const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60_000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins} min ago`;
+  if (mins < 24 * 60) return `${Math.floor(mins / 60)} h ago`;
+  if (mins < 7 * 24 * 60) return `${Math.floor(mins / (24 * 60))} d ago`;
+  const d = new Date(iso);
+  return d.toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+    ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }),
+  });
+}
+
+/** When this phone last opened the feed (kept on the phone only), for the New marker. */
+function useFeedLastSeen(coupleId: string | null | undefined, active: boolean) {
+  const key = coupleId ? `blublub:feed-seen:${coupleId}` : null;
+  const [lastSeen, setLastSeen] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (!key || !active) return;
+    let before: string | null = null;
+    try {
+      before = localStorage.getItem(key);
+      localStorage.setItem(key, new Date().toISOString());
+    } catch {
+      /* storage blocked: nothing is marked new */
+    }
+    // The first visit ever marks nothing as new (everything would be)
+    setLastSeen((seen) => (seen === undefined ? before : seen));
+  }, [key, active]);
+  return lastSeen ?? null;
+}
+
+type Who = { name: (id: string) => string; avatar: (id: string) => string | undefined };
+
+function PosterAvatar({ id, who }: { id: string; who: Who }) {
+  const url = who.avatar(id);
+  return url ? (
+    <img src={url} alt="" className="size-9 shrink-0 rounded-full object-cover" />
+  ) : (
+    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/15 text-sm font-extrabold text-primary">
+      {who.name(id).trim().charAt(0).toUpperCase() || "?"}
+    </span>
+  );
+}
+
+/** One feed post: who posted it and when, the picture(s), reactions and comments. Pin, edit and
+ *  delete sit in the ⋯ menu. In an album post, reactions, comments and the menu belong to the
+ *  picture you've swiped to, so every picture has its own. */
 function FeedPostCard({
   post,
+  who,
+  me,
+  lastSeen,
   onOpen,
   onPin,
   onDelete,
   deleting,
 }: {
   post: FeedPost;
+  who: Who;
+  me: string | undefined;
+  lastSeen: string | null;
   onOpen: (p: PhotoWithUrl) => void;
   onPin: (p: PhotoWithUrl) => void;
   onDelete: (p: PhotoWithUrl) => void;
@@ -790,16 +864,35 @@ function FeedPostCard({
       : post.photo.caption || (post.photo.body ? "Note" : "Memory");
   const many = photos.length > 1;
 
+  // Who posted: the latest poster leads; an album both added to names you both
+  const latest = photos.reduce((m, p) => (p.created_at > m.created_at ? p : m), photos[0]!);
+  const posters = [...new Set(photos.map((p) => p.created_by))];
+  const byLine =
+    posters.length > 1
+      ? `${who.name(latest.created_by)} & ${who.name(posters.find((id) => id !== latest.created_by)!)}`
+      : who.name(latest.created_by);
+  const fresh = lastSeen
+    ? photos.filter((p) => p.created_at > lastSeen && p.created_by !== me).length
+    : 0;
+
   return (
     <li className="card-soft overflow-hidden p-0">
       <div className="flex items-center gap-3 px-3 py-2.5">
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/15 text-sm font-extrabold text-primary">
-          {title.trim().charAt(0).toUpperCase() || "M"}
-        </span>
+        <PosterAvatar id={latest.created_by} who={who} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-bold leading-tight">{title}</p>
+          <p className="flex min-w-0 items-center gap-1.5 text-sm leading-tight">
+            <span className="truncate font-bold">{byLine}</span>
+            <span className="shrink-0 text-xs text-muted-foreground">
+              · {postedAgo(latest.created_at)}
+            </span>
+            {fresh ? (
+              <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">
+                {many && fresh > 1 ? `${fresh} new` : "New"}
+              </span>
+            ) : null}
+          </p>
           <p className="truncate text-[11px] text-muted-foreground">
-            {shortDate(active.taken_on)}
+            {title} · {shortDate(active.taken_on)}
             {many ? ` · ${photos.length} photos` : ""}
           </p>
         </div>
@@ -808,6 +901,14 @@ function FeedPostCard({
             <StyleIcon pixel="bookmark" icon={Pin} className="size-4" />
           </span>
         ) : null}
+        <PostMenu
+          photo={active}
+          many={many}
+          deleting={deleting}
+          onPin={() => onPin(active)}
+          onEdit={() => onOpen(active)}
+          onDelete={() => onDelete(active)}
+        />
       </div>
 
       {post.kind === "carousel" ? (
@@ -843,51 +944,153 @@ function FeedPostCard({
           </p>
         ) : null}
 
-        <div className="mt-3 flex items-center justify-between gap-2">
+        <div className="mt-3">
           <ReactionBar key={`r-${active.id}`} postId={active.id} />
-          <div className="flex shrink-0 gap-2">
-            <button
-              type="button"
-              aria-label={active.is_pinned ? "Unpin" : "Pin"}
-              onClick={() => onPin(active)}
-              className={cn(
-                "press grid size-9 place-items-center rounded-full border border-border",
-                active.is_pinned
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-card text-muted-foreground",
-              )}
-            >
-              <StyleIcon pixel="bookmark" icon={Pin} className="size-4" />
-            </button>
-            <button
-              type="button"
-              aria-label="Edit"
-              onClick={() => onOpen(active)}
-              className="press grid size-9 place-items-center rounded-full border border-border bg-card text-muted-foreground"
-            >
-              <StyleIcon pixel="pencil" icon={Pencil} className="size-4" />
-            </button>
-            <button
-              type="button"
-              aria-label="Delete"
-              disabled={deleting}
-              onClick={() => {
-                if (window.confirm("Delete this picture for both of you?")) onDelete(active);
-              }}
-              className="press grid size-9 place-items-center rounded-full border border-border bg-card text-destructive disabled:opacity-50"
-            >
-              <StyleIcon pixel="trash" icon={Trash2} className="size-4" />
-            </button>
-          </div>
         </div>
 
         <PhotoComments
           key={`c-${active.id}`}
           photoId={active.id}
+          compact
           label={many ? `Photo ${index + 1} of ${photos.length}` : undefined}
         />
       </div>
     </li>
+  );
+}
+
+/** The ⋯ menu of a post: pin, edit, and delete (which asks first, right there). */
+function PostMenu({
+  photo,
+  many,
+  deleting,
+  onPin,
+  onEdit,
+  onDelete,
+}: {
+  photo: PhotoWithUrl;
+  many: boolean;
+  deleting: boolean;
+  onPin: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const close = () => {
+    setOpen(false);
+    setConfirm(false);
+  };
+  const thing = photo.storage_path ? (many ? "this photo" : "this picture") : "this note";
+  const item =
+    "press flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold hover:bg-muted";
+  return (
+    <div className="relative shrink-0">
+      <button
+        type="button"
+        aria-label="More"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => (open ? close() : setOpen(true))}
+        className="press -mr-1 grid size-10 place-items-center rounded-full text-muted-foreground"
+      >
+        <MoreHorizontal className="size-5" />
+      </button>
+      {open ? (
+        <>
+          <button
+            type="button"
+            aria-label="Close menu"
+            tabIndex={-1}
+            className="fixed inset-0 z-20 cursor-default"
+            onClick={close}
+          />
+          <div
+            role="menu"
+            className="card-raised absolute right-0 top-11 z-30 w-60 p-1.5"
+            onKeyDown={(e) => {
+              if (e.key === "Escape") close();
+            }}
+          >
+            {confirm ? (
+              <div className="p-2">
+                <p className="text-sm font-bold">Delete {thing}?</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  It&apos;s removed for both of you, with its reactions and comments. This
+                  can&apos;t be undone.
+                </p>
+                <div className="mt-3 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={close}
+                    className="press min-h-10 flex-1 rounded-xl border border-border text-sm font-bold"
+                  >
+                    Keep it
+                  </button>
+                  <button
+                    type="button"
+                    disabled={deleting}
+                    autoFocus
+                    onClick={() => {
+                      onDelete();
+                      close();
+                    }}
+                    className="press min-h-10 flex-1 rounded-xl bg-destructive text-sm font-bold text-destructive-foreground disabled:opacity-50"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  role="menuitem"
+                  autoFocus
+                  className={item}
+                  onClick={() => {
+                    onPin();
+                    close();
+                  }}
+                >
+                  <StyleIcon pixel="bookmark" icon={Pin} className="size-4 text-muted-foreground" />
+                  {photo.is_pinned
+                    ? "Unpin"
+                    : many
+                      ? "Pin this photo to the top"
+                      : "Pin to the top"}
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={item}
+                  onClick={() => {
+                    onEdit();
+                    close();
+                  }}
+                >
+                  <StyleIcon
+                    pixel="pencil"
+                    icon={Pencil}
+                    className="size-4 text-muted-foreground"
+                  />
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={cn(item, "text-destructive")}
+                  onClick={() => setConfirm(true)}
+                >
+                  <StyleIcon pixel="trash" icon={Trash2} className="size-4" />
+                  Delete…
+                </button>
+              </>
+            )}
+          </div>
+        </>
+      ) : null}
+    </div>
   );
 }
 
@@ -1149,7 +1352,9 @@ function PhotoDetail({
               </div>
             ) : (
               <>
-                <p className="text-sm font-bold">{photo.caption ?? (photo.body ? "" : "Untitled")}</p>
+                <p className="text-sm font-bold">
+                  {photo.caption ?? (photo.body ? "" : "Untitled")}
+                </p>
                 {photo.body ? (
                   <p className="whitespace-pre-wrap break-words text-sm">{photo.body}</p>
                 ) : null}
@@ -1175,26 +1380,67 @@ function PhotoDetail({
   );
 }
 
-function PhotoComments({ photoId, label }: { photoId: string; label?: string | undefined }) {
+/** Every comment of the couple in one request (not one per photo), shared by all the posts. */
+function useCoupleComments() {
   const coupleId = useCoupleId();
-  const { data: user } = useAuthUser();
-  const { data: members } = useMembers();
-  const qc = useQueryClient();
-  const [body, setBody] = useState("");
-
-  const { data: comments } = useQuery({
-    queryKey: ["photo-comments", photoId],
+  return useQuery({
+    queryKey: ["photo-comments-all", coupleId],
     enabled: !!coupleId,
+    staleTime: 30_000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("photo_comments")
         .select("*")
-        .eq("photo_id", photoId)
+        .eq("couple_id", coupleId!)
         .order("created_at");
       if (error) throw error;
       return data ?? [];
     },
   });
+}
+
+/** Every reaction of the couple in one request, shared by all the posts. */
+function useCoupleReactions() {
+  const coupleId = useCoupleId();
+  return useQuery({
+    queryKey: ["photo-reactions-all", coupleId],
+    enabled: !!coupleId,
+    staleTime: 30_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("photo_reactions")
+        .select("*")
+        .eq("couple_id", coupleId!);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
+/**
+ * A photo's comments. `compact` (the feed): folded to the count and the latest comment until
+ * tapped; the photo's own page shows them all with the box to write one.
+ */
+function PhotoComments({
+  photoId,
+  label,
+  compact = false,
+}: {
+  photoId: string;
+  label?: string | undefined;
+  compact?: boolean;
+}) {
+  const coupleId = useCoupleId();
+  const { data: user } = useAuthUser();
+  const { data: members } = useMembers();
+  const qc = useQueryClient();
+  const [body, setBody] = useState("");
+  const [expanded, setExpanded] = useState(!compact);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const { data: all } = useCoupleComments();
+  const comments = (all ?? []).filter((c) => c.photo_id === photoId);
+  const refresh = () => void qc.invalidateQueries({ queryKey: ["photo-comments-all"] });
 
   const add = useMutation({
     mutationFn: async () => {
@@ -1210,7 +1456,7 @@ function PhotoComments({ photoId, label }: { photoId: string; label?: string | u
     },
     onSuccess: () => {
       setBody("");
-      void qc.invalidateQueries({ queryKey: ["photo-comments", photoId] });
+      refresh();
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -1220,24 +1466,60 @@ function PhotoComments({ photoId, label }: { photoId: string; label?: string | u
       const { error } = await supabase.from("photo_comments").delete().eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ["photo-comments", photoId] }),
+    onSuccess: refresh,
     onError: (e: Error) => toast.error(e.message),
   });
 
   const nameOf = (id: string) =>
-    members?.find((m) => m.id === id)?.display_name ?? (id === user?.id ? "You" : "Partner");
+    id === user?.id ? "You" : (members?.find((m) => m.id === id)?.display_name ?? "Partner");
+
+  if (!expanded) {
+    const last = comments[comments.length - 1];
+    const open = (focus: boolean) => {
+      setExpanded(true);
+      if (focus) window.setTimeout(() => inputRef.current?.focus(), 0);
+    };
+    return (
+      <div className="mt-3 space-y-1">
+        {comments.length ? (
+          <button
+            type="button"
+            onClick={() => open(false)}
+            className="press block w-full text-left text-sm"
+          >
+            {comments.length > 1 ? (
+              <span className="block text-xs font-semibold text-muted-foreground">
+                View all {comments.length} comments
+              </span>
+            ) : null}
+            <span className="line-clamp-1 break-words">
+              <span className="font-bold">{nameOf(last!.created_by)}</span> {last!.body}
+            </span>
+          </button>
+        ) : null}
+        <button
+          type="button"
+          onClick={() => open(true)}
+          className="press flex min-h-10 w-full items-center gap-2 text-left text-sm text-muted-foreground"
+        >
+          <StyleIcon pixel="comment" icon={MessageCircle} className="size-4" />
+          Add a comment…
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="mt-4 border-t border-border pt-3">
       <p className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
         <StyleIcon pixel="comment" icon={MessageCircle} className="size-4" />
-        {comments?.length
+        {comments.length
           ? `${comments.length} comment${comments.length > 1 ? "s" : ""}`
           : "Comments"}
         {label ? <span className="ml-auto text-xs">{label}</span> : null}
       </p>
 
-      {comments && comments.length > 0 ? (
+      {comments.length > 0 ? (
         <ul className="mt-2 space-y-2">
           {comments.map((c) => (
             <li key={c.id} className="flex items-start gap-2 rounded-2xl bg-muted/60 px-3 py-2">
@@ -1268,6 +1550,7 @@ function PhotoComments({ photoId, label }: { photoId: string; label?: string | u
         }}
       >
         <input
+          ref={inputRef}
           value={body}
           onChange={(e) => setBody(e.target.value)}
           maxLength={300}
@@ -1299,22 +1582,12 @@ function ReactionBar({ postId }: { postId: string }) {
   const { data: user } = useAuthUser();
   const qc = useQueryClient();
 
-  const { data: rows } = useQuery({
-    queryKey: ["photo-reactions", postId],
-    enabled: !!coupleId,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("photo_reactions")
-        .select("*")
-        .eq("photo_id", postId);
-      if (error) throw error;
-      return data;
-    },
-  });
+  const { data: all } = useCoupleReactions();
+  const rows = (all ?? []).filter((r) => r.photo_id === postId);
 
   const toggle = useMutation({
     mutationFn: async (kind: string) => {
-      const mine = (rows ?? []).find((r) => r.user_id === user?.id && r.kind === kind);
+      const mine = rows.find((r) => r.user_id === user?.id && r.kind === kind);
       if (mine) {
         const { error } = await supabase.from("photo_reactions").delete().eq("id", mine.id);
         if (error) throw error;
@@ -1328,14 +1601,14 @@ function ReactionBar({ postId }: { postId: string }) {
       });
       if (error) throw error;
     },
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ["photo-reactions", postId] }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["photo-reactions-all"] }),
     onError: (e: Error) => toast.error(e.message),
   });
 
   return (
     <div className="flex flex-wrap gap-2">
       {REACTIONS.map((r) => {
-        const list = (rows ?? []).filter((x) => x.kind === r.kind);
+        const list = rows.filter((x) => x.kind === r.kind);
         const mine = list.some((x) => x.user_id === user?.id);
         return (
           <button
