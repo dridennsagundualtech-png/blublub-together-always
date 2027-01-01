@@ -25,7 +25,7 @@ public final class BlublubWidgets {
 
     /** On the intent a widget tap sends: the app screen to open, e.g. "/questions". */
     public static final String EXTRA_ROUTE = "com.blublub.app.ROUTE";
-    static final String ACTION_OPEN = "com.blublub.app.OPEN";
+    public static final String ACTION_OPEN = "com.blublub.app.OPEN";
     private static final String TAG = "BlublubWidgets";
 
     private BlublubWidgets() {}

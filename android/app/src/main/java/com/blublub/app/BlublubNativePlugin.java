@@ -35,6 +35,32 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 @CapacitorPlugin(name = "BlublubNative")
 public class BlublubNativePlugin extends Plugin {
 
+    /**
+     * This phone's Firebase address for message alerts, or token: null while Firebase isn't set
+     * up in this build (no google-services.json).
+     */
+    @PluginMethod
+    public void pushToken(PluginCall call) {
+        JSObject none = new JSObject();
+        none.put("token", null);
+        try {
+            if (com.google.firebase.FirebaseApp.getApps(getContext()).isEmpty()) {
+                call.resolve(none);
+                return;
+            }
+            BlublubMessagingService.ensureChannel(getContext());
+            com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken()
+                .addOnSuccessListener(token -> {
+                    JSObject ret = new JSObject();
+                    ret.put("token", token);
+                    call.resolve(ret);
+                })
+                .addOnFailureListener(e -> call.resolve(none));
+        } catch (Exception e) {
+            call.resolve(none);
+        }
+    }
+
     /** Can this phone check a fingerprint or face (set up and allowed)? Android 9+. */
     @PluginMethod
     public void biometricAvailable(PluginCall call) {

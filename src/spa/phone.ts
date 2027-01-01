@@ -41,6 +41,7 @@ import {
   type WidgetTheme,
 } from "@/lib/widget-data";
 import { BlublubNative } from "@/spa/native";
+import { extra } from "@/lib/extra-db";
 
 const MINUTE = 60_000;
 /** Plans, bills and questions fetched here are reused this long before asking again. */
@@ -62,6 +63,28 @@ export function PhoneSync(): null {
   const [settings] = useNotifySettings();
   const { permission } = useNotificationPermission();
   const theme = useThemeSnapshot();
+
+  // Message alerts while the app is closed: tell the database this phone's address (once a day,
+  // or when it or the person signed in changes). Nothing happens until Firebase is set up.
+  useEffect(() => {
+    if (!signedIn || !user?.id || !coupleId) return;
+    let stop = false;
+    void BlublubNative.pushToken()
+      .then(async ({ token }) => {
+        if (!token || stop) return;
+        const stamp = `${user.id}:${token}:${today}`;
+        if (localStorage.getItem("blublub:push-registered") === stamp) return;
+        const { error } = await extra.rpc("register_device", {
+          _token: token,
+          _platform: "android",
+        });
+        if (!error) localStorage.setItem("blublub:push-registered", stamp);
+      })
+      .catch(() => undefined);
+    return () => {
+      stop = true;
+    };
+  }, [signedIn, user?.id, coupleId, today]);
 
   // Notifications follow the app style in use (accent colour, picture set). Set before planning.
   useEffect(() => {
