@@ -4,8 +4,9 @@
 
 ## Installing the app on a phone
 
-The latest version is **`BLUBLUB-1.7.apk`** (built 1 Jan 2027, sent in the chat: a better
-Memories feed). It installs over 1.5 and 1.6 (same key). Earlier: 1.6 (31 Dec 2026, Modern
+The latest version is **`BLUBLUB-1.8.apk`** (built 1 Jan 2027, sent in the chat: letters,
+taps, date nights, check-ins, app lock, download everything and more). It installs over 1.5,
+1.6 and 1.7 (same key). Earlier: 1.7 (1 Jan 2027, better feed), 1.6 (31 Dec 2026, Modern
 style). Coming from 1.4 or older: uninstall first, then
 install and sign in again (1.5 changed the key, see "Keep the key file" below). Earlier: 1.5
 (17 Dec 2026, Manga typing effect, new key), 1.4 (5 Dec 2026, Manga style),
@@ -23,6 +24,25 @@ install and sign in again (1.5 changed the key, see "Keep the key file" below). 
 
 Do the same on your partner's phone with the same file. From 1.5 on, each version installs
 **over** the previous one (same key): you stay signed in and keep everything.
+
+## What's new in 1.8
+
+- **Letters** (side menu): write a letter sealed until a date, or "open when you miss me"
+  (and other moments). The words stay locked in the database until it may be opened.
+- **Send a little something**: one tap sends a cat (thinking of you, miss you, a hug…). On
+  Home, behind the cat button in chat, and as a new home-screen widget with three buttons.
+- **Date nights** (side menu, or Calendar): ideas, Plan it with a day and time (the phone
+  reminds you an hour before), and afterwards "How was it?".
+- **Weekly check-in** (Care): three short questions, both answers after you've both checked in,
+  and a chart of how close you felt.
+- **On this day**: photos from this date in earlier years, on Home and the feed.
+- **App lock** (Profile): a PIN for the whole app or only Diary, Letters and 18+, with
+  fingerprint or face.
+- **Download everything** (Profile): one zip with all photos and words, saved to
+  Downloads/BLUBLUB.
+- **No more emojis** in the app's own text (reactions stay); diary moods are cat stickers.
+- **Message alerts while BLUBLUB is closed**: built in, switched on once Firebase is set up
+  (see "Turning on message alerts" below).
 
 ## What's new in 1.7
 
@@ -189,6 +209,25 @@ install over theirs. `check-apk.sh` must end with `APK CHECK PASSED` before the 
 out: it checks the version, the signature, that the app inside is the tested build, that every
 picture is inside, that nothing loads from Google Fonts or code servers, the 5 widgets and the
 no leftover mascot pictures.
+
+## Turning on message alerts (Firebase, free)
+
+Everything is built; it needs your own free Firebase project, which only you can create.
+
+1. Go to console.firebase.google.com, sign in with your Google account, **Add project**
+   (name it BLUBLUB; Google Analytics can be off).
+2. In the project: **Add app → Android**, package name **`com.blublub.app`**, then **Download
+   google-services.json**. Send that file in the chat (it's the app's address book for
+   Firebase, not a password); it goes in `android/app/` and the next APK can receive alerts.
+3. In Firebase: **Project settings → Service accounts → Generate new private key**. This file
+   *is* a secret: don't send it in the chat. Open your Supabase project → **Edge Functions →
+   Secrets** (or Project settings → Edge Functions), add a secret named
+   **`FCM_SERVICE_ACCOUNT`** and paste the whole file's contents as its value.
+4. Install the new APK on both phones and open BLUBLUB once: each phone registers itself, and
+   from then on messages, taps and letters arrive as alerts even when the app is closed.
+
+Privacy: the alert's words (the message preview) pass through Google's notification service,
+as with other messaging apps.
 
 ## Good to know
 

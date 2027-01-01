@@ -5,6 +5,67 @@
 
 ---
 
+## 2027-01-01 — Milestone 21: nine additions (Claude)
+
+**Owner's request**: "please do all those suggestions" (message alerts, thinking-of-you taps,
+open-when letters, on this day, date night planner, app lock, weekly check-in, download
+everything, and removing the emojis), then "I approve everything you ask for permission for
+supabase as long as it doesn't reach the egress limit and you don't break my app", "I will be
+afk so please do it by yourself".
+
+**Database** (through the Supabase connector, each also in `supabase/migrations/`, additive and
+safe to re-run): `letters` + `letter_bodies` + `checkins` (20270101120000), `date_ideas.event_id`
+(20270101130000), `device_tokens` + `register_device()` + `push_log` + pg_net + triggers on
+`messages`/`letters` (20270101140000). Edge Function `push` deployed (`supabase/functions/push`).
+New tables are reached through `lib/extra-db.ts` (the generated types don't know them).
+
+1. **On this day** (`components/OnThisDay.tsx`): photos taken on today's date in earlier years, on
+   Home (both layouts) and at the top of the feed; one request (`taken_on in (15 dates)`), one
+   batched link request, cached an hour.
+2. **Taps** (`lib/taps.ts`, `components/TapRow.tsx`): six cat stickers (thinking of you, miss you,
+   a hug, proud of you, thank you, sleep well) sent as chat messages `[tap:key] words`; big
+   sticker in chat, words elsewhere (`messageText()` in previews, alerts, the notification list).
+   On Home, behind a cat button in the chat bar, and a new **fifth widget** "Send a little
+   something" with three buttons (opens `/?tap=key`; `useTapFromLink` sends once and clears it).
+3. **Letters** (`/letters`): sealed until a date or "open when…"; the words are only returned by
+   the database once the letter may be opened (`letter_is_open`), the reader can only mark it
+   opened (`open_letter`). Home shows "A letter from Angel is ready to open". Verified with a
+   rolled-back SQL test (results in TESTING_GUIDE). New drawn envelope icon (`Mail`).
+4. **Date nights** (`/dates`, also the calendar's sheet): ready-made ideas, Plan it (day + time)
+   creates an ordinary `events` row (phone reminder an hour before, countdown widget) linked from
+   the idea; after the day, "How was it?" (add a photo / done).
+5. **Weekly check-in** (Care): closeness 1-5, went well, need; partner's answers after both; a
+   12-week chart (your line solid in `--primary-deep`, partner dashed in blue, or orange when the
+   couple's colour is blue: pairs checked with the dataviz colour validator; names at line ends,
+   a list view, tap/hover readout).
+6. **App lock** (Profile): per device, whole app or private parts (Diary, Letters, 18+), PIN
+   4-6 digits as a salted SHA-256 hash, fingerprint/face on phones (Android's BiometricPrompt via
+   BlublubNative, `USE_BIOMETRIC`), re-locks after a minute in the background; "Forgot your PIN?
+   Sign out" on the lock screen. Browser test: 9/9 checks (see TESTING_GUIDE).
+7. **Download everything** (Profile): one zip (photos by date and caption, index.html, text files,
+   data.json; voice notes left out). Own stored-ZIP writer (`lib/zip.ts`, tested with `unzip`),
+   streamed: web download, or Downloads/BLUBLUB on the phone (BlublubNative.saveStart/Chunk/
+   Finish, MediaStore). Shows the photo count and size first. Tested end to end in the browser.
+8. **No emojis** in the app's own text (reactions kept): diary moods show cat stickers (stored
+   values unchanged), Appearance colour names show only swatches, Our Room's placeholder is the
+   sprout icon, Look Back draws its hearts, reminder titles are plain. Tests updated.
+9. **Message alerts while closed**: Firebase Cloud Messaging (firebase-messaging 25.0.1),
+   `BlublubMessagingService` (shows partner messages, taps and letters when BLUBLUB isn't on
+   screen, opens the right screen), registration once a day. **Waits for the owner's Firebase
+   project** (google-services.json in android/app, FCM_SERVICE_ACCOUNT secret in Supabase); until
+   then the triggers don't fire (no registered phones) and the function answers "not set up yet"
+   (checked through pg_net).
+
+Also: the test harness understands `in.(…)` filters; a pre-existing empty `catch {}` in
+ThemeEditor got a comment (lint error).
+
+**Verified (run here)**: `tsc`; `bun test` 42/42; eslint/prettier on changed files; `vite build`;
+`build:spa`; spa-smoke ALL PASSED; offline-check ALL PASSED; widget tests BUILD SUCCESSFUL (the
+new widget in every style looked at); screenshots of Home, Letters (list, read, write), Care
+check-in, Date nights (and Plan it, ideas), Chat taps, in Classic and Modern; the export zip
+checked with `unzip -t` and its page opened; app lock browser test; letters rules SQL test; push
+function reachable. **Not tried on a real phone**; alerts can't be tried until Firebase exists.
+
 ## 2027-01-01 — Milestone 20: Memories feed (Claude)
 
 **Owner's request**: after a review of the feed (who posted is invisible, new posts get buried,

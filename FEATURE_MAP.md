@@ -18,6 +18,14 @@
 | Bucket list | `/bucket` | `routes/_authenticated/bucket.tsx` | `bucket_list` | yes |
 | Budget (premium) | `/budget` | `routes/_authenticated/budget.tsx`, `components/PremiumGate.tsx` | `expenses`, `budget_goals`, `savings_*`, `bills` | yes |
 | Memories (photos) | `/photos` | `routes/_authenticated/photos.tsx`, `lib/signed-urls.ts` | `photos`, `photo_reactions`, `photo_comments` | yes |
+| Letters ("open when…", sealed until a date) | `/letters` | `routes/_authenticated/letters.tsx`, `lib/letters.ts`, `components/LetterReady.tsx` | `letters`, `letter_bodies` (words only readable once open, enforced by the database) | yes |
+| Date nights (ideas, Plan it, how was it) | `/dates` (+ calendar sheet) | `components/DateNightPlanner.tsx`, `routes/_authenticated/dates.tsx` | `date_ideas` (+ `event_id`), `events` | yes |
+| Weekly check-in (Care) | `/wellbeing` | `components/WeeklyCheckin.tsx` | `checkins` | yes |
+| On this day (Home, feed) | `/`, `/photos` | `components/OnThisDay.tsx` | `photos` | yes |
+| Thinking-of-you taps (Home, chat, widget) | `/`, `/chat` | `lib/taps.ts`, `components/TapRow.tsx` | `messages` (body starts with `[tap:key]`) | yes |
+| App lock (PIN, fingerprint) | Profile | `lib/app-lock.ts`, `components/LockScreen.tsx`, `components/AppLockSettings.tsx`, `lib/biometric.ts` (phone: `spa/biometric.ts`) | on the device only | yes |
+| Download everything (zip) | Profile | `lib/export-all.ts`, `lib/zip.ts`, `components/DownloadEverything.tsx`, `lib/save-file.ts` (phone: `spa/save-file.ts`) | reads everything | yes |
+| Message alerts while closed (push) | phone | `android/.../BlublubMessagingService.java`, `spa/phone.ts` (registers), `supabase/functions/push/` | `device_tokens`, `push_log`, triggers on `messages`, `letters` | yes |
 | Memory Book (PDF) | `/memory-book` | `routes/_authenticated/memory-book.tsx`, `lib/memory-book.ts`, `lib/style-paint.ts` | `photos` | yes |
 | Look Back video | from Memories | `components/LookBack.tsx`, `lib/lookback-*.ts` | several | yes |
 | Daily questions (answers reveal when both replied; the Archive keeps every answer forever) | `/questions` | `routes/_authenticated/questions.tsx` | `questions`, `question_answers` | yes |

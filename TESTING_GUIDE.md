@@ -234,3 +234,17 @@ These cannot be verified in the sandbox; the owner (or an agent with access) sho
 
 Lovable builds and hosts from the `main` branch. Work happens on a feature branch; merging to
 `main` syncs to Lovable. Never force-push (see `AGENTS.md`).
+
+
+## Checks added with Milestone 21 (2027-01-01)
+
+- `bun test` includes `tests/zip.test.ts`: the "Download everything" zip writer, checked with the
+  standard `unzip` tool when the computer has it (skipped otherwise).
+- The test harness (`scripts/visual/harness.mjs`) understands `in.(…)` filters, so seeded data can
+  drive On this day and the date planner. Seed `db.tables.letters`, `letter_bodies`, `checkins`,
+  `date_ideas` like any other table.
+- Database rules for letters were checked with a rolled-back SQL test (a made-up couple): the reader
+  sees both envelopes but only the words of letters that may be opened, can't edit or open early,
+  and another couple sees nothing. Re-run it before changing `letter_is_open` or the policies.
+- On a real phone, still to confirm: fingerprint unlock, saving the zip into Downloads/BLUBLUB,
+  the "Send a little something" widget buttons, and message alerts once Firebase is set up.
