@@ -9,6 +9,7 @@ import { useCommitmentReminders } from "@/lib/commitments";
 import { useLocationPublisher } from "@/lib/location";
 import { PhoneSync } from "@/lib/phone";
 import { SideMenuContext } from "@/lib/side-menu";
+import { useTapFromLink } from "@/lib/taps";
 
 /**
  * The app is browsable signed out — signing in happens inside Profile & Settings.
@@ -47,6 +48,7 @@ function Shell() {
   const swipe = useSwipeTabs();
   useLocationPublisher();
   useCommitmentReminders();
+  useTapFromLink();
 
   // Fetch the tab pages' code once the app has settled, so the first visit to a tab doesn't wait.
   useEffect(() => {

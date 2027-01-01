@@ -79,6 +79,8 @@ final class WidgetViews {
                 return countdown(context, m, look, heightDp);
             case FEELING:
                 return feeling(context, m, look, widthDp, heightDp);
+            case TAP:
+                return tap(context, m, look);
             default:
                 return question(context, m, look, widthDp, heightDp);
         }
@@ -254,6 +256,37 @@ final class WidgetViews {
             v.setOnClickPendingIntent(R.id.wg_btn, BlublubWidgets.open(c, "/cooldown"));
         }
         finish(c, v, "/cooldown", description);
+        return v;
+    }
+
+    /** Three cat buttons; each opens the app with "?tap=…", which sends that tap (lib/taps.ts). */
+    private static RemoteViews tap(Context c, WidgetModel m, Look look) {
+        RemoteViews v = card(c, R.layout.wg_tap, look);
+        String partner = m.partner != null && !m.partner.isEmpty() ? m.partner : null;
+        v.setTextViewText(R.id.wg_label, (partner == null ? "SEND A LITTLE SOMETHING" : "SEND " + partner)
+            .toUpperCase(Locale.getDefault()));
+        int[][] ids = {
+            {R.id.wg_tap1, R.id.wg_tap1_bg, R.id.wg_tap1_art, R.id.wg_tap1_text, R.drawable.wg_tap_thinking},
+            {R.id.wg_tap2, R.id.wg_tap2_bg, R.id.wg_tap2_art, R.id.wg_tap2_text, R.drawable.wg_tap_miss},
+            {R.id.wg_tap3, R.id.wg_tap3_bg, R.id.wg_tap3_art, R.id.wg_tap3_text, R.drawable.wg_tap_hug},
+        };
+        String[] keys = {"thinking", "miss", "hug"};
+        String[] labels = {"Thinking of you", "Miss you", "A hug"};
+        for (int i = 0; i < 3; i++) {
+            if (look.pixel) v.setImageViewResource(ids[i][1], R.drawable.wg_surface_square);
+            v.setInt(ids[i][1], "setColorFilter", look.soft);
+            Bitmap art = BitmapFactory.decodeResource(c.getResources(), ids[i][4]);
+            if (art != null) {
+                // The stickers are 50x50 pixel art drawn at 10x: shrink back to the grid, then scale up crisply
+                Bitmap grid = Bitmap.createScaledBitmap(art, 50, 50, false);
+                v.setImageViewBitmap(ids[i][2], crisp(c, grid, 56));
+            }
+            v.setTextViewText(ids[i][3], labels[i]);
+            v.setTextColor(ids[i][3], look.onSoft);
+            v.setOnClickPendingIntent(ids[i][0], BlublubWidgets.open(c, "/?tap=" + keys[i]));
+            v.setContentDescription(ids[i][0], "Send " + labels[i]);
+        }
+        finish(c, v, "/chat", "Send " + (partner == null ? "your partner" : partner) + " a little something");
         return v;
     }
 

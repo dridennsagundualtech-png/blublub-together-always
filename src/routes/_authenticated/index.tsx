@@ -24,6 +24,8 @@ import {
 import { useDerivedDates } from "@/lib/calendar-sources";
 import { ModernHome, type UpNext } from "@/components/ModernHome";
 import { useSkin } from "@/lib/use-skin";
+import { OnThisDay } from "@/components/OnThisDay";
+import { TapRow } from "@/components/TapRow";
 
 export const Route = createFileRoute("/_authenticated/")({
   head: () => ({
@@ -335,6 +337,16 @@ function HomePage() {
         </span>
       </Link>
 
+      {/* One-tap cats for your partner */}
+      {partner ? (
+        <>
+          <h2 className="mb-2 mt-7 font-display text-lg font-bold text-foreground">
+            Send {partnerName} a little something
+          </h2>
+          <TapRow />
+        </>
+      ) : null}
+
       {/* In progress */}
       <h2 className="mb-3 mt-7 font-display text-lg font-bold text-foreground">In progress</h2>
       <div className="grid grid-cols-2 gap-3">
@@ -357,6 +369,8 @@ function HomePage() {
           value={bucketTotal ? (bucketDone / bucketTotal) * 100 : 0}
         />
       </div>
+
+      <OnThisDay className="mt-7" />
 
       {/* Memories — the latest photo, big */}
       <div className="mb-3 mt-7 flex items-end justify-between">

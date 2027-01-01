@@ -32,6 +32,7 @@ import { signedUrls } from "@/lib/signed-urls";
 import { cn } from "@/lib/utils";
 import { ReactionGlyph, StyleIcon } from "@/components/pixel-art";
 import { useAuthUser, useCoupleId, useMemberAvatars, useMembers } from "@/lib/session";
+import { OnThisDay } from "@/components/OnThisDay";
 
 const FREE_BATCH = 1;
 const PREMIUM_EXTRA = 5;
@@ -396,6 +397,7 @@ function PhotosPage() {
               </li>
             );
           })()}
+          {dateFilter ? null : <OnThisDay asListItem />}
           {buildFeedPosts(all, sortOrder).map((post) => (
             <FeedPostCard
               key={post.key}

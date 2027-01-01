@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { todayISO } from "@/lib/badges";
 import { useAuthUser, useCoupleId, usePartner } from "@/lib/session";
+import { messageText } from "@/lib/taps";
 
 export type NotifKind =
   | "message"
@@ -239,7 +240,7 @@ export function useAppNotifications() {
           id: `msg-${m.id}`,
           kind: "message",
           title: "New message",
-          body: m.body?.slice(0, 80) || `${partnerName} sent you a message`,
+          body: messageText(m.body).slice(0, 80) || `${partnerName} sent you a message`,
           href: "/chat",
           at: m.created_at,
         });
@@ -307,9 +308,7 @@ export function useAppNotifications() {
           id: `feel-${f.id}`,
           kind: "feeling",
           title: `${partnerName} updated how they feel`,
-          body: f.need
-            ? `Needs: ${f.need}`
-            : f.feeling?.slice(0, 80) || "Open Care to see more",
+          body: f.need ? `Needs: ${f.need}` : f.feeling?.slice(0, 80) || "Open Care to see more",
           href: "/wellbeing",
           at: f.created_at,
         });

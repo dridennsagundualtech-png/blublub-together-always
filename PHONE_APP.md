@@ -187,7 +187,7 @@ helps; if a file still fails, add Google's copy of Maven Central for that run wi
 Ask the owner for `blublub.keystore` first (put it in `android/app/`), or the APK won't
 install over theirs. `check-apk.sh` must end with `APK CHECK PASSED` before the APK is handed
 out: it checks the version, the signature, that the app inside is the tested build, that every
-picture is inside, that nothing loads from Google Fonts or code servers, the 4 widgets and the
+picture is inside, that nothing loads from Google Fonts or code servers, the 5 widgets and the
 no leftover mascot pictures.
 
 ## Good to know

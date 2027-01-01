@@ -110,6 +110,7 @@ public class WidgetPreviewTest {
                 render(c, WidgetViews.build(c, WidgetKind.FEELING, m, s[0], s[1]), s[0], s[1], new File(dir, skin + "-feeling-" + i + ".png"));
                 render(c, WidgetViews.build(c, WidgetKind.QUESTION, m, w[0], w[1]), w[0], w[1], new File(dir, skin + "-question-" + i + ".png"));
                 render(c, WidgetViews.build(c, WidgetKind.FEELING, m, w[0], w[1]), w[0], w[1], new File(dir, skin + "-feelingwide-" + i + ".png"));
+                render(c, WidgetViews.build(c, WidgetKind.TAP, m, w[0], w[1]), w[0], w[1], new File(dir, skin + "-tap-" + i + ".png"));
             }
         }
         WidgetModel out = model("classic", false, false);
@@ -123,5 +124,6 @@ public class WidgetPreviewTest {
         render(c, WidgetViews.build(c, WidgetKind.COUNTDOWN, p, 172, 172), 172, 172, new File(dir, "preview-countdown.png"));
         render(c, WidgetViews.build(c, WidgetKind.QUESTION, p, 352, 172), 352, 172, new File(dir, "preview-question.png"));
         render(c, WidgetViews.build(c, WidgetKind.FEELING, p, 172, 172), 172, 172, new File(dir, "preview-feeling.png"));
+        render(c, WidgetViews.build(c, WidgetKind.TAP, p, 352, 172), 352, 172, new File(dir, "preview-tap.png"));
     }
 }

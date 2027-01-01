@@ -26,6 +26,8 @@ import { FEELING_BY_KEY, decodeFeeling } from "@/lib/feelings";
 import { timeAgo } from "@/lib/location";
 import { questionFor, useQuestionBank, type OccasionCtx } from "@/lib/daily-question";
 import { signedUrls } from "@/lib/signed-urls";
+import { OnThisDay } from "@/components/OnThisDay";
+import { TapRow } from "@/components/TapRow";
 
 export type UpNext = {
   key: string;
@@ -178,6 +180,19 @@ export function ModernHome(p: ModernHomeProps) {
         />
       </Section>
 
+      {/* One-tap cats */}
+      {p.hasPartner ? (
+        <section className="mt-8">
+          <h3
+            className="mb-2 text-[0.8rem] font-semibold text-muted-foreground"
+            style={{ fontFamily: "var(--font-sans)", letterSpacing: "0.01em" }}
+          >
+            Send {p.partnerName} a little something
+          </h3>
+          <TapRow />
+        </section>
+      ) : null}
+
       {/* Up next: plans, then the shared lists */}
       <Section title="Up next" link={{ to: "/calendar", label: "Calendar" }}>
         {p.upNext.length ? (
@@ -221,6 +236,8 @@ export function ModernHome(p: ModernHomeProps) {
           }
         />
       </Section>
+
+      <OnThisDay className="mt-8" />
 
       {/* Memories */}
       <Section title="Memories" link={{ to: "/photos", label: "All", search: { view: "feed" } }}>

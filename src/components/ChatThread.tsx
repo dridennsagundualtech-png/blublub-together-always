@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { Mic, Send, Share2, Square } from "@/components/icons";
+import { HeartHandshake, Mic, Send, Share2, Square } from "@/components/icons";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { VoiceNote } from "@/components/VoiceNote";
 import { playChirp } from "@/hooks/use-sound";
 import { useAuthUser, useCoupleId, useMemberAvatars, useMembers } from "@/lib/session";
+import { parseTap, tapPicture } from "@/lib/taps";
+import { TapRow } from "@/components/TapRow";
 
 /** Small round avatar next to every bubble — uses the profile photo when set. */
 function ChatAvatar({ userId, name }: { userId: string; name: string }) {
@@ -33,6 +35,7 @@ export function ChatThread({ variant }: { variant: "page" | "sheet" }) {
   const { data: members } = useMembers();
   const qc = useQueryClient();
   const [text, setText] = useState("");
+  const [tapsOpen, setTapsOpen] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
   const { data: messages } = useQuery({
@@ -169,11 +172,33 @@ export function ChatThread({ variant }: { variant: "page" | "sheet" }) {
     <>
       {messages && messages.length === 0 ? (
         <p className="py-10 text-center text-sm text-muted-foreground">
-          No messages yet. Say something sweet 💗
+          No messages yet. Say something sweet, or send a cat below.
         </p>
       ) : null}
       {(messages ?? []).map((m) => {
         const mine = m.created_by === user?.id;
+        const tap = m.audio_path ? null : parseTap(m.body);
+        if (tap) {
+          return (
+            <div
+              key={m.id}
+              className={`flex max-w-[85%] items-end gap-2 ${mine ? "self-end flex-row-reverse" : "self-start"}`}
+            >
+              <ChatAvatar userId={m.created_by} name={mine ? "You" : nameOf(m.created_by)} />
+              <div className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
+                <img
+                  src={tapPicture(tap)}
+                  alt=""
+                  className="tap-sticker size-24 object-contain"
+                  style={{ imageRendering: "pixelated" }}
+                />
+                <p className="text-xs font-bold text-muted-foreground">
+                  {mine ? tap.label : `${nameOf(m.created_by)}: ${tap.label}`}
+                </p>
+              </div>
+            </div>
+          );
+        }
         return (
           <div
             key={m.id}
@@ -229,7 +254,23 @@ export function ChatThread({ variant }: { variant: "page" | "sheet" }) {
           : "border-t border-border/40 bg-background pb-[env(safe-area-inset-bottom)]"
       }
     >
+      {tapsOpen ? (
+        <div className="mx-auto max-w-lg px-3 pt-2">
+          <TapRow onSent={() => setTapsOpen(false)} />
+        </div>
+      ) : null}
       <div className="mx-auto flex max-w-lg items-center gap-2 px-4 py-2">
+        <button
+          type="button"
+          aria-label={tapsOpen ? "Hide the cats" : "Send a cat"}
+          aria-expanded={tapsOpen}
+          onClick={() => setTapsOpen((v) => !v)}
+          className={`press grid size-12 shrink-0 place-items-center rounded-full shadow-soft ${
+            tapsOpen ? "bg-primary text-primary-foreground" : "bg-card text-primary"
+          }`}
+        >
+          <HeartHandshake className="size-5" />
+        </button>
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}

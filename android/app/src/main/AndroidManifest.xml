@@ -70,6 +70,17 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_feeling_info" />
         </receiver>
+        <receiver
+            android:name=".widgets.TapWidget"
+            android:exported="true"
+            android:label="@string/widget_tap_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_tap_info" />
+        </receiver>
         <!-- Redraws the widgets when the day, the clock, the time zone or the language changes. -->
         <receiver
             android:name=".widgets.WidgetClock"

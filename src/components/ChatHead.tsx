@@ -10,6 +10,7 @@ import { useBadges } from "@/lib/badges";
 import { notifyNow } from "@/lib/notify";
 import { loadNotifySettings } from "@/lib/notify-settings";
 import { useAuthUser, useCoupleId, useMemberAvatars, usePartner } from "@/lib/session";
+import { messageText } from "@/lib/taps";
 
 const SIZE = 56;
 const EDGE = 12;
@@ -88,7 +89,7 @@ export function ChatHead() {
           void qc.invalidateQueries({ queryKey: ["badges"] });
           const row = payload.new as { created_by: string; body: string | null };
           if (row.created_by === user?.id) return;
-          const text = row.body?.trim() || "🎤 Voice note";
+          const text = messageText(row.body).trim() || "Voice note";
           playChirp("pop");
           notifyAway(partnerName.current, text);
           if (!quiet.current) setPreview(text);

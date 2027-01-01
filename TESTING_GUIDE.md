@@ -198,7 +198,7 @@ Run these after touching shared styles, games, or navigation.
 ### Notifications and widgets (phone app)
 - [ ] Logic: `bun test tests/phone` — which reminders get planned (question, commitments,
       plans, bills, anniversary, birthdays) and what the widgets are handed.
-- [ ] Widgets in every style: `scripts/phone/widget-tests/run.sh` — lays out the 4 widgets the
+- [ ] Widgets in every style: `scripts/phone/widget-tests/run.sh` — lays out the 5 widgets the
       way a launcher does at two sizes in every style, plus the flow tests (reads the app's JSON,
       tap areas, opening screens). Look at `android/app/build/widget-previews/`.
 - [ ] Profile → Notifications shows "Turn on" / "Open settings" / the switches, in each style.
