@@ -23,6 +23,7 @@ import { PHONE_APP } from "@/lib/platform";
 import { useNotificationPermission } from "@/lib/use-notify-permission";
 import { forgetAllSignedUrls, forgetSignedUrl, signedUrl } from "@/lib/signed-urls";
 import { useAuthUser, useCouple, usePartner, useProfile, useRefreshSession } from "@/lib/session";
+import { DownloadEverything } from "@/components/DownloadEverything";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
@@ -277,6 +278,11 @@ function ProfilePage() {
             ? `Paired with ${partner.display_name ?? "your partner"}`
             : "Waiting for your partner to join."}
         </p>
+      </Card>
+
+      <SectionTitle>Keep a copy</SectionTitle>
+      <Card>
+        <DownloadEverything />
       </Card>
 
       <SectionTitle>Redeem a code</SectionTitle>

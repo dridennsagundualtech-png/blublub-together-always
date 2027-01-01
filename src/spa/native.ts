@@ -10,6 +10,11 @@ export interface BlublubNativePlugin {
   openNotificationSettings(): Promise<void>;
   /** Saves what the home-screen widgets show (JSON, see src/lib/widget-data.ts) and redraws them. */
   updateWidgets(options: { data: string }): Promise<void>;
+  /** Starts saving a file to Downloads/BLUBLUB; the content follows in pieces (saveChunk). */
+  saveStart(options: { name: string; mime: string }): Promise<{ id: string }>;
+  saveChunk(options: { id: string; base64: string }): Promise<void>;
+  /** Finishes the file (or throws it away with cancel) and says where it is. */
+  saveFinish(options: { id: string; cancel?: boolean }): Promise<{ where: string }>;
   /** A widget was tapped: `route` is the screen to open (also when the tap started the app). */
   addListener(
     eventName: "openRoute",

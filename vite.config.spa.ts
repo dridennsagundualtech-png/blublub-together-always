@@ -82,6 +82,11 @@ export default defineConfig({
         find: /^@\/lib\/phone$/,
         replacement: path.resolve(process.cwd(), "src/spa/phone.ts"),
       },
+      // "Download everything" saves into the phone's Downloads folder (src/spa/save-file.ts).
+      {
+        find: /^@\/lib\/save-file$/,
+        replacement: path.resolve(process.cwd(), "src/spa/save-file.ts"),
+      },
       { find: "@", replacement: path.resolve(process.cwd(), "src") },
     ],
   },
