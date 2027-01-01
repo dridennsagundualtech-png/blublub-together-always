@@ -5,7 +5,14 @@ import { toast } from "sonner";
 import { Bell, Map as MapIcon, MapPin, Palette, ChevronRight, UserRound } from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { AppLayout } from "@/components/AppLayout";
-import { Card, Field, GhostButton, PrimaryButton, SectionTitle, TextInput } from "@/components/ui-kit";
+import {
+  Card,
+  Field,
+  GhostButton,
+  PrimaryButton,
+  SectionTitle,
+  TextInput,
+} from "@/components/ui-kit";
 import { SignInPanel } from "@/components/SignInPanel";
 import { compressImage } from "@/lib/image";
 import { useIsAdmin } from "@/lib/admin";
@@ -31,7 +38,6 @@ export const Route = createFileRoute("/_authenticated/profile")({
   }),
   component: ProfilePage,
 });
-
 
 /* ------------------------------------------------------------------ */
 /*  PROFILE PAGE                                                       */
@@ -129,7 +135,7 @@ function ProfilePage() {
     onSuccess: () => {
       setCode("");
       refresh();
-      toast.success("Premium unlocked ✨");
+      toast.success("Premium unlocked");
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -142,7 +148,12 @@ function ProfilePage() {
 
   if (!user) {
     return (
-      <AppLayout title="Profile" subtitle="Sign in to your space" critter="cat" requireCouple={false}>
+      <AppLayout
+        title="Profile"
+        subtitle="Sign in to your space"
+        critter="cat"
+        requireCouple={false}
+      >
         <p className="mb-3 px-1 text-sm text-muted-foreground">
           Sign in or create an account to load your couple space.
         </p>
@@ -197,11 +208,7 @@ function ProfilePage() {
             />
           </Field>
           <Field label="Your birthday">
-            <TextInput
-              type="date"
-              value={birthday}
-              onChange={(e) => setBirthday(e.target.value)}
-            />
+            <TextInput type="date" value={birthday} onChange={(e) => setBirthday(e.target.value)} />
           </Field>
           <PrimaryButton disabled={save.isPending} onClick={() => save.mutate()}>
             Save
@@ -222,7 +229,6 @@ function ProfilePage() {
         </span>
         <ChevronRight className="size-4 text-muted-foreground" />
       </Link>
-
 
       <MapSettingsCard />
 
@@ -267,7 +273,9 @@ function ProfilePage() {
           </span>
         </p>
         <p className="mt-1 text-xs text-muted-foreground">
-          {partner ? `Paired with ${partner.display_name ?? "your partner"} 🩷` : "Waiting for your partner to join."}
+          {partner
+            ? `Paired with ${partner.display_name ?? "your partner"}`
+            : "Waiting for your partner to join."}
         </p>
       </Card>
 
@@ -290,17 +298,23 @@ function ProfilePage() {
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
           {profile?.is_premium
-            ? "Premium is active on your account ✨"
+            ? "Premium is active on your account"
             : "Codes are single-use and expire."}
         </p>
       </Card>
 
       {isAdmin ? (
         <div className="mt-4 flex justify-center gap-4">
-          <Link to="/admin-codes" className="press text-xs font-semibold text-muted-foreground underline">
+          <Link
+            to="/admin-codes"
+            className="press text-xs font-semibold text-muted-foreground underline"
+          >
             Code generator
           </Link>
-          <Link to="/admin-users" className="press text-xs font-semibold text-muted-foreground underline">
+          <Link
+            to="/admin-users"
+            className="press text-xs font-semibold text-muted-foreground underline"
+          >
             Member access
           </Link>
         </div>
@@ -377,8 +391,8 @@ function MapSettingsCard() {
             <p className="text-[11px] leading-snug text-muted-foreground">
               Without a key, satellite photos come from Sentinel-2: clear for cities and nature,
               blurry up close. For street-level detail, make a free ArcGIS Location Platform
-              account, create an API key with &quot;Static basemap tiles&quot;, and paste it here
-              (2 million free map tiles a month).
+              account, create an API key with &quot;Static basemap tiles&quot;, and paste it here (2
+              million free map tiles a month).
             </p>
           </div>
         ) : null}
@@ -405,7 +419,7 @@ function AnniversaryReminderCard() {
           onClick={() => {
             void ask().then((r) =>
               toast[r === "granted" ? "success" : "message"](
-                r === "granted" ? "Reminders on 🩷" : "Notifications are blocked in your browser",
+                r === "granted" ? "Reminders on" : "Notifications are blocked in your browser",
               ),
             );
           }}

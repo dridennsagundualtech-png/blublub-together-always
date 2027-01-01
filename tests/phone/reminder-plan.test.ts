@@ -93,8 +93,8 @@ describe("commitments, plans and bills", () => {
       }),
     );
     expect(plan.map((n) => `${hhmm(n.at)} ${n.title}`)).toEqual([
-      "2026-11-27 18:30 Dinner in an hour 📅",
-      "2026-11-29 09:00 Today: Beach day 📅",
+      "2026-11-27 18:30 Dinner in an hour",
+      "2026-11-29 09:00 Today: Beach day",
     ]);
     expect(plan[0]!.body).toBe("At 7:30 pm · on your shared calendar.");
   });
@@ -125,8 +125,8 @@ describe("commitments, plans and bills", () => {
       }),
     );
     expect(plan.map((n) => `${hhmm(n.at)} ${n.title}`)).toEqual([
-      "2026-11-28 09:00 Phone is due today 💸",
-      "2026-12-01 09:00 Rent is due today 💸",
+      "2026-11-28 09:00 Phone is due today",
+      "2026-12-01 09:00 Rent is due today",
     ]);
     expect(plan[1]!.body).toContain("1,200");
   });
@@ -136,9 +136,9 @@ describe("special days", () => {
   test("anniversary countdown inside the next month, with the day itself", () => {
     const plan = buildReminderPlan(input({ question: null, anniversary: "2020-12-03" }));
     expect(plan.map((n) => `${hhmm(n.at)} ${n.title}`)).toEqual([
-      "2026-11-30 09:00 Anniversary coming up 🩷",
-      "2026-12-02 09:00 Anniversary coming up 🩷",
-      "2026-12-03 09:00 Happy 6th anniversary! 🩷",
+      "2026-11-30 09:00 Anniversary coming up",
+      "2026-12-02 09:00 Anniversary coming up",
+      "2026-12-03 09:00 Happy 6th anniversary!",
     ]);
     // (7 days before was today at 9:00, already past.)
     // 6 years from 3 Dec 2020, with one leap day (2024): 6 × 365 + 1.
@@ -155,9 +155,9 @@ describe("special days", () => {
       }),
     );
     expect(plan.map((n) => `${hhmm(n.at)} ${n.title}`)).toEqual([
-      "2026-11-29 09:00 Angel's birthday is tomorrow 🎂",
-      "2026-11-30 08:00 It's Angel's birthday! 🎂",
-      "2026-12-10 08:00 Happy birthday, Den! 🎂",
+      "2026-11-29 09:00 Angel's birthday is tomorrow",
+      "2026-11-30 08:00 It's Angel's birthday!",
+      "2026-12-10 08:00 Happy birthday, Den!",
     ]);
     expect(plan[1]!.route).toBe("/chat");
   });

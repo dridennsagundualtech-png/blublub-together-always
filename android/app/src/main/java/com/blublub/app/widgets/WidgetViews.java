@@ -379,8 +379,8 @@ final class WidgetViews {
     private static String status(WidgetModel m) {
         String partner = m.partner != null && !m.partner.isEmpty() ? m.partner : "Your partner";
         if (!m.answeredToday()) return "Answers show once you both reply";
-        if (m.answeredMe && m.answeredPartner) return "You both answered ♥";
-        if (m.answeredMe) return "You answered ✓ waiting for " + partner;
+        if (m.answeredMe && m.answeredPartner) return "You both answered";
+        if (m.answeredMe) return "You answered, waiting for " + partner;
         if (m.answeredPartner) return partner + " answered — your turn";
         return "Answers show once you both reply";
     }

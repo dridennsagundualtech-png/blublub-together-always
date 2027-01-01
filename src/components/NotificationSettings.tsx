@@ -40,7 +40,7 @@ export function NotificationSettings() {
   function turnOn() {
     playChirp("tap");
     void ask().then((result) => {
-      if (result === "granted") toast.success("Notifications on 🩷");
+      if (result === "granted") toast.success("Notifications on");
       else if (result === "denied") toast.message("Notifications are off in your phone's settings");
     });
   }

@@ -138,7 +138,9 @@ export function EmptyState({
 }) {
   return (
     <div className="surface-quiet flex flex-col items-center gap-2 px-5 py-10 text-center">
-      <div className="grid size-14 place-items-center rounded-full bg-primary/10 text-primary"><Heart className="size-6" /></div>
+      <div className="grid size-14 place-items-center rounded-full bg-primary/10 text-primary">
+        <Heart className="size-6" />
+      </div>
       {title ? <p className="font-display text-base font-extrabold">{title}</p> : null}
       <p className="max-w-xs text-sm text-muted-foreground">{text}</p>
       {action}
@@ -147,7 +149,9 @@ export function EmptyState({
 }
 
 export function Money({ value }: { value: number }) {
-  return <>{new Intl.NumberFormat(undefined, { style: "currency", currency: "USD" }).format(value)}</>;
+  return (
+    <>{new Intl.NumberFormat(undefined, { style: "currency", currency: "USD" }).format(value)}</>
+  );
 }
 
 export function ProgressBar({
@@ -187,7 +191,7 @@ export function StatCard({ className, children }: { className?: string; children
   return <div className={cn("surface-quiet stat-gradient p-4", className)}>{children}</div>;
 }
 
-/** Small consistency indicator: 🔥 + count of consecutive days. */
+/** Small consistency indicator: a flame + count of consecutive days. */
 export function StreakChip({ days, label = "day streak" }: { days: number; label?: string }) {
   if (days <= 0) return null;
   return (
@@ -226,10 +230,7 @@ export function ListRow({
     <Comp
       type={onClick ? "button" : undefined}
       onClick={onClick}
-      className={cn(
-        "list-row w-full text-left",
-        onClick && "press",
-      )}
+      className={cn("list-row w-full text-left", onClick && "press")}
     >
       <span
         className={cn(

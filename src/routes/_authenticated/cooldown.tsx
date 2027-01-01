@@ -5,7 +5,14 @@ import { toast } from "sonner";
 import { ChevronDown, HeartHandshake, Share2 } from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { AppLayout } from "@/components/AppLayout";
-import { Card, EmptyState, Field, PrimaryButton, SectionTitle, TextArea } from "@/components/ui-kit";
+import {
+  Card,
+  EmptyState,
+  Field,
+  PrimaryButton,
+  SectionTitle,
+  TextArea,
+} from "@/components/ui-kit";
 import { playChirp } from "@/hooks/use-sound";
 import { useAuthUser, useCoupleId, useMembers, usePartner } from "@/lib/session";
 import { useDailyLovePoint } from "@/lib/love-points";
@@ -17,7 +24,6 @@ import {
   type FeelingOption,
 } from "@/lib/feelings";
 import { FeelingTile } from "@/components/FeelingTile";
-
 
 export const Route = createFileRoute("/_authenticated/cooldown")({
   head: () => ({
@@ -111,9 +117,9 @@ function CooldownPage() {
       setNeed("");
       setResponsibility("");
       void qc.invalidateQueries({ queryKey: ["cooldowns"] });
-      toast.success(share ? "Shared with your partner 🩷" : "Saved just for you");
+      toast.success(share ? "Shared with your partner" : "Saved just for you");
       void awardPoint("feelings").then((won) => {
-        if (won) toast.success("+1 Love Point 💗");
+        if (won) toast.success("+1 Love Point");
       });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -133,7 +139,12 @@ function CooldownPage() {
   const filled = moods.length > 0 || feeling.trim() || need.trim() || responsibility.trim();
 
   return (
-    <AppLayout title="Cool-down" subtitle="Fill it in alone, then share" critter="cat" critterPose="curious">
+    <AppLayout
+      title="Cool-down"
+      subtitle="Fill it in alone, then share"
+      critter="cat"
+      critterPose="curious"
+    >
       <Card>
         <div className="flex items-start gap-3">
           <HeartHandshake className="mt-0.5 size-5 shrink-0 text-primary" />
@@ -211,7 +222,9 @@ function CooldownPage() {
               </span>
               <p className="text-base font-extrabold">{peek.label}</p>
               <p className="text-[11px] text-muted-foreground">
-                {moods.includes(peek.key) ? "Picked · let go to close" : "Let go to close · tap to pick"}
+                {moods.includes(peek.key)
+                  ? "Picked · let go to close"
+                  : "Let go to close · tap to pick"}
               </p>
             </div>
           </div>
@@ -226,7 +239,9 @@ function CooldownPage() {
           className="press mt-4 flex w-full items-center justify-between rounded-2xl bg-secondary px-4 py-2.5 text-xs font-extrabold text-secondary-foreground"
         >
           {detailOpen ? "Hide the guided questions" : "Want to say more? Open the guided questions"}
-          <ChevronDown className={`size-4 transition-transform ${detailOpen ? "rotate-180" : ""}`} />
+          <ChevronDown
+            className={`size-4 transition-transform ${detailOpen ? "rotate-180" : ""}`}
+          />
         </button>
 
         {detailOpen ? (
@@ -281,7 +296,6 @@ function CooldownPage() {
         </div>
       </Card>
 
-
       <button
         type="button"
         onClick={() => {
@@ -295,73 +309,73 @@ function CooldownPage() {
       </button>
 
       {!archiveOpen ? null : (entries ?? []).length === 0 ? (
-        <EmptyState text="Nothing here — hopefully it stays that way 🩷" />
+        <EmptyState text="Nothing here — hopefully it stays that way" />
       ) : (
         <ul className="space-y-2 pb-4">
           {(entries ?? []).map((c) => {
             const decoded = decodeFeeling(c.feeling ?? "");
             return (
-            <li key={c.id}>
-              <Card>
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-bold">{nameOf(c.created_by)}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {new Date(c.created_at).toLocaleDateString()}
-                    {c.shared ? "" : " · private"}
-                  </p>
-                </div>
-                {decoded.keys.length ? (
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {decoded.keys.map((k) => {
-                      const f = FEELING_BY_KEY.get(k);
-                      if (!f) return null;
-                      return (
-                        <span
-                          key={k}
-                          className="flex items-center gap-1 rounded-full bg-secondary px-2 py-1 text-[11px] font-bold"
-                        >
-                          <img
-                            src={f.url}
-                            alt=""
-                            className="size-6 object-contain"
-                            style={{ imageRendering: "pixelated" }}
-                          />
-                          {f.label}
-                        </span>
-                      );
-                    })}
+              <li key={c.id}>
+                <Card>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-bold">{nameOf(c.created_by)}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {new Date(c.created_at).toLocaleDateString()}
+                      {c.shared ? "" : " · private"}
+                    </p>
                   </div>
-                ) : null}
-                {decoded.text ? (
-                  <p className="mt-2 text-xs">
-                    <span className="font-bold">Feeling: </span>
-                    {decoded.text}
-                  </p>
-                ) : null}
-                {c.need ? (
-                  <p className="mt-1 text-xs">
-                    <span className="font-bold">Needs: </span>
-                    {c.need}
-                  </p>
-                ) : null}
-                {c.responsibility ? (
-                  <p className="mt-1 text-xs">
-                    <span className="font-bold">My part: </span>
-                    {c.responsibility}
-                  </p>
-                ) : null}
-                {!c.shared && c.created_by === user?.id ? (
-                  <button
-                    type="button"
-                    onClick={() => shareOne.mutate(c.id)}
-                    className="press mt-3 inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-xs font-bold text-accent-foreground"
-                  >
-                    <Share2 className="size-3.5" />
-                    Share with partner
-                  </button>
-                ) : null}
-              </Card>
-            </li>
+                  {decoded.keys.length ? (
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {decoded.keys.map((k) => {
+                        const f = FEELING_BY_KEY.get(k);
+                        if (!f) return null;
+                        return (
+                          <span
+                            key={k}
+                            className="flex items-center gap-1 rounded-full bg-secondary px-2 py-1 text-[11px] font-bold"
+                          >
+                            <img
+                              src={f.url}
+                              alt=""
+                              className="size-6 object-contain"
+                              style={{ imageRendering: "pixelated" }}
+                            />
+                            {f.label}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                  {decoded.text ? (
+                    <p className="mt-2 text-xs">
+                      <span className="font-bold">Feeling: </span>
+                      {decoded.text}
+                    </p>
+                  ) : null}
+                  {c.need ? (
+                    <p className="mt-1 text-xs">
+                      <span className="font-bold">Needs: </span>
+                      {c.need}
+                    </p>
+                  ) : null}
+                  {c.responsibility ? (
+                    <p className="mt-1 text-xs">
+                      <span className="font-bold">My part: </span>
+                      {c.responsibility}
+                    </p>
+                  ) : null}
+                  {!c.shared && c.created_by === user?.id ? (
+                    <button
+                      type="button"
+                      onClick={() => shareOne.mutate(c.id)}
+                      className="press mt-3 inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-xs font-bold text-accent-foreground"
+                    >
+                      <Share2 className="size-3.5" />
+                      Share with partner
+                    </button>
+                  ) : null}
+                </Card>
+              </li>
             );
           })}
         </ul>

@@ -17,6 +17,8 @@ import {
 import { streakFromDates, todayISO } from "@/lib/badges";
 import { usePremiumAccess } from "@/lib/admin";
 import { useAuthUser, useCoupleId, useMembers } from "@/lib/session";
+import { MOODS } from "@/lib/moods";
+import { MoodSticker } from "@/components/MoodSticker";
 
 export const Route = createFileRoute("/_authenticated/nest")({
   head: () => ({
@@ -39,7 +41,6 @@ export const Route = createFileRoute("/_authenticated/nest")({
 type QuickKind = null | "choose" | "diary" | "todo" | "bucket" | "expense";
 type FilterId = "all" | "diary" | "todo" | "bucket" | "budget";
 
-const MOODS = ["🩷", "😊", "🥹", "😴", "🔥", "😤", "🌧️", "✨"];
 const CATEGORIES = ["Food", "Home", "Travel", "Gifts", "Health", "Fun", "Other"] as const;
 
 const FILTERS: { id: FilterId; label: string; icon: typeof BookHeart }[] = [
@@ -277,10 +278,26 @@ function NestPage() {
       {quick === "choose" ? (
         <Sheet title="What do you want to add?" onClose={() => setQuick(null)}>
           <div className="grid gap-3">
-            <ChoiceRow icon={<BookHeart className="size-5" />} title="Diary entry" onClick={() => setQuick("diary")} />
-            <ChoiceRow icon={<ListChecks className="size-5" />} title="To-do" onClick={() => setQuick("todo")} />
-            <ChoiceRow icon={<Sparkles className="size-5" />} title="Bucket list item" onClick={() => setQuick("bucket")} />
-            <ChoiceRow icon={<Wallet className="size-5" />} title="Expense" onClick={() => setQuick("expense")} />
+            <ChoiceRow
+              icon={<BookHeart className="size-5" />}
+              title="Diary entry"
+              onClick={() => setQuick("diary")}
+            />
+            <ChoiceRow
+              icon={<ListChecks className="size-5" />}
+              title="To-do"
+              onClick={() => setQuick("todo")}
+            />
+            <ChoiceRow
+              icon={<Sparkles className="size-5" />}
+              title="Bucket list item"
+              onClick={() => setQuick("bucket")}
+            />
+            <ChoiceRow
+              icon={<Wallet className="size-5" />}
+              title="Expense"
+              onClick={() => setQuick("expense")}
+            />
           </div>
         </Sheet>
       ) : null}
@@ -322,7 +339,7 @@ function QuickDiary({ onDone }: { onDone: () => void }) {
   const qc = useQueryClient();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
-  const [mood, setMood] = useState(MOODS[0]!);
+  const [mood, setMood] = useState(MOODS[0]!.value);
 
   const add = useMutation({
     mutationFn: async () => {
@@ -351,12 +368,14 @@ function QuickDiary({ onDone }: { onDone: () => void }) {
         <div className="flex flex-wrap gap-2">
           {MOODS.map((m) => (
             <button
-              key={m}
+              key={m.value}
               type="button"
-              onClick={() => setMood(m)}
-              className={`press size-10 rounded-full text-lg ${mood === m ? "bg-primary/30 ring-2 ring-primary" : "bg-muted"}`}
+              aria-label={m.label}
+              aria-pressed={mood === m.value}
+              onClick={() => setMood(m.value)}
+              className={`press grid size-12 place-items-center rounded-2xl ${mood === m.value ? "bg-primary/25 ring-2 ring-primary" : "bg-muted"}`}
             >
-              {m}
+              <MoodSticker value={m.value} className="size-10" />
             </button>
           ))}
         </div>
@@ -403,7 +422,12 @@ function QuickTodo({ onDone }: { onDone: () => void }) {
     <Sheet title="New to-do" onClose={onDone}>
       <div className="space-y-3 pb-2">
         <Field label="What needs doing?">
-          <TextInput value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} autoFocus />
+          <TextInput
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            maxLength={120}
+            autoFocus
+          />
         </Field>
         <PrimaryButton disabled={!title.trim() || add.isPending} onClick={() => add.mutate()}>
           Add to-do
@@ -442,7 +466,12 @@ function QuickBucket({ onDone }: { onDone: () => void }) {
     <Sheet title="New bucket list item" onClose={onDone}>
       <div className="space-y-3 pb-2">
         <Field label="A dream for us">
-          <TextInput value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} autoFocus />
+          <TextInput
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            maxLength={120}
+            autoFocus
+          />
         </Field>
         <PrimaryButton disabled={!title.trim() || add.isPending} onClick={() => add.mutate()}>
           Add dream

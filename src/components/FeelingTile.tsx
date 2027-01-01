@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { Heart } from "@/components/icons";
 import { FEELING_BY_KEY, decodeFeeling } from "@/lib/feelings";
 import { timeAgo } from "@/lib/location";
 
@@ -38,8 +39,12 @@ export function FeelingTile({
           ))}
         </span>
       ) : (
-        <span className={`grid place-items-center ${compact ? "h-24 text-5xl" : "h-40 text-7xl"}`}>
-          🫧
+        <span className={`grid place-items-center ${compact ? "h-24" : "h-40"}`}>
+          <Heart
+            className={`${compact ? "size-12" : "size-16"} text-muted-foreground/40`}
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
         </span>
       )}
       <span className="text-sm font-bold leading-snug">

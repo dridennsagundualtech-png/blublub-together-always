@@ -44,7 +44,6 @@ function QuestionsPage() {
   };
   const question = questionFor(bank, today, occasionCtx);
 
-
   const { data: answers } = useQuery({
     queryKey: ["answers", coupleId, question?.id, today],
     enabled: !!coupleId && !!question?.id,
@@ -96,7 +95,7 @@ function QuestionsPage() {
       void qc.invalidateQueries({ queryKey: ["question-archive"] });
       void qc.invalidateQueries({ queryKey: ["badges"] });
       void awardPoint("question").then((won) => {
-        if (won) toast.success("+1 Love Point 💗");
+        if (won) toast.success("+1 Love Point");
       });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -146,7 +145,7 @@ function QuestionsPage() {
                 {theirs ? nameOf(theirs.created_by) : "Your partner"}
               </p>
               <p className="mt-1 whitespace-pre-wrap text-sm">
-                {revealed ? theirs!.body : "Hidden until they answer too 🤫"}
+                {revealed ? theirs!.body : "Hidden until they answer too"}
               </p>
             </li>
           </ul>
@@ -243,8 +242,7 @@ function QuestionArchive({ today }: { today: string }) {
   /** The question of a past day: the one already answered that day if there is one. */
   const questionOn = (date: string) => {
     const row = byDate[date]?.[0] as
-      | { question_id?: string; questions?: { prompt?: string } | null }
-      | undefined;
+      { question_id?: string; questions?: { prompt?: string } | null } | undefined;
     const planned = questionFor(bank, date, occasionCtx);
     return {
       id: row?.question_id ?? planned?.id ?? null,
@@ -276,7 +274,7 @@ function QuestionArchive({ today }: { today: string }) {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["question-archive"] });
       void qc.invalidateQueries({ queryKey: ["badges"] });
-      toast.success("Caught up 💗");
+      toast.success("Caught up");
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -359,7 +357,7 @@ function QuestionArchive({ today }: { today: string }) {
             )
           ) : missedDates.length === 0 ? (
             <Card className="text-sm text-muted-foreground">
-              You&apos;re all caught up — no missed questions 🎉
+              You&apos;re all caught up — no missed questions
             </Card>
           ) : (
             <ul className="space-y-3">
@@ -407,7 +405,7 @@ function MissedDay({
       <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{label}</p>
       <p className="mt-1 text-sm font-extrabold">{prompt}</p>
       {partnerAnswered ? (
-        <p className="mt-1 text-xs text-primary">Your partner already answered this one 💌</p>
+        <p className="mt-1 text-xs text-primary">Your partner already answered this one</p>
       ) : null}
       {open ? (
         <div className="mt-2">

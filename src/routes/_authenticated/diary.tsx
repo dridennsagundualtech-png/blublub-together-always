@@ -4,11 +4,20 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppLayout } from "@/components/AppLayout";
-import { AddPanel, Card, Field, PrimaryButton, SectionTitle, StreakChip, TextArea, TextInput } from "@/components/ui-kit";
+import {
+  AddPanel,
+  Card,
+  Field,
+  PrimaryButton,
+  SectionTitle,
+  StreakChip,
+  TextArea,
+  TextInput,
+} from "@/components/ui-kit";
 import { streakFromDates, todayISO, useMarkSeen } from "@/lib/badges";
 import { useAuthUser, useCoupleId, useMembers } from "@/lib/session";
-
-const MOODS = ["🩷", "😊", "🥹", "😴", "🔥", "😤", "🌧️", "✨"];
+import { MOODS } from "@/lib/moods";
+import { MoodSticker } from "@/components/MoodSticker";
 
 export const Route = createFileRoute("/_authenticated/diary")({
   head: () => ({
@@ -30,7 +39,7 @@ function DiaryPage() {
   const qc = useQueryClient();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
-  const [mood, setMood] = useState(MOODS[0]!);
+  const [mood, setMood] = useState(MOODS[0]!.value);
   const [date, setDate] = useState(todayISO());
 
   const { data: entries } = useQuery({
@@ -80,14 +89,16 @@ function DiaryPage() {
             <div className="flex flex-wrap gap-2">
               {MOODS.map((m) => (
                 <button
-                  key={m}
+                  key={m.value}
                   type="button"
-                  onClick={() => setMood(m)}
-                  className={`press grid size-10 place-items-center rounded-2xl text-lg ${
-                    mood === m ? "bg-primary text-primary-foreground" : "bg-muted"
+                  aria-label={m.label}
+                  aria-pressed={mood === m.value}
+                  onClick={() => setMood(m.value)}
+                  className={`press grid size-12 place-items-center rounded-2xl ${
+                    mood === m.value ? "bg-primary/25 ring-2 ring-primary" : "bg-muted"
                   }`}
                 >
-                  {m}
+                  <MoodSticker value={m.value} className="size-10" />
                 </button>
               ))}
             </div>
@@ -115,8 +126,9 @@ function DiaryPage() {
         )}
       </AddPanel>
 
-
-      <SectionTitle action={streak ? <StreakChip days={streak} /> : undefined}>Entries</SectionTitle>
+      <SectionTitle action={streak ? <StreakChip days={streak} /> : undefined}>
+        Entries
+      </SectionTitle>
       {!entries || entries.length === 0 ? (
         <Card className="text-sm text-muted-foreground">No entries yet.</Card>
       ) : (
@@ -125,7 +137,7 @@ function DiaryPage() {
             <li key={e.id} className="card-soft p-4">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm font-bold">
-                  <span className="mr-2 text-lg">{e.mood}</span>
+                  <MoodSticker value={e.mood} className="mr-2 size-7 align-middle" />
                   {e.title ?? "Untitled"}
                 </p>
                 <span className="shrink-0 text-xs text-muted-foreground">{e.entry_date}</span>

@@ -49,7 +49,7 @@ export function NotificationPrompt() {
             onClick={() => {
               playChirp("tap");
               void ask().then((result) => {
-                if (result === "granted") toast.success("Notifications on 🩷");
+                if (result === "granted") toast.success("Notifications on");
                 if (result !== "prompt") close();
               });
             }}

@@ -11,6 +11,7 @@ import { jsPDF } from "jspdf";
 import { supabase } from "@/integrations/supabase/client";
 import { signedUrls } from "@/lib/signed-urls";
 import { paintPhoto, paintStage, prepareLook, rgba, traits, type Look } from "@/lib/style-paint";
+import { moodLabel } from "@/lib/moods";
 
 export const PAGE_W = 595.28;
 export const PAGE_H = 841.89;
@@ -251,7 +252,7 @@ export async function prepareBook(opts: {
     const bodyFont = `400 12px ${FONT_BODY}`;
     for (const e of entries) {
       pg.need(70);
-      const title = `${e.mood ? `${e.mood} ` : ""}${e.title || "Untitled"}`;
+      const title = `${e.title || "Untitled"}${moodLabel(e.mood) ? ` (${moodLabel(e.mood).toLowerCase()})` : ""}`;
       pg.page.push({
         t: "text",
         x: M,

@@ -61,7 +61,7 @@ export type RoomPage = {
 
 export function plantStage(growth: number) {
   const s = seedStep(growth);
-  return { index: s.step - 1, glyph: "🌱", label: s.label };
+  return { index: s.step - 1, label: s.label };
 }
 
 function today() {
@@ -93,7 +93,12 @@ export function ensureRoomPages(room: RoomRow | null | undefined): RoomPage[] {
     return pages.slice(0, MAX_ROOM_PAGES).map((p, i) =>
       defaultRoomPage({
         id: typeof p?.id === "string" ? p.id : i === 0 ? "main" : newPageId(),
-        name: typeof p?.name === "string" && p.name.trim() ? p.name : i === 0 ? "Our room" : `Room ${i + 1}`,
+        name:
+          typeof p?.name === "string" && p.name.trim()
+            ? p.name
+            : i === 0
+              ? "Our room"
+              : `Room ${i + 1}`,
         background_key: p?.background_key ?? (i === 0 ? room.background_key : null),
         pet_positions: (p?.pet_positions as RoomPage["pet_positions"]) ?? {},
         pet_scales: (p?.pet_scales as RoomPage["pet_scales"]) ?? {},
@@ -234,8 +239,7 @@ export function useRoomActions(activePageId: string) {
   const { data: isAdmin } = useIsAdmin();
   const qc = useQueryClient();
 
-  const refreshItems = () =>
-    void qc.invalidateQueries({ queryKey: ["room-items", coupleId] });
+  const refreshItems = () => void qc.invalidateQueries({ queryKey: ["room-items", coupleId] });
   const refreshRoom = () => void qc.invalidateQueries({ queryKey: ["room", coupleId] });
 
   const pages = ensureRoomPages(room);
@@ -400,8 +404,7 @@ export function useRoomActions(activePageId: string) {
 
   const setPetPosition = useMutation({
     mutationFn: async (v: { key: string; x: number; y: number }) => {
-      const extra =
-        v.key === "seed" ? { seed_room_id: pageId } : undefined;
+      const extra = v.key === "seed" ? { seed_room_id: pageId } : undefined;
       await patchActivePage(
         (p) => ({
           ...p,

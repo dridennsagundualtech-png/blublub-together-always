@@ -28,7 +28,10 @@ export function useAnniversaryReminder() {
   const { data: members } = useMembers();
 
   const anniversary =
-    members?.map((m) => m.anniversary_date).filter(Boolean).sort()[0] ??
+    members
+      ?.map((m) => m.anniversary_date)
+      .filter(Boolean)
+      .sort()[0] ??
     profile?.anniversary_date ??
     null;
 
@@ -45,7 +48,7 @@ export function useAnniversaryReminder() {
     notifyNow({
       kind: "special",
       route: "/",
-      title: milestone === 0 ? "Happy anniversary! 🩷" : "Anniversary coming up",
+      title: milestone === 0 ? "Happy anniversary!" : "Anniversary coming up",
       body:
         milestone === 0
           ? `${daysTogether(anniversary) ?? 0} days together today.`

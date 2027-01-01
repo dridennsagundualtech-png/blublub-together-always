@@ -85,7 +85,7 @@ function RoomPage() {
   const resolvedPageId =
     activePageId && roomPages.some((p) => p.id === activePageId)
       ? activePageId
-      : roomPages[0]?.id ?? "main";
+      : (roomPages[0]?.id ?? "main");
   const activePage = roomPages.find((p) => p.id === resolvedPageId) ?? roomPages[0];
   const { data: items } = useRoomItems(resolvedPageId);
   const { data: unlocks } = useRoomUnlocks();
@@ -164,12 +164,8 @@ function RoomPage() {
       ref={menuRef}
       className="pointer-events-auto fixed z-[90]"
       style={{
-        top: fullscreen
-          ? "calc(env(safe-area-inset-top) + 3.25rem)"
-          : "auto",
-        bottom: fullscreen
-          ? "auto"
-          : "calc(env(safe-area-inset-bottom) + 4.25rem)",
+        top: fullscreen ? "calc(env(safe-area-inset-top) + 3.25rem)" : "auto",
+        bottom: fullscreen ? "auto" : "calc(env(safe-area-inset-bottom) + 4.25rem)",
         right: fullscreen ? "0.75rem" : "auto",
         left: fullscreen ? "auto" : "50%",
         transform: fullscreen ? "none" : "translateX(-50%)",
@@ -238,7 +234,11 @@ function RoomPage() {
                   setFullscreen((v) => !v);
                   setSelectedId(null);
                 },
-                icon: fullscreen ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />,
+                icon: fullscreen ? (
+                  <Minimize2 className="size-4" />
+                ) : (
+                  <Maximize2 className="size-4" />
+                ),
               },
             ] as const
           ).map((btn) => (
@@ -278,9 +278,7 @@ function RoomPage() {
       petPositions={(activePage?.pet_positions ?? {}) as Record<string, { x: number; y: number }>}
       petZ={(activePage?.pet_z ?? {}) as Record<string, number>}
       mascotVisibility={(activePage?.mascot_visibility ?? {}) as Record<string, boolean>}
-      showSeed={
-        (room?.seed_room_id ?? roomPages[0]?.id ?? "main") === resolvedPageId
-      }
+      showSeed={(room?.seed_room_id ?? roomPages[0]?.id ?? "main") === resolvedPageId}
       roomNav={
         fullscreen && roomPages.length > 1
           ? {
@@ -328,12 +326,12 @@ function RoomPage() {
       }}
       onWater={() => {
         if (actions.wateredToday) {
-          toast("Already watered today 💧 come back tomorrow");
+          toast("Already watered today, come back tomorrow");
           return;
         }
         playChirp("tap");
         actions.water.mutate(undefined, {
-          onSuccess: () => toast("+15 Love Points · the plant grew a little 🌿"),
+          onSuccess: () => toast("+15 Love Points · the plant grew a little"),
         });
       }}
     />
@@ -379,7 +377,7 @@ function RoomPage() {
                 playChirp("tap");
                 actions.setSeedVariant.mutate(
                   { color: c, character: null },
-                  { onSuccess: () => toast(`Our seed is now ${c} 💗`) },
+                  { onSuccess: () => toast(`Our seed is now ${c}`) },
                 );
               }}
               className={cn(
@@ -406,7 +404,7 @@ function RoomPage() {
                 playChirp("tap");
                 actions.setSeedVariant.mutate(
                   { character: ch.key },
-                  { onSuccess: () => toast(`${ch.label} it is! 🌷`) },
+                  { onSuccess: () => toast(`${ch.label} it is!`) },
                 );
               }}
               className={cn(
@@ -432,7 +430,7 @@ function RoomPage() {
               className="press mb-2 w-full rounded-full bg-primary py-2.5 text-xs font-bold text-primary-foreground"
               onClick={() => {
                 actions.moveSeedToRoom.mutate(resolvedPageId, {
-                  onSuccess: () => toast("Seed moved to this room 🌱"),
+                  onSuccess: () => toast("Seed moved to this room"),
                   onError: (e) => toast((e as Error).message),
                 });
               }}
@@ -483,7 +481,6 @@ function RoomPage() {
         </div>
       </StatHero>
 
-
       {/* Multi-room switcher — max 4; seed stays shared */}
       <div className="mb-3 flex items-center gap-2 overflow-x-auto pb-1">
         {roomPages.map((p) => (
@@ -527,7 +524,8 @@ function RoomPage() {
         )}
       </div>
       <p className="mb-3 text-[11px] text-muted-foreground">
-        Decorating <span className="font-bold text-foreground">{activePage?.name ?? "Our room"}</span>
+        Decorating{" "}
+        <span className="font-bold text-foreground">{activePage?.name ?? "Our room"}</span>
         {" · "}
         One shared seed for all rooms
       </p>
@@ -566,7 +564,6 @@ function RoomPage() {
         </p>
       ) : null}
 
-
       {/* Seed companion */}
       <SectionTitle>Our seed</SectionTitle>
       <Card>{seedPanel}</Card>
@@ -587,10 +584,8 @@ function RoomPage() {
             </span>
           ) : null}
           <span className="flex shrink-0 items-end" aria-hidden="true">
-            <span className="px-hop">
-            </span>
-            <span className="px-hop" style={{ animationDelay: "0.25s" }}>
-            </span>
+            <span className="px-hop"></span>
+            <span className="px-hop" style={{ animationDelay: "0.25s" }}></span>
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-lg font-bold leading-tight">Game corner</span>
@@ -670,7 +665,7 @@ function RoomPage() {
                           return;
                         }
                         actions.unlock.mutate(item.key, {
-                          onSuccess: () => toast(`Unlocked ${item.label}! 💗`),
+                          onSuccess: () => toast(`Unlocked ${item.label}!`),
                         });
                       }}
                       className={cn(
@@ -727,7 +722,6 @@ function RoomPage() {
         </div>
       ) : null}
 
-
       {/* Background picker sheet */}
       {bgOpen ? (
         <div
@@ -783,7 +777,7 @@ function RoomPage() {
                         actions.setBackground.mutate(bg.key, {
                           onSuccess: () => {
                             setBgOpen(false);
-                            toast(`Moved into ${bg.label} ✨`);
+                            toast(`Moved into ${bg.label}`);
                           },
                           onError: (e) => toast((e as Error).message),
                         });
@@ -835,7 +829,7 @@ function RoomPage() {
           {placed.length} item{placed.length === 1 ? "" : "s"} placed
         </p>
       ) : null}
-    
+
       {addRoomOpen ? (
         <div className="fixed inset-0 z-[80] flex items-end" role="dialog" aria-label="Add room">
           <button
@@ -847,8 +841,8 @@ function RoomPage() {
           <div className="relative z-10 max-h-[70vh] w-full overflow-y-auto rounded-t-3xl bg-background p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
             <p className="font-display text-lg font-bold">Add a room</p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Empty room with its own furniture & background. Your seed stays shared
-              (not copied). Max {MAX_ROOM_PAGES} rooms.
+              Empty room with its own furniture & background. Your seed stays shared (not copied).
+              Max {MAX_ROOM_PAGES} rooms.
             </p>
             <p className="mt-3 text-sm font-bold text-primary">
               Cost: {nextRoomCost === 0 ? "Free" : `${nextRoomCost} Love Points`}
@@ -869,7 +863,7 @@ function RoomPage() {
                     setActivePageId(page.id);
                     setNewRoomName("");
                     setAddRoomOpen(false);
-                    toast(`“${page.name}” unlocked ✨`);
+                    toast(`“${page.name}” unlocked`);
                   },
                   onError: (e) => toast((e as Error).message),
                 });
@@ -880,7 +874,6 @@ function RoomPage() {
           </div>
         </div>
       ) : null}
-
     </AppLayout>
   );
 }

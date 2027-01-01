@@ -1,5 +1,5 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { Check, Minus, Plus, RotateCw, Trash2 } from "@/components/icons";
+import { Check, Minus, Plus, RotateCw, Sprout, Trash2 } from "@/components/icons";
 import type { Critter } from "@/components/Doodles";
 import { ITEM_BY_KEY, plantStage, type RoomItemRow } from "@/lib/room";
 
@@ -56,15 +56,17 @@ export function RoomStage({
   mascotVisibility?: Record<string, boolean> | undefined;
   showSeed?: boolean | undefined;
   fullscreen?: boolean | undefined;
-  roomNav?: {
-    label: string;
-    canPrev: boolean;
-    canNext: boolean;
-    onPrev: () => void;
-    onNext: () => void;
-    arrowLeftSrc?: string | undefined;
-    arrowRightSrc?: string | undefined;
-  } | undefined;
+  roomNav?:
+    | {
+        label: string;
+        canPrev: boolean;
+        canNext: boolean;
+        onPrev: () => void;
+        onNext: () => void;
+        arrowLeftSrc?: string | undefined;
+        arrowRightSrc?: string | undefined;
+      }
+    | undefined;
   toolbar?: ReactNode | undefined;
   onSelect: (id: string | null) => void;
   onMove: (id: string, x: number, y: number) => void;
@@ -177,51 +179,51 @@ export function RoomStage({
 
       {/* Seed only in the room where it lives */}
       {showSeed ? (
-      <div
-        className="absolute flex flex-col items-center"
-        style={{
-          left: `${seedPos.x}%`,
-          top: `${seedPos.y}%`,
-          transform: `translate(-50%, -100%) scale(${petScale("seed")})`,
-          transformOrigin: "center bottom",
-          zIndex: 20 + petLayer("seed"),
-        }}
-      >
-        <button
-          type="button"
-          onPointerDown={(e) => startDrag(e, "pet:seed")}
-          onClick={(e) => {
-            e.stopPropagation();
-            if (editing) {
-              onSelect("pet:seed");
-              return;
-            }
-            onWater();
+        <div
+          className="absolute flex flex-col items-center"
+          style={{
+            left: `${seedPos.x}%`,
+            top: `${seedPos.y}%`,
+            transform: `translate(-50%, -100%) scale(${petScale("seed")})`,
+            transformOrigin: "center bottom",
+            zIndex: 20 + petLayer("seed"),
           }}
-          className={cn(
-            "press grid size-[5.25rem] place-items-center overflow-visible rounded-full p-2 leading-none",
-            selectedId === "pet:seed"
-              ? "bg-card/80 ring-2 ring-primary ring-offset-2 ring-offset-transparent"
-              : "bg-transparent",
-          )}
-          aria-label="Shared seed companion"
         >
-          {seedUrl ? (
-            <img
-              src={seedUrl}
-              alt={seedLabel ?? stage.label}
-              draggable={false}
-              className="room-float pointer-events-none h-[76%] w-[76%] max-h-full max-w-full object-contain object-center select-none drop-shadow-[0_4px_4px_rgba(0,0,0,0.12)]"
-              style={{ imageRendering: "pixelated" }}
-            />
-          ) : (
-            <span className="room-sway block text-4xl drop-shadow">🌱</span>
-          )}
-        </button>
-        <span className="pointer-events-none mt-1 whitespace-nowrap rounded-full bg-card/90 px-2 py-0.5 text-[10px] font-bold text-muted-foreground shadow-sm">
-          {seedLabel ?? stage.label}
-        </span>
-      </div>
+          <button
+            type="button"
+            onPointerDown={(e) => startDrag(e, "pet:seed")}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (editing) {
+                onSelect("pet:seed");
+                return;
+              }
+              onWater();
+            }}
+            className={cn(
+              "press grid size-[5.25rem] place-items-center overflow-visible rounded-full p-2 leading-none",
+              selectedId === "pet:seed"
+                ? "bg-card/80 ring-2 ring-primary ring-offset-2 ring-offset-transparent"
+                : "bg-transparent",
+            )}
+            aria-label="Shared seed companion"
+          >
+            {seedUrl ? (
+              <img
+                src={seedUrl}
+                alt={seedLabel ?? stage.label}
+                draggable={false}
+                className="room-float pointer-events-none h-[76%] w-[76%] max-h-full max-w-full object-contain object-center select-none drop-shadow-[0_4px_4px_rgba(0,0,0,0.12)]"
+                style={{ imageRendering: "pixelated" }}
+              />
+            ) : (
+              <Sprout className="room-sway block size-10 text-primary drop-shadow" autoplay />
+            )}
+          </button>
+          <span className="pointer-events-none mt-1 whitespace-nowrap rounded-full bg-card/90 px-2 py-0.5 text-[10px] font-bold text-muted-foreground shadow-sm">
+            {seedLabel ?? stage.label}
+          </span>
+        </div>
       ) : null}
 
       {/* Placed items */}
@@ -270,9 +272,7 @@ export function RoomStage({
         <div
           className={cn(
             "absolute inset-x-0 mx-auto flex w-fit max-w-[95%] flex-wrap items-center justify-center gap-2 rounded-full bg-card/95 px-3 py-2 shadow-float",
-            fullscreen
-              ? "bottom-[calc(env(safe-area-inset-bottom)+5.5rem)]"
-              : "bottom-2",
+            fullscreen ? "bottom-[calc(env(safe-area-inset-bottom)+5.5rem)]" : "bottom-2",
           )}
           style={{ zIndex: 310 }}
           onClick={(e) => e.stopPropagation()}

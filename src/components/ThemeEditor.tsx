@@ -29,27 +29,20 @@ export type { ThemeMap };
 export { applyColors };
 
 const COLORS = [
-  { id: "blush", hex: "#FFAFCC", label: "Blush", emoji: "💗" },
-  { id: "petal", hex: "#FFC8DD", label: "Petal", emoji: "🌸" },
-  { id: "orchid", hex: "#CDB4DB", label: "Orchid", emoji: "💜" },
-  { id: "icy", hex: "#BDE0FE", label: "Icy", emoji: "❄️" },
-  { id: "sky", hex: "#A2D2FF", label: "Sky", emoji: "☁️" },
-  { id: "alabaster", hex: "#D8E2DC", label: "Alabaster", emoji: "🤍" },
-  { id: "powder", hex: "#FFE5D9", label: "Powder", emoji: "🍑" },
-  { id: "pastel", hex: "#FFCAD4", label: "Pastel", emoji: "🎀" },
-  { id: "cherry", hex: "#F4ACB7", label: "Cherry", emoji: "🍒" },
-  { id: "mauve", hex: "#9D8189", label: "Mauve", emoji: "🥀" },
+  { id: "blush", hex: "#FFAFCC", label: "Blush" },
+  { id: "petal", hex: "#FFC8DD", label: "Petal" },
+  { id: "orchid", hex: "#CDB4DB", label: "Orchid" },
+  { id: "icy", hex: "#BDE0FE", label: "Icy" },
+  { id: "sky", hex: "#A2D2FF", label: "Sky" },
+  { id: "alabaster", hex: "#D8E2DC", label: "Alabaster" },
+  { id: "powder", hex: "#FFE5D9", label: "Powder" },
+  { id: "pastel", hex: "#FFCAD4", label: "Pastel" },
+  { id: "cherry", hex: "#F4ACB7", label: "Cherry" },
+  { id: "mauve", hex: "#9D8189", label: "Mauve" },
 ] as const;
 
 type Slot =
-  | "main"
-  | "soft"
-  | "purple"
-  | "blue"
-  | "gradFrom"
-  | "gradTo"
-  | "boxGradFrom"
-  | "boxGradTo";
+  "main" | "soft" | "purple" | "blue" | "gradFrom" | "gradTo" | "boxGradFrom" | "boxGradTo";
 
 const SLOT_META: { id: Slot; title: string; hint: string }[] = [
   { id: "main", title: "Main color", hint: "Buttons & highlights" },
@@ -61,7 +54,6 @@ const SLOT_META: { id: Slot; title: string; hint: string }[] = [
   { id: "boxGradFrom", title: "Box gradient start", hint: "All boxes" },
   { id: "boxGradTo", title: "Box gradient end", hint: "All boxes" },
 ];
-
 
 export function ThemeEditor({ compact = false }: { compact?: boolean }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -124,7 +116,9 @@ export function ThemeEditor({ compact = false }: { compact?: boolean }) {
         setMap(next);
         applyColors(next);
       }
-    } catch {}
+    } catch {
+      // A broken saved copy: keep the defaults
+    }
     setLoaded(true);
   }, [couple, loaded]);
 
@@ -133,7 +127,7 @@ export function ThemeEditor({ compact = false }: { compact?: boolean }) {
     applyColors(map, pathname);
   }, [map, loaded, pathname]);
 
-  async function saveShared(next: ThemeMap, done = "Colors shared with both of you 🩷") {
+  async function saveShared(next: ThemeMap, done = "Colors shared with both of you") {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     applyColors(next, pathname);
     if (!coupleId) {
@@ -459,9 +453,7 @@ export function ThemeEditor({ compact = false }: { compact?: boolean }) {
                     : ""
                 }`}
                 style={{ backgroundColor: c.hex }}
-              >
-                {c.emoji}
-              </span>
+              ></span>
               <span className="text-[8px] font-semibold leading-tight text-muted-foreground">
                 {c.label}
               </span>

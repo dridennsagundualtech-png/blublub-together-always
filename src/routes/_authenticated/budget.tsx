@@ -209,7 +209,9 @@ function BudgetContent() {
 
   const byMonth = useMemo(() => {
     const map = new Map<string, number>();
-    rows.forEach((e) => map.set(monthKey(e.spent_on), (map.get(monthKey(e.spent_on)) ?? 0) + Number(e.amount)));
+    rows.forEach((e) =>
+      map.set(monthKey(e.spent_on), (map.get(monthKey(e.spent_on)) ?? 0) + Number(e.amount)),
+    );
     return [...map.entries()]
       .sort((a, b) => a[0].localeCompare(b[0]))
       .slice(-6)
@@ -239,7 +241,7 @@ function BudgetContent() {
         </p>
         <p className="mt-1 text-sm text-muted-foreground">
           {Math.abs(balance) < 0.01
-            ? "All square 🩷"
+            ? "All square"
             : balance > 0
               ? "owed to you"
               : "you owe your partner"}
@@ -249,63 +251,67 @@ function BudgetContent() {
       <SectionTitle>Expenses</SectionTitle>
       <AddPanel label="Log an expense">
         {(close) => (
-        <div className="space-y-3">
-          <Field label="What for?">
-            <TextInput
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              maxLength={140}
-              placeholder="Groceries"
-            />
-          </Field>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Amount">
+          <div className="space-y-3">
+            <Field label="What for?">
               <TextInput
-                type="number"
-                inputMode="decimal"
-                min={0}
-                step="0.01"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                maxLength={140}
+                placeholder="Groceries"
               />
             </Field>
-            <Field label="Category">
-              <SelectInput
-                value={category}
-                onChange={(e) => setCategory((e.target as HTMLSelectElement).value)}
-              >
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </SelectInput>
-            </Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Amount">
+                <TextInput
+                  type="number"
+                  inputMode="decimal"
+                  min={0}
+                  step="0.01"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                />
+              </Field>
+              <Field label="Category">
+                <SelectInput
+                  value={category}
+                  onChange={(e) => setCategory((e.target as HTMLSelectElement).value)}
+                >
+                  {CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </SelectInput>
+              </Field>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Paid by">
+                <SelectInput
+                  value={payer}
+                  onChange={(e) => setPaidBy((e.target as HTMLSelectElement).value)}
+                >
+                  {(members ?? []).map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.id === user?.id ? "You" : (m.display_name ?? "Partner")}
+                    </option>
+                  ))}
+                </SelectInput>
+              </Field>
+              <Field label="Date">
+                <TextInput
+                  type="date"
+                  value={spentOn}
+                  onChange={(e) => setSpentOn(e.target.value)}
+                />
+              </Field>
+            </div>
+            <PrimaryButton
+              disabled={!description.trim() || !amount || addExpense.isPending}
+              onClick={() => addExpense.mutate(undefined, { onSuccess: close })}
+            >
+              Add expense
+            </PrimaryButton>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Paid by">
-              <SelectInput
-                value={payer}
-                onChange={(e) => setPaidBy((e.target as HTMLSelectElement).value)}
-              >
-                {(members ?? []).map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.id === user?.id ? "You" : (m.display_name ?? "Partner")}
-                  </option>
-                ))}
-              </SelectInput>
-            </Field>
-            <Field label="Date">
-              <TextInput type="date" value={spentOn} onChange={(e) => setSpentOn(e.target.value)} />
-            </Field>
-          </div>
-          <PrimaryButton
-            disabled={!description.trim() || !amount || addExpense.isPending}
-            onClick={() => addExpense.mutate(undefined, { onSuccess: close })}
-          >
-            Add expense
-          </PrimaryButton>
-        </div>
         )}
       </AddPanel>
 
@@ -314,7 +320,9 @@ function BudgetContent() {
         <p className="text-sm font-bold">
           <Money value={monthTotal} /> spent
         </p>
-        <p className={`text-xs ${delta !== null && delta > 0 ? "text-destructive" : "text-muted-foreground"}`}>
+        <p
+          className={`text-xs ${delta !== null && delta > 0 ? "text-destructive" : "text-muted-foreground"}`}
+        >
           {delta === null
             ? "No data for last month yet."
             : `${delta >= 0 ? "+" : ""}${delta.toFixed(0)}% vs last month (${prevTotal.toFixed(0)} then)`}
@@ -439,29 +447,33 @@ function BudgetGoals({
     <>
       <AddPanel label="Set a category budget">
         {(close) => (
-        <div className="flex gap-2">
-          <SelectInput
-            value={category}
-            onChange={(e) => setCategory((e.target as HTMLSelectElement).value)}
-          >
-            {CATEGORIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </SelectInput>
-          <TextInput
-            type="number"
-            min={0}
-            step="1"
-            placeholder="Monthly limit"
-            value={limit}
-            onChange={(e) => setLimit(e.target.value)}
-          />
-          <PrimaryButton className="w-auto px-5" disabled={!limit} onClick={() => save.mutate(undefined, { onSuccess: close })}>
-            Set
-          </PrimaryButton>
-        </div>
+          <div className="flex gap-2">
+            <SelectInput
+              value={category}
+              onChange={(e) => setCategory((e.target as HTMLSelectElement).value)}
+            >
+              {CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </SelectInput>
+            <TextInput
+              type="number"
+              min={0}
+              step="1"
+              placeholder="Monthly limit"
+              value={limit}
+              onChange={(e) => setLimit(e.target.value)}
+            />
+            <PrimaryButton
+              className="w-auto px-5"
+              disabled={!limit}
+              onClick={() => save.mutate(undefined, { onSuccess: close })}
+            >
+              Set
+            </PrimaryButton>
+          </div>
         )}
       </AddPanel>
       <ul className="mt-3 space-y-2">
@@ -482,7 +494,11 @@ function BudgetGoals({
               </div>
               <p
                 className={`mt-2 text-xs font-semibold ${
-                  pct >= 100 ? "text-destructive" : pct >= 80 ? "text-primary" : "text-muted-foreground"
+                  pct >= 100
+                    ? "text-destructive"
+                    : pct >= 80
+                      ? "text-primary"
+                      : "text-muted-foreground"
                 }`}
               >
                 {pct >= 100 ? (
@@ -563,28 +579,28 @@ function SavingsGoals({
     <>
       <AddPanel label="New savings goal">
         {(close) => (
-        <div className="flex gap-2">
-          <TextInput
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Trip to Kyoto"
-            maxLength={100}
-          />
-          <TextInput
-            type="number"
-            min={0}
-            placeholder="Target"
-            value={target}
-            onChange={(e) => setTarget(e.target.value)}
-          />
-          <PrimaryButton
-            className="w-auto px-5"
-            disabled={!title.trim() || !target}
-            onClick={() => addGoal.mutate(undefined, { onSuccess: close })}
-          >
-            Add
-          </PrimaryButton>
-        </div>
+          <div className="flex gap-2">
+            <TextInput
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Trip to Kyoto"
+              maxLength={100}
+            />
+            <TextInput
+              type="number"
+              min={0}
+              placeholder="Target"
+              value={target}
+              onChange={(e) => setTarget(e.target.value)}
+            />
+            <PrimaryButton
+              className="w-auto px-5"
+              disabled={!title.trim() || !target}
+              onClick={() => addGoal.mutate(undefined, { onSuccess: close })}
+            >
+              Add
+            </PrimaryButton>
+          </div>
         )}
       </AddPanel>
       <ul className="mt-3 space-y-3">
@@ -695,43 +711,44 @@ function Bills({ coupleId, bills }: { coupleId: string | null; bills: BillRow[] 
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["bills"] }),
   });
 
-
   return (
     <>
       <AddPanel label="Add a recurring bill">
         {(close) => (
           <>
-        <div className="flex gap-2">
-          <TextInput
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Rent"
-            maxLength={100}
-          />
-          <TextInput
-            type="number"
-            min={0}
-            placeholder="Amount"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-          />
-          <TextInput
-            type="number"
-            min={1}
-            max={28}
-            value={dueDay}
-            onChange={(e) => setDueDay(e.target.value)}
-            className="w-20"
-          />
-          <PrimaryButton
-            className="w-auto px-4"
-            disabled={!title.trim() || !amount}
-            onClick={() => add.mutate(undefined, { onSuccess: close })}
-          >
-            Add
-          </PrimaryButton>
-        </div>
-        <p className="mt-2 text-xs text-muted-foreground">Last field is the day of the month.</p>
+            <div className="flex gap-2">
+              <TextInput
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Rent"
+                maxLength={100}
+              />
+              <TextInput
+                type="number"
+                min={0}
+                placeholder="Amount"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+              />
+              <TextInput
+                type="number"
+                min={1}
+                max={28}
+                value={dueDay}
+                onChange={(e) => setDueDay(e.target.value)}
+                className="w-20"
+              />
+              <PrimaryButton
+                className="w-auto px-4"
+                disabled={!title.trim() || !amount}
+                onClick={() => add.mutate(undefined, { onSuccess: close })}
+              >
+                Add
+              </PrimaryButton>
+            </div>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Last field is the day of the month.
+            </p>
           </>
         )}
       </AddPanel>
@@ -747,7 +764,9 @@ function Bills({ coupleId, bills }: { coupleId: string | null; bills: BillRow[] 
             <li key={b.id} className="card-soft flex items-center gap-3 p-4">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-bold">{b.title}</p>
-                <p className={`text-xs ${soon ? "font-bold text-destructive" : "text-muted-foreground"}`}>
+                <p
+                  className={`text-xs ${soon ? "font-bold text-destructive" : "text-muted-foreground"}`}
+                >
                   Due {due}
                   {daysLeft < 0
                     ? " · overdue"

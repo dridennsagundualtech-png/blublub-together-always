@@ -193,7 +193,7 @@ export function useCommitmentReminders() {
           if (!PHONE_APP) {
             notifyOncePerDay(
               `mine:${c.id}`,
-              "Gentle reminder 🩷",
+              "Gentle reminder",
               `Time for “${c.title}”.`,
               "reminder",
             );
@@ -201,7 +201,7 @@ export function useCommitmentReminders() {
         } else if (c.shared) {
           notifyOncePerDay(
             `partner:${c.id}`,
-            "A little nudge 💛",
+            "A little nudge",
             `${partner?.display_name ?? "Your partner"} hasn't checked off “${c.title}” yet — send some encouragement?`,
             "cheer",
           );
@@ -220,7 +220,12 @@ export function useCommitmentReminders() {
       .channel(`commitment-logs-${coupleId}`)
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "commitment_logs", filter: `couple_id=eq.${coupleId}` },
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "commitment_logs",
+          filter: `couple_id=eq.${coupleId}`,
+        },
         (payload) => {
           const row = payload.new as CommitmentLog;
           void qc.invalidateQueries({ queryKey: ["commitment-logs"] });
@@ -228,7 +233,7 @@ export function useCommitmentReminders() {
           const c = commitments?.find((x) => x.id === row.commitment_id);
           if (!c?.shared || !loadNotifySettings().commitments) return;
           notifyNow({
-            title: "Way to go! 🎉",
+            title: "Way to go!",
             body: `${partner?.display_name ?? "Your partner"} completed their “${c.title}” commitment!`,
             kind: "cheer",
             route: "/commitments",

@@ -15,7 +15,6 @@ export function SignInPanel() {
   const [resetSent, setResetSent] = useState(false);
   const refresh = useRefreshSession();
 
-
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -30,7 +29,6 @@ export function SignInPanel() {
       }
       if (mode === "signup") {
         const { data, error } = await supabase.auth.signUp({
-
           email,
           password,
           options: {
@@ -49,7 +47,7 @@ export function SignInPanel() {
       }
       playChirp("success");
       refresh();
-      toast.success("You're in 🩷");
+      toast.success("You're in");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Something went wrong");
     } finally {
@@ -78,7 +76,6 @@ export function SignInPanel() {
   }
 
   if (sent) {
-
     return (
       <div className="card-soft p-6 text-center">
         <h2 className="mt-3 text-xl font-extrabold">Check your email</h2>
@@ -193,7 +190,6 @@ export function SignInPanel() {
           </button>
         </p>
       )}
-
     </div>
   );
 }

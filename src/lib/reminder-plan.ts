@@ -122,7 +122,7 @@ export function buildReminderPlan(input: PlanInput): PlannedNotification[] {
         at: at(day, settings.questionTime),
         kind: "question",
         route: "/questions",
-        title: "Today's question 💭",
+        title: "Today's question",
         body:
           d === 0 && input.question.partnerAnswered
             ? `${partnerName} already answered — your turn!`
@@ -140,7 +140,7 @@ export function buildReminderPlan(input: PlanInput): PlannedNotification[] {
           at: at(day, c.reminderTime),
           kind: "reminder",
           route: "/commitments",
-          title: "Gentle reminder 🩷",
+          title: "Gentle reminder",
           body: `Time for “${c.title}”.`,
         });
       }
@@ -157,7 +157,7 @@ export function buildReminderPlan(input: PlanInput): PlannedNotification[] {
           at: start && new Date(start.getTime() - 60 * 60_000),
           kind: "reminder",
           route: "/calendar",
-          title: `${e.title} in an hour 📅`,
+          title: `${e.title} in an hour`,
           body: `At ${prettyTime(e.time)} · on your shared calendar.`,
         });
       } else {
@@ -166,7 +166,7 @@ export function buildReminderPlan(input: PlanInput): PlannedNotification[] {
           at: at(e.date, "09:00"),
           kind: "reminder",
           route: "/calendar",
-          title: `Today: ${e.title} 📅`,
+          title: `Today: ${e.title}`,
           body: "On your shared calendar.",
         });
       }
@@ -183,7 +183,7 @@ export function buildReminderPlan(input: PlanInput): PlannedNotification[] {
         at: at(due, "09:00"),
         kind: "reminder",
         route: "/budget",
-        title: `${b.title} is due today 💸`,
+        title: `${b.title} is due today`,
         body: `${money(b.amount)} · from your shared budget.`,
       });
     }
@@ -206,9 +206,9 @@ export function buildReminderPlan(input: PlanInput): PlannedNotification[] {
             title:
               before === 0
                 ? next.years > 0
-                  ? `Happy ${ordinal(next.years)} anniversary! 🩷`
-                  : "Happy anniversary! 🩷"
-                : "Anniversary coming up 🩷",
+                  ? `Happy ${ordinal(next.years)} anniversary!`
+                  : "Happy anniversary!"
+                : "Anniversary coming up",
             body:
               before === 0
                 ? `${together.toLocaleString()} days together today.`
@@ -225,7 +225,7 @@ export function buildReminderPlan(input: PlanInput): PlannedNotification[] {
           at: at(addDays(next.date, -1), "09:00"),
           kind: "special",
           route: "/",
-          title: `${partnerName}'s birthday is tomorrow 🎂`,
+          title: `${partnerName}'s birthday is tomorrow`,
           body: "Time to plan a little surprise.",
         });
         add({
@@ -233,7 +233,7 @@ export function buildReminderPlan(input: PlanInput): PlannedNotification[] {
           at: at(next.date, "08:00"),
           kind: "special",
           route: "/chat",
-          title: `It's ${partnerName}'s birthday! 🎂`,
+          title: `It's ${partnerName}'s birthday!`,
           body: "Send some love — the chat is one tap away.",
         });
       }
@@ -246,7 +246,7 @@ export function buildReminderPlan(input: PlanInput): PlannedNotification[] {
           at: at(next.date, "08:00"),
           kind: "special",
           route: "/",
-          title: `Happy birthday, ${input.me.name}! 🎂`,
+          title: `Happy birthday, ${input.me.name}!`,
           body: "Lots of love, from BLUBLUB.",
         });
       }

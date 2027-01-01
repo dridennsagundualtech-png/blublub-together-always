@@ -11,12 +11,12 @@ export type DerivedDate = {
   kind: DerivedKind;
 };
 
-export const DERIVED_META: Record<DerivedKind, { label: string; emoji: string; dot: string }> = {
-  anniversary: { label: "Anniversary", emoji: "💗", dot: "bg-pink-400" },
-  date: { label: "Date night", emoji: "🌙", dot: "bg-violet-400" },
-  bill: { label: "Bill due", emoji: "💸", dot: "bg-amber-400" },
-  bucket: { label: "Bucket list", emoji: "🎯", dot: "bg-emerald-400" },
-  cycle: { label: "Cycle", emoji: "🌸", dot: "bg-rose-400" },
+export const DERIVED_META: Record<DerivedKind, { label: string; dot: string }> = {
+  anniversary: { label: "Anniversary", dot: "bg-pink-400" },
+  date: { label: "Date night", dot: "bg-violet-400" },
+  bill: { label: "Bill due", dot: "bg-amber-400" },
+  bucket: { label: "Bucket list", dot: "bg-emerald-400" },
+  cycle: { label: "Cycle", dot: "bg-rose-400" },
 };
 
 function addDays(iso: string, days: number) {
@@ -41,24 +41,41 @@ export function useDerivedDates() {
     enabled: !!coupleId,
     queryFn: async (): Promise<DerivedDate[]> => {
       const [dates, bills, bucket, cycles] = await Promise.all([
-        supabase.from("date_ideas").select("*").eq("couple_id", coupleId!).not("planned_for", "is", null),
+        supabase
+          .from("date_ideas")
+          .select("*")
+          .eq("couple_id", coupleId!)
+          .not("planned_for", "is", null),
         supabase.from("bills").select("*").eq("couple_id", coupleId!),
-        supabase.from("bucket_list").select("*").eq("couple_id", coupleId!).not("target_date", "is", null),
-        supabase.from("cycle_logs").select("*").eq("couple_id", coupleId!).order("start_date", { ascending: false }).limit(1),
+        supabase
+          .from("bucket_list")
+          .select("*")
+          .eq("couple_id", coupleId!)
+          .not("target_date", "is", null),
+        supabase
+          .from("cycle_logs")
+          .select("*")
+          .eq("couple_id", coupleId!)
+          .order("start_date", { ascending: false })
+          .limit(1),
       ]);
 
       const out: DerivedDate[] = [];
       const thisYear = new Date().getFullYear();
 
       // Anniversary — repeated for last/this/next year so it shows in any view.
-      const anniversary = profile?.anniversary_date ?? members?.find((m) => m.anniversary_date)?.anniversary_date;
+      const anniversary =
+        profile?.anniversary_date ?? members?.find((m) => m.anniversary_date)?.anniversary_date;
       if (anniversary) {
         const md = anniversary.slice(5);
         for (const y of [thisYear - 1, thisYear, thisYear + 1]) {
           out.push({
             id: `anniv-${y}`,
             date: `${y}-${md}`,
-            title: y === new Date(`${anniversary}T00:00:00`).getFullYear() ? "The day it started 💗" : "Anniversary",
+            title:
+              y === new Date(`${anniversary}T00:00:00`).getFullYear()
+                ? "The day it started"
+                : "Anniversary",
             kind: "anniversary",
           });
         }
@@ -93,7 +110,8 @@ export function useDerivedDates() {
       const cycle = cycles.data?.[0];
       const partner = members?.find((m) => m.id !== user?.id);
       const canSee =
-        !!cycle && (cycle.user_id === user?.id || (cycle.user_id === partner?.id && !!partner?.share_cycle));
+        !!cycle &&
+        (cycle.user_id === user?.id || (cycle.user_id === partner?.id && !!partner?.share_cycle));
       if (cycle && canSee) {
         for (let i = 1; i <= 4; i += 1) {
           const start = addDays(cycle.start_date, cycle.cycle_length * i);

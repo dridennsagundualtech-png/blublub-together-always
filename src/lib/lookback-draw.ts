@@ -21,6 +21,7 @@ import {
   type Look,
   type RGB,
 } from "@/lib/style-paint";
+import { moodLabel } from "@/lib/moods";
 
 export { prepareLook, type Look } from "@/lib/style-paint";
 
@@ -335,10 +336,21 @@ function heart(ctx: CanvasRenderingContext2D, look: Look, x: number, y: number) 
     drawPixels(ctx, emojiRuns("heart"), 16, 22);
     ctx.restore();
   } else {
-    ctx.font = "16px sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("💗", x, y);
+    // A small drawn heart in the style's main colour
+    const s = 0.9;
+    ctx.save();
+    ctx.translate(x, y + 1);
+    ctx.scale(s, s);
+    ctx.beginPath();
+    ctx.moveTo(0, 7);
+    ctx.bezierCurveTo(-10, 0, -9, -9, -4.5, -9);
+    ctx.bezierCurveTo(-1.8, -9, 0, -6.5, 0, -4.5);
+    ctx.bezierCurveTo(0, -6.5, 1.8, -9, 4.5, -9);
+    ctx.bezierCurveTo(9, -9, 10, 0, 0, 7);
+    ctx.closePath();
+    ctx.fillStyle = look.primary;
+    ctx.fill();
+    ctx.restore();
   }
 }
 
@@ -495,7 +507,7 @@ function drawSlide(
           pop(t, motion),
           { gap: 4 },
         ),
-        block(ctx, look, "of us 💗", { size: 18, weight: 700 }, cw, rise(t, 0.4, motion), {
+        block(ctx, look, "of us", { size: 18, weight: 700 }, cw, rise(t, 0.4, motion), {
           gap: 4,
         }),
         block(
@@ -642,11 +654,17 @@ function drawSlide(
           cw,
           rise(t, 0.1, motion),
         ),
-        ...(e.mood
+        ...(moodLabel(e.mood)
           ? [
-              block(ctx, look, e.mood, { size: 60, weight: 700, lh: 1.1 }, cw, pop(t, motion), {
-                gap: 16,
-              }),
+              block(
+                ctx,
+                look,
+                `Feeling ${moodLabel(e.mood).toLowerCase()}`,
+                { size: 22, weight: 700, lh: 1.1 },
+                cw,
+                pop(t, motion),
+                { gap: 14 },
+              ),
             ]
           : []),
         ...(e.title
@@ -825,7 +843,7 @@ function drawSlide(
         block(
           ctx,
           look,
-          `${slide.names.join(" & ")} 💗`,
+          slide.names.join(" & "),
           { size: 18, weight: 700, alpha: 0.85 },
           cw,
           rise(t, 0.7, motion),

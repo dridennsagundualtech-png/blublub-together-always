@@ -294,5 +294,5 @@ export function ChatHead() {
 function notifyAway(from: string, body: string) {
   if (typeof document === "undefined" || document.visibilityState === "visible") return;
   if (!loadNotifySettings().messages) return;
-  notifyNow({ title: `💬 ${from}`, body, kind: "message", route: "/chat" });
+  notifyNow({ title: from, body, kind: "message", route: "/chat" });
 }
